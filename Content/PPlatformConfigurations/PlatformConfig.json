@@ -17,7 +17,7 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
+        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -30,7 +30,7 @@
     "dev": true,
     "services": {
       "platform": {
-        "platform_url": "https://module.stage.pixovr.com"
+        "platform_url": "https://modules.apex.stage.pixovr.com"
       },
       "extended_platform": {
         "module_list_url": "{platform_url}/org/{org_id}/modules"
@@ -40,7 +40,7 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
+        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -53,7 +53,7 @@
     "dev": true,
     "services": {
       "platform": {
-        "platform_url": "https://module.dev.pixovr.com"
+        "platform_url": "https://modules.apex.dev.pixovr.com"
       },
       "extended_platform": {
         "module_list_url": "{platform_url}/org/{org_id}/modules"
@@ -63,7 +63,7 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
+        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -86,7 +86,7 @@
       },
       "voice": {
         "voice_url": "https://voicesa.pixovr.com:4433",
-        "voice_access_key": "AZt2DfoEa43k9ix4pRggRhFXwhVsZW3R5Zo5WhpB8+Dj",
+        "voice_access_key": "",
         "voice_token_audience": "Single Server"
       }
     }

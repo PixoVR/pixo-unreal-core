@@ -109,10 +109,16 @@ void UPPlatformCoreSubsystem::PopulateSettings()
     }
 }
 
+bool UPPlatformCoreSubsystem::TryChangeSettingsSection(const FString& Section)
+{
+    return GetSettingsFromRegion(Section);
+}
+
 bool UPPlatformCoreSubsystem::GetSettingsFromRegion(const FString& Region)
 {
     if (!ConfigurationJsonObject.IsValid())
     {
+        Warn("No JSON loaded.");
         return false;
     }
 
@@ -121,6 +127,7 @@ bool UPPlatformCoreSubsystem::GetSettingsFromRegion(const FString& Region)
         const TSharedPtr<FJsonObject>* RegionSettings;
         if (ConfigurationJsonObject->TryGetObjectField(Region, RegionSettings))
         {
+            Log("Found the region. Loading into settings.");
             Settings->ProtocolVersion = (*RegionSettings)->GetStringField("protocol");
             Settings->PlatformName = (*RegionSettings)->GetStringField("name");
             Settings->IconURL = (*RegionSettings)->GetStringField("icon");
@@ -163,32 +170,15 @@ bool UPPlatformCoreSubsystem::GetSettingsFromRegion(const FString& Region)
                     }
                 }
             }
-            //"protocol": "1.0",
-            //"name" : "PixoVR-dev",
-            //"icon" : "location_icon.png",
-            //"region" : "DEV",
-            //"dev" : true,
-            //"services" : {
-            //  "platform": {
-            //      "platform_url": "https://module.dev.pixovr.com"
-            //  },
-            //  "extended_platform" : {
-            //      "module_list_url": "{platform_url}/org/{org_id}/modules"
-            //  },
-            //  "multiplayer" : {
-            //      "matchmaker_url": "wss://match.apex.dev.pixovr.com/matchmake"
-            //  },
-            //  "voice" : {
-            //      "voice_url": "https://gateway.odin.4players.io",
-            //      "voice_access_key" : "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
-            //      "voice_token_audience" : "Default"
-            //  }
-            //}
+
+            Settings->OnSettingsChanged.Broadcast(Settings);
+            Settings->OnStaticSettingsChanged.Broadcast(Settings);
         }
 
         return true;
     }
 
+    Log("Failed to find region %s.", *Region);
     return false;
 }
 

@@ -16,6 +16,10 @@ public:
 
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
+    UFUNCTION(BlueprintCallable, Category = "Pixo Platform")
+    bool TryChangeSettingsSection(const FString& Section);
+
+public:
     void AddJsonToPackage();
     void LoadFromConfigJson();
 
