@@ -17,7 +17,6 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -40,7 +39,6 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -63,7 +61,6 @@
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
-        "voice_access_key": "",
         "voice_token_audience": "Default"
       }
     }
@@ -86,7 +83,6 @@
       },
       "voice": {
         "voice_url": "https://voicesa.pixovr.com:4433",
-        "voice_access_key": "",
         "voice_token_audience": "Single Server"
       }
     }
