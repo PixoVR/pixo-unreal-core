@@ -74,7 +74,7 @@ bool FPPlatformCoreModule::HandleSettingsSaved()
 	return true;
 }
 
-IMPLEMENT_MODULE(FPPlatformCoreModule, PPlatformCore)
+IMPLEMENT_MODULE(FPPlatformCoreModule, PixoPlatformCore)
 
 #undef Log
 #undef Warn

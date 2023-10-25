@@ -7,7 +7,7 @@
 #include "PPlatformCoreSubsystem.generated.h"
 
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Platfor Core Subsystem")
-class PPLATFORMCORE_API UPPlatformCoreSubsystem : public UEngineSubsystem
+class PIXOPLATFORMCORE_API UPPlatformCoreSubsystem : public UEngineSubsystem
 {
     GENERATED_BODY()
 

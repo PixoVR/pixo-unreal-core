@@ -6,7 +6,7 @@
 
 class UPPlatformCoreSettings;
 
-class PPLATFORMCORE_API FPPlatformCoreModule : public IModuleInterface
+class PIXOPLATFORMCORE_API FPPlatformCoreModule : public IModuleInterface
 {
 public:
 	/** IModuleInterface implementation */
@@ -21,7 +21,7 @@ public:
 	 */
 	static inline FPPlatformCoreModule& Get()
 	{
-		return FModuleManager::LoadModuleChecked<FPPlatformCoreModule>("PPlatformCore");
+		return FModuleManager::LoadModuleChecked<FPPlatformCoreModule>("PixoPlatformCore");
 	}
 
 	/**
@@ -31,7 +31,7 @@ public:
 	 */
 	static inline bool IsAvailable()
 	{
-		return FModuleManager::Get().IsModuleLoaded("PPlatformCore");
+		return FModuleManager::Get().IsModuleLoaded("PixoPlatformCore");
 	}
 
 	/** Getter for internal settings object to support runtime configuration changes */

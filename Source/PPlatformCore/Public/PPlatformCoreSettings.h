@@ -9,7 +9,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsChanged, UPPlatfo
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnStaticPlatformSettingsChanged, UPPlatformCoreSettings*);
 
 UCLASS(config = Game, defaultconfig)
-class PPLATFORMCORE_API UPPlatformCoreSettings : public UObject
+class PIXOPLATFORMCORE_API UPPlatformCoreSettings : public UObject
 {
 	GENERATED_UCLASS_BODY()
 

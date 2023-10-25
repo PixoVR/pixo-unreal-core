@@ -21,7 +21,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogPPCoreSubsystem, Log, All);
 
 FString PluginContent()
 {
-    static FString ContentDir = IPluginManager::Get().FindPlugin(TEXT("PPlatformCore"))->GetContentDir();
+    static FString ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoPlatformCore"))->GetContentDir();
     return ContentDir;
 }
 
@@ -31,7 +31,7 @@ FString PluginContentRelativeGameContent()
     
     if (ContentDir.IsEmpty())
     {
-        ContentDir = IPluginManager::Get().FindPlugin(TEXT("PPlatformCore"))->GetContentDir();
+        ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoPlatformCore"))->GetContentDir();
         FPaths::CollapseRelativeDirectories(ContentDir);
         FPaths::MakePathRelativeTo(ContentDir, *FPaths::ProjectContentDir());
     }

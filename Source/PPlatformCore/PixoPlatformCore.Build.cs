@@ -4,9 +4,9 @@ using System.IO;
 
 namespace UnrealBuildTool.Rules
 {
-	public class PPlatformCore : ModuleRules
+	public class PixoPlatformCore : ModuleRules
 	{
-		public PPlatformCore(ReadOnlyTargetRules Target) : base(Target)
+		public PixoPlatformCore(ReadOnlyTargetRules Target) : base(Target)
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			PrecompileForTargets = PrecompileTargetsType.Any;
