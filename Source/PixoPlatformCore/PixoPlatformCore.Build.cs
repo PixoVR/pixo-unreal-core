@@ -13,7 +13,7 @@ namespace UnrealBuildTool.Rules
 
 			PrivateIncludePaths.AddRange(
 				new string[] {
-					"PPlatformCore/Private",
+					"PixoPlatformCore/Private",
 					// ... add other private include paths required here ...
 				});
 
