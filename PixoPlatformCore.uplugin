@@ -5,7 +5,7 @@
 	"VersionName": "1.0.0",
 	"CreatedBy": "PixoVR Corp",
 	"CreatedByURL": "https://pixovr.com",
-	"Description": "PixoVR Platform Core plugin contains the basic information required to interact with any part of PixoVR platform. Copyright 2022-2023 PixoVR Corp. All Rights Reserved.",
+	"Description": "The PixoVR Platform Core plugin contains the basic information required to interact with any part of the PixoVR platform.",
 	"Category": "PixoVR",
 	"DocsURL": "",
 	"MarketplaceURL": "",
