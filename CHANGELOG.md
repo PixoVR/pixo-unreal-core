@@ -4,4 +4,4 @@
 ### This is the first release of *PixoPlatformCore*.
 
 ## [1.0.1] - 2023-11-03
-### Completely reorganized, renamed all parts, merged in other plugins, added a little documentation.  There is no particular module named PixoCore, but instead the collection of required functions for any module.
+### Completely reorganized, renamed all parts, merged in other plugins, added a little documentation.  There is no particular module named *PixoCore*, but instead a collection of functions either required or useful for any PixoVR module.

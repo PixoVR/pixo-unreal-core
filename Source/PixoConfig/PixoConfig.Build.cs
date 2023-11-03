@@ -4,7 +4,7 @@ using System.IO;
 
 namespace UnrealBuildTool.Rules
 {
-	public class PixoPlatformCore : ModuleRules
+	public class PixoConfig : ModuleRules
 	{
 		public PixoPlatformCore(ReadOnlyTargetRules Target) : base(Target)
 		{
