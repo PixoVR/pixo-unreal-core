@@ -1,9 +1,7 @@
 # Changelog
 
-All notable changes to this package will be documented in this file.
-
-The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
-and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
-
 ## [1.0.0] - 2023-10-27
 ### This is the first release of *PixoPlatformCore*.
+
+## [1.0.1] - 2023-11-03
+### Completely reorganized, renamed all parts, merged in other plugins, added a little documentation.  There is no particular module named PixoCore, but instead the collection of required functions for any module.

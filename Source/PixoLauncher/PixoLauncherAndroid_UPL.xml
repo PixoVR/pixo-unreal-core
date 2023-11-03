@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+	<init>
+		<log text="PPlatformAndroid init"/>
+	</init>
+
+	<prebuildCopies>
+	</prebuildCopies>
+
+	<proguardAdditions>
+		<insert>
+		</insert>
+	</proguardAdditions>
+
+	<resourceCopies>
+	</resourceCopies>
+
+	<androidManifestUpdates>
+		<addElements tag="application"> 
+		</addElements>
+		<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+	</androidManifestUpdates>
+
+	<gameActivityImportAdditions>
+		<insert>
+		</insert>
+	</gameActivityImportAdditions>
+
+	<gameActivityClassAdditions>
+		<insert>
+			private final static String TAG = "PPlatformAndroid: ";
+		</insert>
+	</gameActivityClassAdditions>
+
+	<gameActivityOnPauseAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnPauseAdditions>
+
+	<gameActivityOnResumeAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnResumeAdditions>
+
+	<gameActivityOnCreateAdditions>
+        <insert>
+        </insert>
+	</gameActivityOnCreateAdditions>
+
+	<gameActivityOnActivityResultAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnActivityResultAdditions>
+</root>

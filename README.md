@@ -1,5 +1,15 @@
 # Pixo Platform Core
 
-This is an Unreal Engine plugin which stores, retrieves, and loads the required information for
-interacting with any part of the PixoVR platform, supporting Unreal Engine **4.26.0** to **5.1**.
+This is a collection of Unreal modules for interacting with the platform and loading other
+base functionality.
+
+This is for Unreal Engine **4.26.0** to **5.1**.
+
+Currently this includes:
+ - VaRest - JSON manipulation and HTTP interaction
+ - PixoLauncher - Install and run Pixo applications, as well as query installation state.
+ - PixoConfig - Load module configuration from a remote endpoint, to prevent compiling in configuration data.
+ - PixoBlueprints - A blueprint library for universally useful blueprint functions.
+
+
 
