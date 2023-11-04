@@ -13,7 +13,7 @@ struct PIXOCONFIG_API FPRequestFailed : public FJsonable
 
 	// TODO: Remove and replace with function that checks httpcode
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Failed Request")
-	bool Error;
+	bool Error = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Failed Request")
 	FString HttpCode;
