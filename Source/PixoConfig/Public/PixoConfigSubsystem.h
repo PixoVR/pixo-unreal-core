@@ -1,32 +1,34 @@
+
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/EngineSubsystem.h"
-#include "PPlatformCoreSubsystem.generated.h"
 
-UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Platfor Core Subsystem")
-class PIXOPLATFORMCORE_API UPPlatformCoreSubsystem : public UEngineSubsystem
+#include "PixoConfigSubsystem.generated.h"
+
+UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Config Subsystem")
+class PIXOCONFIG_API UPixoConfigSubsystem : public UEngineSubsystem
 {
-    GENERATED_BODY()
+	GENERATED_BODY()
 
 public:
-    UPPlatformCoreSubsystem();
+	UPixoConfigSubsystem();
 
-    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-    UFUNCTION(BlueprintCallable, Category = "Pixo Platform")
-    bool TryChangeSettingsSection(const FString& Section);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR Platform")
+	bool TryChangeSettingsSection(const FString& Section);
 
 public:
-    void AddJsonToPackage();
-    void LoadFromConfigJson();
+	void AddJsonToPackage();
+	void LoadFromConfigJson();
 
-    bool GetSettingsFromRegion(const FString& Region);
+	bool GetSettingsFromRegion(const FString& Region);
 private:
 
-    void PopulateSettings();
+	void PopulateSettings();
 
-    TSharedPtr<FJsonObject> ConfigurationJsonObject;
+	TSharedPtr<FJsonObject> ConfigurationJsonObject;
 };

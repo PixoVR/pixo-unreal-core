@@ -4,7 +4,7 @@
 
 #include "Modules/ModuleManager.h"
 
-class FPixoPlatformModule : public IModuleInterface
+class FPixoLauncherModule : public IModuleInterface
 {
 public:
 

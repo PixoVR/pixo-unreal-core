@@ -2,7 +2,7 @@
 
 <root xmlns:android="http://schemas.android.com/apk/res/android">
 	<init>
-		<log text="PPlatformAndroid init"/>
+		<log text="PixoLauncherAndroid init"/>
 	</init>
 
 	<prebuildCopies>
@@ -29,7 +29,7 @@
 
 	<gameActivityClassAdditions>
 		<insert>
-			private final static String TAG = "PPlatformAndroid: ";
+			private final static String TAG = "PixoLauncherAndroid: ";
 		</insert>
 	</gameActivityClassAdditions>
 
@@ -44,8 +44,8 @@
 	</gameActivityOnResumeAdditions>
 
 	<gameActivityOnCreateAdditions>
-        <insert>
-        </insert>
+		<insert>
+		</insert>
 	</gameActivityOnCreateAdditions>
 
 	<gameActivityOnActivityResultAdditions>

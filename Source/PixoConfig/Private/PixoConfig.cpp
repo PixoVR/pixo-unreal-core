@@ -1,24 +1,24 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
-#include "PPlatformCore.h"
-#include "PPlatformCoreSettings.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 #include "ISettingsModule.h"
 #include "ISettingsSection.h"
 
 #include "UObject/Package.h"
 
-#define LOCTEXT_NAMESPACE "FPPlatformCoreModule"
+#define LOCTEXT_NAMESPACE "FPixoConfigModule"
 
-DEFINE_LOG_CATEGORY_STATIC(LogPPlatformCoreModule, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogPixoConfigModule, Log, All);
 
-#define Log(pmt, ...) UE_LOG(LogPPlatformCoreModule, Log, TEXT(pmt), ##__VA_ARGS__)
-#define Warn(pmt, ...) UE_LOG(LogPPlatformCoreModule, Warning, TEXT(pmt), ##__VA_ARGS__)
-#define Fatal(pmt, ...) UE_LOG(LogPPlatformCoreModule, Fatal, TEXT(pmt), ##__VA_ARGS__)
+#define Log(pmt, ...) UE_LOG(LogPixoConfigModule, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...) UE_LOG(LogPixoConfigModule, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPixoConfigModule, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-void FPPlatformCoreModule::StartupModule()
+void FPixoConfigModule::StartupModule()
 {
-	ModuleSettings = GetMutableDefault<UPPlatformCoreSettings>();
+	ModuleSettings = GetMutableDefault<UPixoConfigSettings>();
 
 	// Register settings
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
@@ -31,14 +31,14 @@ void FPPlatformCoreModule::StartupModule()
 
 		if (SettingsSection.IsValid())
 		{
-			SettingsSection->OnModified().BindRaw(this, &FPPlatformCoreModule::HandleSettingsSaved);
+			SettingsSection->OnModified().BindRaw(this, &FPixoConfigModule::HandleSettingsSaved);
 		}
 	}
 
 	Log("PixoVR PlatformCore module started.");
 }
 
-void FPPlatformCoreModule::ShutdownModule()
+void FPixoConfigModule::ShutdownModule()
 {
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
@@ -55,15 +55,15 @@ void FPPlatformCoreModule::ShutdownModule()
 	}
 }
 
-UPPlatformCoreSettings* FPPlatformCoreModule::GetSettings() const
+UPixoConfigSettings* FPixoConfigModule::GetSettings() const
 {
 	check(ModuleSettings);
 	return ModuleSettings;
 }
 
-bool FPPlatformCoreModule::HandleSettingsSaved()
+bool FPixoConfigModule::HandleSettingsSaved()
 {
-	UPPlatformCoreSettings* Settings = GetMutableDefault<UPPlatformCoreSettings>();
+	UPixoConfigSettings* Settings = GetMutableDefault<UPixoConfigSettings>();
 	bool bIsValidate = false;
 	// Do validate here
 	bIsValidate = true;
@@ -74,7 +74,7 @@ bool FPPlatformCoreModule::HandleSettingsSaved()
 	return true;
 }
 
-IMPLEMENT_MODULE(FPPlatformCoreModule, PixoPlatformCore)
+IMPLEMENT_MODULE(FPixoConfigModule, PixoConfig)
 
 #undef Log
 #undef Warn

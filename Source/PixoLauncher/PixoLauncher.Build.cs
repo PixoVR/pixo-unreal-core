@@ -3,9 +3,9 @@
 using System.IO;
 using UnrealBuildTool;
 
-public class PixoPlatform : ModuleRules
+public class PixoLauncher : ModuleRules
 {
-	public PixoPlatform(ReadOnlyTargetRules Target) : base(Target)
+	public PixoLauncher(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 		
@@ -52,10 +52,10 @@ public class PixoPlatform : ModuleRules
 			if (bIncludeUPL == true)
 			{
 				string PluginPath = Utils.MakePathRelativeTo(ModuleDirectory, Target.RelativeEnginePath);
-				System.Console.WriteLine("PixoPlatform: " + PluginPath);
+				System.Console.WriteLine("PixoLauncher: " + PluginPath);
 				AdditionalPropertiesForReceipt.Add(
 					"AndroidPlugin",
-					Path.Combine(PluginPath, "PPlatformAndroid_UPL.xml")
+					Path.Combine(PluginPath, "PixoLauncherAndroid_UPL.xml")
 				);
 			}
 		}

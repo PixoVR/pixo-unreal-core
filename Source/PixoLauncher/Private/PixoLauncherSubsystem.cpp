@@ -1,16 +1,16 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
 
-#include "PPlatformSubsystem.h"
+#include "PixoLauncherSubsystem.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogPPlatformSubsystem, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogPixoLauncherSubsystem, Log, All);
 
-#define Log(pmt, ...)	UE_LOG(LogPPlatformSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
-#define Warn(pmt, ...)	UE_LOG(LogPPlatformSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
-#define Error(pmt, ...) UE_LOG(LogPPlatformSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
-#define Fatal(pmt, ...) UE_LOG(LogPPlatformSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
+#define Log(pmt, ...)	UE_LOG(LogPixoLauncherSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...)	UE_LOG(LogPixoLauncherSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Error(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-UPPlatformSubsystem::UPPlatformSubsystem()
+UPixoLauncherSubsystem::UPixoLauncherSubsystem()
 	: UGameInstanceSubsystem()
 {
 #if PLATFORM_ANDROID
@@ -29,7 +29,7 @@ UPPlatformSubsystem::UPPlatformSubsystem()
 #endif
 }
 
-bool UPPlatformSubsystem::IsApplicationInstalled(const FString& ApplicationName)
+bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationName)
 {
 	bool bResult = false;
 #if PLATFORM_ANDROID
@@ -39,12 +39,12 @@ bool UPPlatformSubsystem::IsApplicationInstalled(const FString& ApplicationName)
 		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, FJavaWrapper::AndroidThunkJava_IsPackageInstalled, *PackageNameArg);
 	}
 
-	Log("UPPlatformSubsystem::IsApplicationInstalledFunction: %d", bResult);
+	Log("UPixoLauncherSubsystem::IsApplicationInstalledFunction: %d", bResult);
 #endif
 	return bResult;
 }
 
-bool UPPlatformSubsystem::LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue)
+bool UPixoLauncherSubsystem::LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue)
 {
 	bool bResult = false;
 #if PLATFORM_ANDROID
@@ -56,11 +56,10 @@ bool UPPlatformSubsystem::LaunchApplication(const FString& ApplicationName, cons
 		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, FJavaWrapper::AndroidThunkJava_LaunchPackage, *ApplicationNameArg, *ExtraKeyArg, *ExtraValueArg);
 	}
 
-	Log("UPPlatformSubsystem::LaunchApplication: %s, %s : %s", *ApplicationName, *ExtraKey, *ExtraValue);
+	Log("UPixoLauncherSubsystem::LaunchApplication: %s, %s : %s", *ApplicationName, *ExtraKey, *ExtraValue);
 #endif
 	return bResult;
 }
-
 
 #undef Fatal
 #undef Error

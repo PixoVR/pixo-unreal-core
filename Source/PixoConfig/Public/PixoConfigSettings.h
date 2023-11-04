@@ -3,19 +3,19 @@
 #pragma once
 
 #include "Engine/Texture2D.h"
-#include "PPlatformCoreSettings.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsChanged, UPPlatformCoreSettings*, Settings);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnStaticPlatformSettingsChanged, UPPlatformCoreSettings*);
+#include "PixoConfigSettings.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsChanged, UPixoConfigSettings*, Settings);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnStaticPlatformSettingsChanged, UPixoConfigSettings*);
 
 UCLASS(config = Game, defaultconfig)
-class PIXOPLATFORMCORE_API UPPlatformCoreSettings : public UObject
+class PIXOCONFIG_API UPixoConfigSettings : public UObject
 {
 	GENERATED_UCLASS_BODY()
 
 public:
-
-	UPROPERTY(BlueprintAssignable, Category = "Apex|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Event")
 	FOnPlatformSettingsChanged OnSettingsChanged;
 
 	FOnStaticPlatformSettingsChanged OnStaticSettingsChanged;

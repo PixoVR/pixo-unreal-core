@@ -12,25 +12,24 @@
 #include <android_native_app_glue.h>
 #endif
 
-#include "PPlatformSubsystem.generated.h"
+#include "PixoLauncherSubsystem.generated.h"
 
 /**
-	\class UPPlatformSubsystem
+	\class UPixoLauncherSubsystem
 	\brief A subsystem that contains functions to download, install and launch applications.
 
-	UPPlatformSubsystem contains functionality to download, install and launch applications.
+	UPixoLauncherSubsystem contains functionality to download, install and launch applications.
 
 	\todo Create an interface class for each platform we want to use and establish a platform
 		specific version of that class to call against.
  */
 UCLASS(BlueprintType, Blueprintable)
-class UPPlatformSubsystem : public UGameInstanceSubsystem
+class UPixoLauncherSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
 public:
-
-	UPPlatformSubsystem();
+	UPixoLauncherSubsystem();
 
 	UFUNCTION(BlueprintCallable, Category = "Pixo Platform")
 	bool IsApplicationInstalled(const FString& ApplicationName);

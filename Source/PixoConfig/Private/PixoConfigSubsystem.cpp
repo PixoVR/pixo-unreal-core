@@ -1,227 +1,234 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
-#include "PPlatformCoreSubsystem.h"
+#include "PixoConfigSubsystem.h"
+#include "PixoConfigSettings.h"
+
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Interfaces/IPluginManager.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
-#include "PPlatformCoreSettings.h"
 
 #if WITH_EDITOR
 #include "Settings/ProjectPackagingSettings.h"
 #endif
 
-DEFINE_LOG_CATEGORY_STATIC(LogPPCoreSubsystem, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogPixoConfigSubsystem, Log, All);
 
-#define Log(pmt, ...) UE_LOG(LogPPCoreSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
-#define Warn(pmt, ...) UE_LOG(LogPPCoreSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
-#define Error(pmt, ...) UE_LOG(LogPPCoreSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
-#define Fatal(pmt, ...) UE_LOG(LogPPCoreSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
+#define Log(pmt, ...) UE_LOG(LogPixoConfigSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...) UE_LOG(LogPixoConfigSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Error(pmt, ...) UE_LOG(LogPixoConfigSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPixoConfigSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
 FString PluginContent()
 {
-    static FString ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoPlatformCore"))->GetContentDir();
-    return ContentDir;
+	static FString ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoCore"))->GetContentDir();
+	return ContentDir;
 }
 
 FString PluginContentRelativeGameContent()
 {
-    static FString ContentDir = "";
-    
-    if (ContentDir.IsEmpty())
-    {
-        ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoPlatformCore"))->GetContentDir();
-        FPaths::CollapseRelativeDirectories(ContentDir);
-        FPaths::MakePathRelativeTo(ContentDir, *FPaths::ProjectContentDir());
-    }
+	static FString ContentDir = "";
 
-    Log("Calling in content %s.", *ContentDir);
-    return ContentDir;
+	if (ContentDir.IsEmpty())
+	{
+		ContentDir = IPluginManager::Get().FindPlugin(TEXT("PixoCore"))->GetContentDir();
+		FPaths::CollapseRelativeDirectories(ContentDir);
+		FPaths::MakePathRelativeTo(ContentDir, *FPaths::ProjectContentDir());
+	}
+
+	Log("Calling in content %s.", *ContentDir);
+	return ContentDir;
 }
 
-UPPlatformCoreSubsystem::UPPlatformCoreSubsystem()
-    : UEngineSubsystem()
+UPixoConfigSubsystem::UPixoConfigSubsystem()
+	: UEngineSubsystem()
 {
 }
 
-void UPPlatformCoreSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+void UPixoConfigSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-    Super::Initialize(Collection);
+	Super::Initialize(Collection);
 
 #if WITH_EDITOR
-    AddJsonToPackage();
+	AddJsonToPackage();
 #endif
-    LoadFromConfigJson();
+	LoadFromConfigJson();
 }
 
-void UPPlatformCoreSubsystem::LoadFromConfigJson()
+void UPixoConfigSubsystem::LoadFromConfigJson()
 {
-    Log("Finding all non-ufs assets.");
+	Log("Finding all non-ufs assets.");
 
-    TArray<FString> JsonFiles;
-    FString PlatformConfig = PluginContent() / TEXT("PPlatformConfigurations/PlatformConfig.json");
+	TArray<FString> JsonFiles;
+	FString PlatformConfig = PluginContent() / TEXT("PlatformConfigurations/PlatformConfig.json");
 
-    if (IFileManager::Get().FileExists(*PlatformConfig))
-    {
-        Log("File exists!");
-        FString ConfigJsonString;
-        FFileHelper::LoadFileToString(ConfigJsonString, *PlatformConfig);
+	if (IFileManager::Get().FileExists(*PlatformConfig))
+	{
+		Log("File exists!");
+		FString ConfigJsonString;
+		FFileHelper::LoadFileToString(ConfigJsonString, *PlatformConfig);
 
-        ConfigurationJsonObject = MakeShareable(new FJsonObject());
-        TSharedRef<TJsonReader<>> JsonReader = TJsonReaderFactory<>::Create(ConfigJsonString);
+		ConfigurationJsonObject = MakeShareable(new FJsonObject());
+		TSharedRef<TJsonReader<>> JsonReader = TJsonReaderFactory<>::Create(ConfigJsonString);
 
-        if (FJsonSerializer::Deserialize(JsonReader, ConfigurationJsonObject) && ConfigurationJsonObject.IsValid())
-        {
-            Log("Deserialized the JSON config.");
-            PopulateSettings();
-            
-        }
-        else
-        {
-            Log("Failed to deserialize the JSON config.");
-        }
-    }
+		if (FJsonSerializer::Deserialize(JsonReader, ConfigurationJsonObject) && ConfigurationJsonObject.IsValid())
+		{
+			Log("Deserialized the JSON config.");
+			PopulateSettings();
+
+		}
+		else
+		{
+			Log("Failed to deserialize the JSON config.");
+		}
+	}
 }
 
-void UPPlatformCoreSubsystem::PopulateSettings()
+void UPixoConfigSubsystem::PopulateSettings()
 {
-    if (!ConfigurationJsonObject.IsValid())
-    {
-        return;
-    }
+	if (!ConfigurationJsonObject.IsValid())
+	{
+		return;
+	}
 
-    if (UPPlatformCoreSettings* Settings = GetMutableDefault<UPPlatformCoreSettings>())
-    {
-        TArray<FString> ConfigKeys;
-        if (ConfigurationJsonObject->Values.GetKeys(ConfigKeys) > 0)
-        {
-            Settings->SelectableSections.Empty();
-            Settings->SelectableSections = ConfigKeys;
+	if (UPixoConfigSettings* Settings = GetMutableDefault<UPixoConfigSettings>())
+	{
+		TArray<FString> ConfigKeys;
+		if (ConfigurationJsonObject->Values.GetKeys(ConfigKeys) > 0)
+		{
+			Settings->SelectableSections.Empty();
+			Settings->SelectableSections = ConfigKeys;
 
-            if (Settings->ConfigSection.IsEmpty())
-            {
-                Settings->ConfigSection = ConfigKeys[0];
-            }
+			if (Settings->ConfigSection.IsEmpty())
+			{
+				Settings->ConfigSection = ConfigKeys[0];
+			}
 
-            GetSettingsFromRegion(Settings->ConfigSection);
-        }
-    }
+			GetSettingsFromRegion(Settings->ConfigSection);
+		}
+	}
 }
 
-bool UPPlatformCoreSubsystem::TryChangeSettingsSection(const FString& Section)
+bool UPixoConfigSubsystem::TryChangeSettingsSection(const FString& Section)
 {
-    return GetSettingsFromRegion(Section);
+	return GetSettingsFromRegion(Section);
 }
 
-bool UPPlatformCoreSubsystem::GetSettingsFromRegion(const FString& Region)
+bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 {
-    if (!ConfigurationJsonObject.IsValid())
-    {
-        Warn("No JSON loaded.");
-        return false;
-    }
+	if (!ConfigurationJsonObject.IsValid())
+	{
+		Warn("No JSON loaded.");
+		return false;
+	}
 
-    if (UPPlatformCoreSettings* Settings = GetMutableDefault<UPPlatformCoreSettings>())
-    {
-        const TSharedPtr<FJsonObject>* RegionSettings;
-        if (ConfigurationJsonObject->TryGetObjectField(Region, RegionSettings))
-        {
-            Log("Found the region. Loading into settings.");
-            Settings->ProtocolVersion = (*RegionSettings)->GetStringField("protocol");
-            Settings->PlatformName = (*RegionSettings)->GetStringField("name");
-            Settings->IconURL = (*RegionSettings)->GetStringField("icon");
-            Settings->Region = (*RegionSettings)->GetStringField("region");
-            Settings->bDevMode = (*RegionSettings)->GetBoolField("dev");
-            const TSharedPtr<FJsonObject>* Services;
-            if ((*RegionSettings)->TryGetObjectField("services", Services))
-            {
-                const TSharedPtr<FJsonObject>* PlatformSetting;
-                if ((*Services)->TryGetObjectField("platform", PlatformSetting))
-                {
-                    Settings->PlatformURL = (*PlatformSetting)->GetStringField("platform_url");
-                }
+	if (UPixoConfigSettings* Settings = GetMutableDefault<UPixoConfigSettings>())
+	{
+		const TSharedPtr<FJsonObject>* RegionSettings;
+		if (ConfigurationJsonObject->TryGetObjectField(Region, RegionSettings))
+		{
+			Log("Found the region. Loading into settings.");
+			Settings->ProtocolVersion = (*RegionSettings)->GetStringField("protocol");
+			Settings->PlatformName = (*RegionSettings)->GetStringField("name");
+			Settings->IconURL = (*RegionSettings)->GetStringField("icon");
+			Settings->Region = (*RegionSettings)->GetStringField("region");
+			Settings->bDevMode = (*RegionSettings)->GetBoolField("dev");
+			const TSharedPtr<FJsonObject>* Services;
+			if ((*RegionSettings)->TryGetObjectField("services", Services))
+			{
+				const TSharedPtr<FJsonObject>* PlatformSetting;
+				if ((*Services)->TryGetObjectField("platform", PlatformSetting))
+				{
+					Settings->PlatformURL = (*PlatformSetting)->GetStringField("platform_url");
+				}
 
-                const TSharedPtr<FJsonObject>* ExtendedPlatformSetting;
-                if ((*Services)->TryGetObjectField("extended_platform", ExtendedPlatformSetting))
-                {
-                    Settings->ModuleListURLFormat = (*ExtendedPlatformSetting)->GetStringField("module_list_url");
-                }
+				const TSharedPtr<FJsonObject>* ExtendedPlatformSetting;
+				if ((*Services)->TryGetObjectField("extended_platform", ExtendedPlatformSetting))
+				{
+					Settings->ModuleListURLFormat = (*ExtendedPlatformSetting)->GetStringField("module_list_url");
+				}
 
-                const TSharedPtr<FJsonObject>* MultiplayerSetting;
-                if ((*Services)->TryGetObjectField("multiplayer", MultiplayerSetting))
-                {
-                    Settings->MatchmakingURL = (*MultiplayerSetting)->GetStringField("matchmaker_url");
-                }
+				const TSharedPtr<FJsonObject>* MultiplayerSetting;
+				if ((*Services)->TryGetObjectField("multiplayer", MultiplayerSetting))
+				{
+					Settings->MatchmakingURL = (*MultiplayerSetting)->GetStringField("matchmaker_url");
+				}
 
-                const TSharedPtr<FJsonObject>* VoiceSetting;
-                if ((*Services)->TryGetObjectField("voice", VoiceSetting))
-                {
-                    Settings->VoiceServerURL = (*VoiceSetting)->GetStringField("voice_url");
-                    FString VoiceAccessKey;
-                    if ((*VoiceSetting)->TryGetStringField("voice_access_key", VoiceAccessKey))
-                    {
-                        Settings->VoiceAccessKey = VoiceAccessKey;
-                    }
-                    FString VoiceTokenAudience;
-                    if ((*VoiceSetting)->TryGetStringField("voice_token_audience", VoiceTokenAudience))
-                    {
-                        Settings->VoiceTokenAudience = VoiceTokenAudience;
-                    }
-                }
-            }
+				const TSharedPtr<FJsonObject>* VoiceSetting;
+				if ((*Services)->TryGetObjectField("voice", VoiceSetting))
+				{
+					Settings->VoiceServerURL = (*VoiceSetting)->GetStringField("voice_url");
+					FString VoiceAccessKey;
+					if ((*VoiceSetting)->TryGetStringField("voice_access_key", VoiceAccessKey))
+					{
+						Settings->VoiceAccessKey = VoiceAccessKey;
+					}
+					FString VoiceTokenAudience;
+					if ((*VoiceSetting)->TryGetStringField("voice_token_audience", VoiceTokenAudience))
+					{
+						Settings->VoiceTokenAudience = VoiceTokenAudience;
+					}
+				}
+			}
 
-            Settings->OnSettingsChanged.Broadcast(Settings);
-            Settings->OnStaticSettingsChanged.Broadcast(Settings);
-        }
+			Settings->OnSettingsChanged.Broadcast(Settings);
+			Settings->OnStaticSettingsChanged.Broadcast(Settings);
+		}
 
-        return true;
-    }
+		return true;
+	}
 
-    Log("Failed to find region %s.", *Region);
-    return false;
+	Log("Failed to find region %s.", *Region);
+	return false;
 }
 
-void UPPlatformCoreSubsystem::AddJsonToPackage()
+void UPixoConfigSubsystem::AddJsonToPackage()
 {
 #if WITH_EDITOR
-    static const FString DefaultGamePath = FString::Printf(TEXT("%sDefaultGame.ini"), *FPaths::SourceConfigDir());
+	static const FString DefaultGamePath = FString::Printf(TEXT("%sDefaultGame.ini"), *FPaths::SourceConfigDir());
 
-    //DirectoriesToAlwaysStageAsUFS - UProjectPackagingSettings
-    bool bDoesContainConfig = false;
-    Log("Checking in the package properties...");
+	//DirectoriesToAlwaysStageAsUFS - UProjectPackagingSettings
+	bool bDoesContainConfig = false;
+	Log("Checking in the package properties...");
 
-    if (UProjectPackagingSettings* Settings = GetMutableDefault<UProjectPackagingSettings>())
-    {
-        bDoesContainConfig = Settings->DirectoriesToAlwaysStageAsNonUFS.ContainsByPredicate([this](const FDirectoryPath& InValue) -> bool {
-            if (InValue.Path.Contains("PPlatformConfigurations"))
-            {
-                Log("Found the platform config already in the ini file.");
-                return true;
-            }
-            return false;
-        });
+	if (UProjectPackagingSettings* Settings = GetMutableDefault<UProjectPackagingSettings>())
+	{
+		bDoesContainConfig = Settings->DirectoriesToAlwaysStageAsNonUFS.ContainsByPredicate(
+			[this](const FDirectoryPath& InValue) -> bool
+			{
+				if (InValue.Path.Contains("PlatformConfigurations"))
+				{
+					Log("Found the platform config already in the ini file.");
+					return true;
+				}
+				return false;
+			}
+		);
 
-        if (!bDoesContainConfig)
-        {
-            Log("Did not find the config file. Adding it to the packaging step.");
-            FString PlatformConfigPath = PluginContentRelativeGameContent() / TEXT("PPlatformConfigurations");
-            FString PlatformConfigPathAbs = PluginContent() / TEXT("PPlatformConfigurations/PlatformConfig.json");
-            if (!IFileManager::Get().FileExists(*PlatformConfigPathAbs))
-            {
-                Fatal("%s does not exist! Make sure you have all of the files and that they are in the correct place.", *PlatformConfigPath);
-            }
-            //PlatformConfigPath = "(Path=\"" + PlatformConfigPath + "\")";
-            Log("Inserting %s into the DirectoriesToAlwaysStageAsUFS array.");
-            FDirectoryPath AddedDirectoryPath;
-            AddedDirectoryPath.Path = PlatformConfigPath;
+		if (!bDoesContainConfig)
+		{
+			Log("Did not find the config file. Adding it to the packaging step.");
+			FString PlatformConfigPath = PluginContentRelativeGameContent() / TEXT("PlatformConfigurations");
+			FString PlatformConfigPathAbs = PluginContent() / TEXT("PlatformConfigurations/PlatformConfig.json");
+			if (!IFileManager::Get().FileExists(*PlatformConfigPathAbs))
+			{
+				Fatal("%s does not exist! Make sure you have all of the files and that they are in the correct place.", *PlatformConfigPath);
+			}
+			//PlatformConfigPath = "(Path=\"" + PlatformConfigPath + "\")";
+			Log("Inserting %s into the DirectoriesToAlwaysStageAsUFS array.");
+			FDirectoryPath AddedDirectoryPath;
+			AddedDirectoryPath.Path = PlatformConfigPath;
 
-            Settings->DirectoriesToAlwaysStageAsNonUFS.Add(AddedDirectoryPath);
-            Settings->UpdateSinglePropertyInConfigFile(
-                Settings->GetClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(UProjectPackagingSettings, DirectoriesToAlwaysStageAsNonUFS)),
-                Settings->GetDefaultConfigFilename());
-        }
-    }
+			Settings->DirectoriesToAlwaysStageAsNonUFS.Add(AddedDirectoryPath);
+			Settings->UpdateSinglePropertyInConfigFile(
+				Settings->GetClass()->FindPropertyByName(
+					GET_MEMBER_NAME_CHECKED(UProjectPackagingSettings, DirectoriesToAlwaysStageAsNonUFS)
+				),
+				Settings->GetDefaultConfigFilename()
+			);
+		}
+	}
 #endif
 }
 

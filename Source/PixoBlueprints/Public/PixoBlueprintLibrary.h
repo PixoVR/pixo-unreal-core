@@ -3,7 +3,7 @@
 #pragma once
 
 #include "Kismet/BlueprintFunctionLibrary.h"
-#include "PixoPlatformBPLibrary.generated.h"
+#include "PixoBlueprintLibrary.generated.h"
 
 /* 
 *	Function library class.
@@ -23,10 +23,10 @@
 *	https://wiki.unrealengine.com/Custom_Blueprint_Node_Creation
 */
 UCLASS()
-class UPixoPlatformBPLibrary : public UBlueprintFunctionLibrary
+class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_UCLASS_BODY()
 
-	UFUNCTION(BlueprintCallable, meta = (DisplayName = "Execute Sample function", Keywords = "PixoPlatform sample test testing"), Category = "PixoPlatformTesting")
+	UFUNCTION(BlueprintCallable, meta = (DisplayName = "Execute Sample function", Keywords = "PixoPlatform sample test testing"), Category = "Pixo")
 	static float PixoPlatformSampleFunction(float Param);
 };

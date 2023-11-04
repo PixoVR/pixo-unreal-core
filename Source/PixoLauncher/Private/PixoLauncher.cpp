@@ -1,16 +1,16 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-#include "PixoPlatform.h"
+#include "PixoLauncher.h"
 
-#define LOCTEXT_NAMESPACE "FPixoPlatformModule"
+#define LOCTEXT_NAMESPACE "FPixoLauncherModule"
 
-void FPixoPlatformModule::StartupModule()
+void FPixoLauncherModule::StartupModule()
 {
 	// This code will execute after your module is loaded into memory; the exact timing is specified in the .uplugin file per-module
 	
 }
 
-void FPixoPlatformModule::ShutdownModule()
+void FPixoLauncherModule::ShutdownModule()
 {
 	// This function may be called during shutdown to clean up your module.  For modules that support dynamic reloading,
 	// we call this function before unloading the module.
@@ -19,4 +19,4 @@ void FPixoPlatformModule::ShutdownModule()
 
 #undef LOCTEXT_NAMESPACE
 	
-IMPLEMENT_MODULE(FPixoPlatformModule, PixoPlatform)
+IMPLEMENT_MODULE(FPixoLauncherModule, PixoLauncher)

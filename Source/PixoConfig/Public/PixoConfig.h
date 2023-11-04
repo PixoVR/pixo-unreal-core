@@ -4,9 +4,9 @@
 
 #include "Modules/ModuleManager.h"
 
-class UPPlatformCoreSettings;
+class UPixoConfigSettings;
 
-class PIXOPLATFORMCORE_API FPPlatformCoreModule : public IModuleInterface
+class PIXOCONFIG_API FPixoConfigModule : public IModuleInterface
 {
 public:
 	/** IModuleInterface implementation */
@@ -19,9 +19,9 @@ public:
 	 *
 	 * @return Returns singleton instance, loading the module on demand if needed
 	 */
-	static inline FPPlatformCoreModule& Get()
+	static inline FPixoConfigModule& Get()
 	{
-		return FModuleManager::LoadModuleChecked<FPPlatformCoreModule>("PixoPlatformCore");
+		return FModuleManager::LoadModuleChecked<FPixoConfigModule>("PixoConfig");
 	}
 
 	/**
@@ -31,15 +31,15 @@ public:
 	 */
 	static inline bool IsAvailable()
 	{
-		return FModuleManager::Get().IsModuleLoaded("PixoPlatformCore");
+		return FModuleManager::Get().IsModuleLoaded("PixoConfig");
 	}
 
 	/** Getter for internal settings object to support runtime configuration changes */
-	UPPlatformCoreSettings* GetSettings() const;
+	UPixoConfigSettings* GetSettings() const;
 
 	bool HandleSettingsSaved();
 
 protected:
 	/** Module settings */
-	UPPlatformCoreSettings* ModuleSettings;
+	UPixoConfigSettings* ModuleSettings;
 };

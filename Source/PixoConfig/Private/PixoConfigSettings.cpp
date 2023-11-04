@@ -1,21 +1,21 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
-#include "PPlatformCoreSettings.h"
+#include "PixoConfigSettings.h"
 
 #if WITH_EDITORONLY_DATA
 #include "GeneralProjectSettings.h"
 #include "AndroidRuntimeSettings.h"
-#include "PPlatformCoreSubsystem.h"
+#include "PixoConfigSubsystem.h"
 #endif
 
-DEFINE_LOG_CATEGORY_STATIC(LogPPlatformCoreSettings, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogPixoConfigSettings, Log, All);
 
-#define Log(pmt, ...) UE_LOG(LogPPlatformCoreSettings, Log, TEXT(pmt), ##__VA_ARGS__)
-#define Warn(pmt, ...) UE_LOG(LogPPlatformCoreSettings, Warning, TEXT(pmt), ##__VA_ARGS__)
-#define Error(pmt, ...) UE_LOG(LogPPlatformCoreSettings, Error, TEXT(pmt), ##__VA_ARGS__)
-#define Fatal(pmt, ...) UE_LOG(LogPPlatformCoreSettings, Fatal, TEXT(pmt), ##__VA_ARGS__)
+#define Log(pmt, ...) UE_LOG(LogPixoConfigSettings, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...) UE_LOG(LogPixoConfigSettings, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Error(pmt, ...) UE_LOG(LogPixoConfigSettings, Error, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPixoConfigSettings, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-UPPlatformCoreSettings::UPPlatformCoreSettings(const FObjectInitializer& ObjectInitializer)
+UPixoConfigSettings::UPixoConfigSettings(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	ConfigURL = TEXT("https://module.pixovr.com/");
@@ -45,13 +45,13 @@ UPPlatformCoreSettings::UPPlatformCoreSettings(const FObjectInitializer& ObjectI
 	VoiceTokenAudience = TEXT("Default");
 }
 
-bool UPPlatformCoreSettings::CheckVersionString(FString VersionString) const
+bool UPixoConfigSettings::CheckVersionString(FString VersionString) const
 {
 	TArray<FString> ModuleVersionArray;
 	return GetModuleVersionArray(VersionString, ModuleVersionArray);
 }
 
-bool UPPlatformCoreSettings::GetModuleVersionArray(FString Version, TArray<FString>& ModuleVersionArray) const
+bool UPixoConfigSettings::GetModuleVersionArray(FString Version, TArray<FString>& ModuleVersionArray) const
 {
 	int VersionPartCount = Version.ParseIntoArray(ModuleVersionArray, TEXT("."));
 
@@ -79,13 +79,13 @@ bool UPPlatformCoreSettings::GetModuleVersionArray(FString Version, TArray<FStri
 }
 
 #if WITH_EDITORONLY_DATA
-void UPPlatformCoreSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
+void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
 	if (PropertyChangedEvent.Property != nullptr)
 	{
 		const FName PropertyName(PropertyChangedEvent.Property->GetFName());
-		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPPlatformCoreSettings, ModuleVersion) ||
-			PropertyName == GET_MEMBER_NAME_CHECKED(UPPlatformCoreSettings, bSyncVersion))
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ModuleVersion) ||
+			PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, bSyncVersion))
 		{
 			TArray<FString> ModuleVersionParts;
 			if (GetModuleVersionArray(ModuleVersion, ModuleVersionParts))
@@ -106,7 +106,7 @@ void UPPlatformCoreSettings::PostEditChangeProperty(FPropertyChangedEvent& Prope
 			}
 		}
 
-		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPPlatformCoreSettings, ServerMatchVersion))
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ServerMatchVersion))
 		{
 			if (!bServerVersionMatchModule)
 			{
@@ -121,14 +121,14 @@ void UPPlatformCoreSettings::PostEditChangeProperty(FPropertyChangedEvent& Prope
 			}
 		}
 
-		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPPlatformCoreSettings, ConfigSection))
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ConfigSection))
 		{
 			if (PropertyChangedEvent.ChangeType == EPropertyChangeType::ValueSet)
 			{
 				Log("Checking for the configuration section %s for changes.", *ConfigSection);
-				if (UPPlatformCoreSubsystem* PlatformCoreSubsystem = GEngine->GetEngineSubsystem<UPPlatformCoreSubsystem>())
+				if (UPixoConfigSubsystem* PixoConfigSubsystem = GEngine->GetEngineSubsystem<UPixoConfigSubsystem>())
 				{
-					if (!PlatformCoreSubsystem->GetSettingsFromRegion(ConfigSection))
+					if (!PixoConfigSubsystem->GetSettingsFromRegion(ConfigSection))
 					{
 						Error("\"%s\" is an invalid configuration section.");
 					}
@@ -146,7 +146,7 @@ void UPPlatformCoreSettings::PostEditChangeProperty(FPropertyChangedEvent& Prope
 	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
 
-void UPPlatformCoreSettings::UpdateVersion(const TArray<FString>& VersionParts)
+void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 {
 	int MajorVerison = FCString::Atoi(*VersionParts[0]);
 	int MinorVersion = FCString::Atoi(*VersionParts[1]);

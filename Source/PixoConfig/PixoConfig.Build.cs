@@ -6,16 +6,18 @@ namespace UnrealBuildTool.Rules
 {
 	public class PixoConfig : ModuleRules
 	{
-		public PixoPlatformCore(ReadOnlyTargetRules Target) : base(Target)
+		public PixoConfig(ReadOnlyTargetRules Target) : base(Target)
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			PrecompileForTargets = PrecompileTargetsType.Any;
 
 			PrivateIncludePaths.AddRange(
-				new string[] {
-					"PixoPlatformCore/Private",
+				new string[]
+				{
+					"PixoConfig/Private",
 					// ... add other private include paths required here ...
-				});
+				}
+			);
 
 			PublicDependencyModuleNames.AddRange(
 				new string[]
@@ -25,31 +27,29 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"Json",
 					"EngineSettings",
-				});
+				}
+			);
 
 			PrivateDependencyModuleNames.AddRange(
 				new string[]
 				{
-					"Projects"
-				});
+					"Projects",
+				}
+			);
 
-			if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
+			if (Target.Version.MajorVersion >= 5)
 			{
-				PublicDependencyModuleNames.AddRange(
-					new string[]
-					{
-						"XRBase",
-					}
-				);
+				//for UPixoConfigSubsystem::AddJsonToPackage()
+				PublicDependencyModuleNames.Add("DeveloperToolSettings");
+
+				if (Target.Version.MinorVersion >= 2)
+				{
+					PublicDependencyModuleNames.Add("XRBase");
+				}
 			}
 			else
 			{
-				PublicDependencyModuleNames.AddRange(
-					new string[]
-					{
-						"HeadMountedDisplay",
-					}
-				);
+				PublicDependencyModuleNames.Add("HeadMountedDisplay");
 			}
 
 			if (Target.bBuildEditor == true)
