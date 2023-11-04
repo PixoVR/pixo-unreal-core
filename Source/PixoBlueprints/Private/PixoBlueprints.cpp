@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-#include "PixoAssets.h"
+#include "PixoBlueprints.h"
 
 #define LOCTEXT_NAMESPACE "FPixoBlueprintsModule"
 

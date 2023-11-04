@@ -48,7 +48,7 @@ struct PIXOCONFIG_API FPOrganization : public FJsonable
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
-	int ID;
+	int ID = -1;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
 	FString Name;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
@@ -82,11 +82,11 @@ struct PIXOCONFIG_API FUserSessionData : public FJsonable
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
-	int ID;
+	int ID = -1;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
-	int OrgId;
+	int OrgId = -1;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
-	int OrgUnit;
+	int OrgUnit = -1;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString FirstName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")

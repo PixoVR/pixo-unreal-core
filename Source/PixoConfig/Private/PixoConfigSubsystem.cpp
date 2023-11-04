@@ -216,7 +216,7 @@ void UPixoConfigSubsystem::AddJsonToPackage()
 				Fatal("%s does not exist! Make sure you have all of the files and that they are in the correct place.", *PlatformConfigPath);
 			}
 			//PlatformConfigPath = "(Path=\"" + PlatformConfigPath + "\")";
-			Log("Inserting %s into the DirectoriesToAlwaysStageAsUFS array.");
+			Log("Inserting %s into the DirectoriesToAlwaysStageAsUFS array.", *PlatformConfigPath);
 			FDirectoryPath AddedDirectoryPath;
 			AddedDirectoryPath.Path = PlatformConfigPath;
 
