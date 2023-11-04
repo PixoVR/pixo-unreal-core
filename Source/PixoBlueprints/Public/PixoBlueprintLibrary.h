@@ -27,6 +27,6 @@ class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_UCLASS_BODY()
 
-	UFUNCTION(BlueprintCallable, meta = (DisplayName = "Execute Sample function", Keywords = "PixoPlatform sample test testing"), Category = "Pixo")
+	UFUNCTION(BlueprintCallable, meta = (DisplayName = "Execute Sample function", Keywords = "PixoPlatform sample test testing"), Category = "PixoVR")
 	static float PixoPlatformSampleFunction(float Param);
 };

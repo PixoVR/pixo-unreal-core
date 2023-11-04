@@ -27,6 +27,7 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"Json",
 					"EngineSettings",
+					"Settings",
 				}
 			);
 
@@ -41,11 +42,11 @@ namespace UnrealBuildTool.Rules
 			{
 				//for UPixoConfigSubsystem::AddJsonToPackage()
 				PublicDependencyModuleNames.Add("DeveloperToolSettings");
+			}
 
-				if (Target.Version.MinorVersion >= 2)
-				{
-					PublicDependencyModuleNames.Add("XRBase");
-				}
+			if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
+			{
+				PublicDependencyModuleNames.Add("XRBase");
 			}
 			else
 			{

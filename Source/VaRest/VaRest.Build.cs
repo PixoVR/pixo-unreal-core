@@ -25,7 +25,7 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"HTTP",
 					"Json",
-					"Projects" // Required by IPluginManager etc (used to get plugin information)
+					"Projects"	// Required by IPluginManager etc (used to get plugin information)
 					// ... add other public dependencies that you statically link with here ...
 				});
 		}
