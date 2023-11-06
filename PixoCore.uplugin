@@ -14,7 +14,7 @@
 		{
 			"Name": "PixoConfig",
 			"Type": "Runtime",
-			"LoadingPhase": "PreLoadingScreen"
+			"LoadingPhase": "PreDefault"
 		},
 		{
 			"Name": "PixoLauncher",

@@ -32,7 +32,7 @@ struct FVaRest_NamedType
 	EVaRest_JsonType Type;
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
-	bool bIsArray;
+	bool bIsArray = false;
 };
 
 UCLASS(BlueprintType, Blueprintable)
