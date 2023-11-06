@@ -15,90 +15,90 @@ class PIXOCONFIG_API UPixoConfigSettings : public UObject
 	GENERATED_UCLASS_BODY()
 
 public:
-	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Configuration")
 	FOnPlatformSettingsChanged OnSettingsChanged;
 
 	FOnStaticPlatformSettingsChanged OnStaticSettingsChanged;
 
 	// Add an array, then make ConfigSection an int that has an ArrayClamp pointing to the array
-	UPROPERTY(VisibleAnywhere, Category = "PixoVR Platform")
+	UPROPERTY(VisibleAnywhere, Category = "PixoVR|Configuration")
 	TArray<FString> SelectableSections;
 
 	/** Configuration Endpoint */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration")
 	FString ConfigURL;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform", meta = (Tooltip = "The settings configuration that is loaded at the start. Leaving this empty will load the default section."))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration", meta = (Tooltip = "The settings configuration that is loaded at the start. Leaving this empty will load the default section."))
 	FString ConfigSection;
 
 	/** Protocol */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Configuration")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration")
 	FString ProtocolVersion;
 	
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Configuration", meta = (DisplayName = "Platform Name"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration", meta = (DisplayName = "Platform Name"))
 	FString PlatformName;
 	
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Configuration", meta = (DisplayName = "Region Icon URL"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration", meta = (DisplayName = "Region Icon URL"))
 	FString IconURL;
 	
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Configuration")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration")
 	FString Region;
 	
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Configuration", meta = (DisplayName = "Dev Mode"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration", meta = (DisplayName = "Dev Mode"))
 	bool bDevMode;
 
 	// Base Platform Information
 
 	/** Platform Endpoint */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Core Platform")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration|Platform")
 	FString PlatformURL;
 
 	/** Module ID */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Core Platform", meta = (DisplayName = "Module ID", Tooltip = "Module ID is set manually."))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration|Platform", meta = (DisplayName = "Module ID", Tooltip = "Module ID is set manually."))
 	int ModuleId;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Core Platform", meta = (DisplayName = "Module Version", Tooltip = "Module Version is set manually."))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration|Platform", meta = (DisplayName = "Module Version", Tooltip = "Module Version is set manually."))
 	FString ModuleVersion;
 
 	/** Sync versioning */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Core Platform", meta = (DisplayName = "Sync Module Version", Tooltip = "If sync is enabled, this will make the Android and Project version match the Module version."))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration|Platform", meta = (DisplayName = "Sync Module Version", Tooltip = "If sync is enabled, this will make the Android and Project version match the Module version."))
 	bool bSyncVersion;
 
 	// Extended Platform Data
 
 	/** Module List URL Format */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Extended Platform")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration|Extended Platform")
 	FString ModuleListURLFormat;
 	
 	// Multiplayer Settings
 	
 	/** Is Multiplayer Enabled */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
 	bool bIsMultiplayerEnabled;
 
 	/** Override Server Match Version */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Multiplayer", meta = (InlineEditConditionToggle))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (InlineEditConditionToggle))
 	bool bServerVersionMatchModule;
 	
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Multiplayer", meta = (DisplayName = "Server Match Version", EditCondition = "!bServerVersionMatchModule"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Server Match Version", EditCondition = "!bServerVersionMatchModule"))
 	FString ServerMatchVersion;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Multiplayer")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer")
 	FString MatchmakingURL;
 
 	// Voice Chat Settings
 
 	/** Is Voice Chat Enabled */
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Voice Chat")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Voice Chat")
 	bool bIsVoiceChatEnabled;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Voice Chat")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Voice Chat")
 	FString VoiceServerURL;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Voice Chat")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Voice Chat")
 	FString VoiceAccessKey;
 
-	UPROPERTY(Config, EditAnywhere, Category = "PixoVR Platform|Voice Chat")
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Voice Chat")
 	FString VoiceTokenAudience;
 
 public:
