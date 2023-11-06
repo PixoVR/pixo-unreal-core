@@ -29,7 +29,7 @@ struct FVaRest_NamedType
 	FName Name;
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
-	EVaRest_JsonType Type;
+	EVaRest_JsonType Type = JSON_Bool;	//not a good default!
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
 	bool bIsArray = false;
