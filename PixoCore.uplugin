@@ -1,25 +1,25 @@
 {
 	"FileVersion": 3,
-	"FriendlyName": "PixoVR Platform Core",
 	"Version": 1,
 	"VersionName": "1.0.0",
-	"CreatedBy": "PixoVR Corp",
-	"CreatedByURL": "https://pixovr.com",
-	"Description": "The PixoVR Platform Core plugin contains the basic information required to interact with any part of the PixoVR platform.",
+	"FriendlyName": "PixoVR Core",
+	"Description": "The PixoVR Core plugin contains base modules and functions needed for most other Pixo plugins.",
 	"Category": "PixoVR",
-	"DocsURL": "",
-	"MarketplaceURL": "",
-	"CanContainContent": true,
+	"CreatedBy": "PixoVR",
+	"CreatedByURL": "https://www.pixovr.com",
+	"DocsURL": "https://docs.pixovr.com",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
 	"Modules": [
 		{
 			"Name": "PixoConfig",
 			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
+			"LoadingPhase": "PreLoadingScreen"
 		},
 		{
 			"Name": "PixoLauncher",
 			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
+			"LoadingPhase": "Default"
 		},
 		{
 			"Name": "PixoBlueprints",
