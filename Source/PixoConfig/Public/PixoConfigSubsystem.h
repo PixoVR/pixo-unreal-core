@@ -18,7 +18,7 @@ public:
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR Platform")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Configuration")
 	bool TryChangeSettingsSection(const FString& Section);
 
 public:
