@@ -10,6 +10,7 @@
 	"DocsURL": "https://docs.pixovr.com",
 	"EnabledByDefault": true,
 	"CanContainContent": false,
+
 	"Modules": [
 		{
 			"Name": "PixoConfig",
