@@ -8,7 +8,7 @@
 
 #include "PixoConfigSubsystem.generated.h"
 
-UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Config Subsystem")
+UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Config")
 class PIXOCONFIG_API UPixoConfigSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
