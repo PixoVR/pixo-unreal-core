@@ -115,6 +115,11 @@ bool UPixoConfigSubsystem::TryChangeSettingsSection(const FString& Section)
 	return GetSettingsFromRegion(Section);
 }
 
+UPixoConfigSettings* UPixoConfigSubsystem::GetCurrentConfig()
+{
+	return GetMutableDefault<UPixoConfigSettings>();
+}
+
 bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 {
 	if (!ConfigurationJsonObject.IsValid())

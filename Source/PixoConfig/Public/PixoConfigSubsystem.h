@@ -21,6 +21,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Configuration")
 	bool TryChangeSettingsSection(const FString& Section);
 
+	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
+	UPixoConfigSettings* GetCurrentConfig();
+
 public:
 	void AddJsonToPackage();
 	void LoadFromConfigJson();
