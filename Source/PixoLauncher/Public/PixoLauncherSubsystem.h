@@ -23,7 +23,7 @@
 	\todo Create an interface class for each platform we want to use and establish a platform
 		specific version of that class to call against.
  */
-UCLASS(BlueprintType, Blueprintable)
+UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Launcher")
 class UPixoLauncherSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
@@ -31,10 +31,10 @@ class UPixoLauncherSubsystem : public UGameInstanceSubsystem
 public:
 	UPixoLauncherSubsystem();
 
-	UFUNCTION(BlueprintCallable, Category = "Pixo Platform")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool IsApplicationInstalled(const FString& ApplicationName);
 	
-	UFUNCTION(BlueprintCallable, Category = "Pixo Platform")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue);
 
 #if PLATFORM_ANDROID
