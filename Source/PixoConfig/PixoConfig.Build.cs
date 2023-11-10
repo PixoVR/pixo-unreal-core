@@ -10,6 +10,7 @@ namespace UnrealBuildTool.Rules
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			PrecompileForTargets = PrecompileTargetsType.Any;
+			bPrecompile = true;
 
 			PrivateIncludePaths.AddRange(
 				new string[]
@@ -42,6 +43,7 @@ namespace UnrealBuildTool.Rules
 			{
 				//for UPixoConfigSubsystem::AddJsonToPackage()
 				PublicDependencyModuleNames.Add("DeveloperToolSettings");
+				PrivateDependencyModuleNames.Add("DeveloperToolSettings");
 			}
 
 			if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
