@@ -44,8 +44,8 @@ namespace UnrealBuildTool.Rules
 				//if (Target.bBuildEditor)
 				if (Target.Type == TargetRules.TargetType.Editor)
 				{
-						//for UPixoConfigSubsystem::AddJsonToPackage()
-						PublicDependencyModuleNames.Add("DeveloperToolSettings");
+					//for UPixoConfigSubsystem::AddJsonToPackage()
+					PublicDependencyModuleNames.Add("DeveloperToolSettings");
 					PrivateDependencyModuleNames.Add("DeveloperToolSettings");
 				}
 			}
