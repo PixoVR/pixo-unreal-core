@@ -61,7 +61,11 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor == true)
 			{
-				PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
+				if (Target.Platform != UnrealTargetPlatform.Linux)
+				{
+					PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
+				}
+
 				PublicDependencyModuleNames.Add("UnrealEd");
 			}
 		}

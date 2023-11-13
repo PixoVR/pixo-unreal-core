@@ -102,7 +102,7 @@ public:
 	FString VoiceTokenAudience;
 
 public:
-#if WITH_EDITORONLY_DATA
+#if WITH_EDITOR
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 
 	virtual void UpdateVersion(const TArray<FString>& VersionParts);
