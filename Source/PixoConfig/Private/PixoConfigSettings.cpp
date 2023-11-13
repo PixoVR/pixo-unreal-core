@@ -2,11 +2,13 @@
 
 #include "PixoConfigSettings.h"
 
-#if WITH_EDITOR
+#if WITH_EDITORONLY_DATA
 
-#ifndef PLATFORM_LINUX
+//#if PLATFORM_LINUX
+//... nothing here?
+//#else
 #include "AndroidRuntimeSettings.h"
-#endif
+//#endif
 
 #include "GeneralProjectSettings.h"
 #include "PixoConfigSubsystem.h"
@@ -83,7 +85,7 @@ bool UPixoConfigSettings::GetModuleVersionArray(FString Version, TArray<FString>
 	return true;
 }
 
-#if WITH_EDITOR
+#if WITH_EDITORONLY_DATA
 void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
 	if (PropertyChangedEvent.Property != nullptr)
@@ -150,9 +152,12 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 
 	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
+#endif
 
+#if WITH_EDITORONLY_DATA
 void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 {
+
 	int MajorVerison = FCString::Atoi(*VersionParts[0]);
 	int MinorVersion = FCString::Atoi(*VersionParts[1]);
 	int PatchVersion = FCString::Atoi(*VersionParts[2]);
@@ -165,7 +170,9 @@ void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 		Settings->UpdateSinglePropertyInConfigFile(Settings->GetClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(UGeneralProjectSettings, ProjectVersion)), Settings->GetDefaultConfigFilename());
 	}
 
-#ifndef PLATFORM_LINUX
+//#if PLATFORM_LINUX
+	//nothing here?
+//#else
 	if (UAndroidRuntimeSettings* Settings = GetMutableDefault<UAndroidRuntimeSettings>())
 	{
 		Settings->VersionDisplayName = FullVersion;
@@ -175,7 +182,7 @@ void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 		Settings->StoreVersion = FCString::Atoi(*AndroidVersionNumber);
 		Settings->UpdateSinglePropertyInConfigFile(Settings->GetClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(UAndroidRuntimeSettings, StoreVersion)), Settings->GetDefaultConfigFilename());
 	}
-#endif
+//#endif
 }
 #endif
 

@@ -29,6 +29,7 @@ public:
 	void LoadFromConfigJson();
 
 	bool GetSettingsFromRegion(const FString& Region);
+
 private:
 
 	void PopulateSettings();
