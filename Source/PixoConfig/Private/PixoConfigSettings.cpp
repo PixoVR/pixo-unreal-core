@@ -3,16 +3,9 @@
 #include "PixoConfigSettings.h"
 
 #if WITH_EDITORONLY_DATA
-
-//#if PLATFORM_LINUX
-//... nothing here?
-//#else
 #include "AndroidRuntimeSettings.h"
-//#endif
-
 #include "GeneralProjectSettings.h"
 #include "PixoConfigSubsystem.h"
-
 #endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogPixoConfigSettings, Log, All);
@@ -170,9 +163,6 @@ void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 		Settings->UpdateSinglePropertyInConfigFile(Settings->GetClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(UGeneralProjectSettings, ProjectVersion)), Settings->GetDefaultConfigFilename());
 	}
 
-//#if PLATFORM_LINUX
-	//nothing here?
-//#else
 	if (UAndroidRuntimeSettings* Settings = GetMutableDefault<UAndroidRuntimeSettings>())
 	{
 		Settings->VersionDisplayName = FullVersion;
@@ -182,7 +172,6 @@ void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 		Settings->StoreVersion = FCString::Atoi(*AndroidVersionNumber);
 		Settings->UpdateSinglePropertyInConfigFile(Settings->GetClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(UAndroidRuntimeSettings, StoreVersion)), Settings->GetDefaultConfigFilename());
 	}
-//#endif
 }
 #endif
 
