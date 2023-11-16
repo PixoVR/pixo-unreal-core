@@ -59,13 +59,10 @@ namespace UnrealBuildTool.Rules
 				PublicDependencyModuleNames.Add("HeadMountedDisplay");
 			}
 
+			//if (Target.Type == TargetRules.TargetType.Editor) { ...}
 			if (Target.bBuildEditor == true)
 			{
-				if (Target.Platform != UnrealTargetPlatform.Linux)
-				{
-					PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
-				}
-
+				PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
 				PublicDependencyModuleNames.Add("UnrealEd");
 			}
 		}
