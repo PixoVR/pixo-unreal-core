@@ -6,12 +6,18 @@
 
 class UPixoConfigSettings;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsLoaded, UPixoConfigSettings*);
+
 class PIXOCONFIG_API FPixoConfigModule : public IModuleInterface
 {
 public:
+	FOnPlatformSettingsLoaded OnSettingsLoaded;
+
 	/** IModuleInterface implementation */
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
+
+	virtual void OnPostEngineInit();
 
 	/**
 	 * Singleton-like access to this module's interface.  This is just for convenience!
