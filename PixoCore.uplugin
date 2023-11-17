@@ -9,7 +9,7 @@
 	"CreatedByURL": "https://www.pixovr.com",
 	"DocsURL": "https://docs.pixovr.com",
 	"EnabledByDefault": true,
-	"CanContainContent": true,
+	"CanContainContent": false,
 
 	"Modules": [
 		{
