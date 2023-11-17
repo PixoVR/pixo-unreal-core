@@ -3,8 +3,10 @@
 #include "PixoConfig.h"
 #include "PixoConfigSettings.h"
 
+#if WITH_EDITOR
 #include "ISettingsModule.h"
 #include "ISettingsSection.h"
+#endif
 
 #include "UObject/Package.h"
 
@@ -29,6 +31,7 @@ void FPixoConfigModule::OnPostEngineInit()
 	ModuleSettings = GetMutableDefault<UPixoConfigSettings>();
 	OnSettingsLoaded.Broadcast(ModuleSettings);
 
+#if WITH_EDITOR
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
 		ISettingsSectionPtr SettingsSection = SettingsModule->RegisterSettings("Project", "PixoVR", "Platform",
@@ -42,14 +45,17 @@ void FPixoConfigModule::OnPostEngineInit()
 			SettingsSection->OnModified().BindRaw(this, &FPixoConfigModule::HandleSettingsSaved);
 		}
 	}
+#endif
 }
 
 void FPixoConfigModule::ShutdownModule()
 {
+#if WITH_EDITOR
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
 		SettingsModule->UnregisterSettings("Project", "PixoVR", "Platform");
 	}
+#endif
 
 #if ENGINE_MAJOR_VERSION == 5
 	if (!GExitPurge)

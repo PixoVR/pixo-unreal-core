@@ -28,7 +28,6 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"Json",
 					"EngineSettings",
-					"Settings",
 				}
 			);
 
@@ -41,10 +40,8 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.Version.MajorVersion >= 5)
 			{
-				//if (Target.bBuildEditor)
 				if (Target.Type == TargetRules.TargetType.Editor)
 				{
-					//for UPixoConfigSubsystem::AddJsonToPackage()
 					PublicDependencyModuleNames.Add("DeveloperToolSettings");
 					PrivateDependencyModuleNames.Add("DeveloperToolSettings");
 				}
@@ -59,12 +56,12 @@ namespace UnrealBuildTool.Rules
 				PublicDependencyModuleNames.Add("HeadMountedDisplay");
 			}
 
-			//if (Target.Type == TargetRules.TargetType.Editor) { ...}
 			if (Target.bBuildEditor == true)
 			{
 				PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
 				PublicDependencyModuleNames.Add("UnrealEd");
-			}
+				PublicDependencyModuleNames.Add("Settings");
+            }
 		}
 	}
 }
