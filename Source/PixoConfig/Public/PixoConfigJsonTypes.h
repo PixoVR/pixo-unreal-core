@@ -92,6 +92,8 @@ struct PIXOCONFIG_API FUserSessionData : public FJsonable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString LastName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
+	FString Username;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString Email;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString SessionToken;
@@ -125,6 +127,7 @@ public:
 		}
 		FirstName = JObject->GetStringField("First");
 		LastName = JObject->GetStringField("Last");
+		Username = JObject->GetStringField("Username");
 		Email = JObject->GetStringField("Email");
 		SessionToken = JObject->GetStringField("Token");
 		Organization.FromJsonObject(JObject->GetObjectField("Org"));
@@ -142,6 +145,7 @@ public:
 		}
 		Result->SetStringField("First", FirstName);
 		Result->SetStringField("Last", LastName);
+		Result->SetStringField("Username", Username);
 		Result->SetStringField("Email", Email);
 		Result->SetStringField("Token", SessionToken);
 		Result->SetObjectField("Org", Organization.ToJsonObject());

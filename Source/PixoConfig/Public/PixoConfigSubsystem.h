@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/EngineSubsystem.h"
-
+#include "PixoConfigSettings.h"
 #include "PixoConfigSubsystem.generated.h"
 
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Config")
@@ -18,11 +18,9 @@ public:
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Configuration")
-	bool TryChangeSettingsSection(const FString& Section);
+	bool SetActiveConfiguration(const FString& Configuration);
 
-	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
-	UPixoConfigSettings* GetCurrentConfig();
+	UPixoConfigSettings* GetCurrentConfiguration();
 
 public:
 	void AddJsonToPackage();

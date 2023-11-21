@@ -34,12 +34,14 @@ UPixoConfigSettings::UPixoConfigSettings(const FObjectInitializer& ObjectInitial
 
 	ModuleListURLFormat = TEXT("{platform_url}/org/{org_id}/modules");
 
-	bIsMultiplayerEnabled = false;
+	bIsMultiplayerConfigAvailable = false;
+	bIsMultiplayerEnabled = true;
 	bServerVersionMatchModule = false;
 	ServerMatchVersion = ModuleVersion;
 	MatchmakingURL = TEXT("wss://match.apex.pixovr.com/matchmake");
 
-	bIsVoiceChatEnabled = false;
+	bIsVoiceChatConfigAvailable = false;
+	bIsVoiceChatEnabled = true;
 	VoiceServerURL = TEXT("https://gateway.odin.4players.io");
 	VoiceAccessKey = TEXT("");
 	VoiceTokenAudience = TEXT("Default");

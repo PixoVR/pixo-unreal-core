@@ -110,12 +110,12 @@ void UPixoConfigSubsystem::PopulateSettings()
 	}
 }
 
-bool UPixoConfigSubsystem::TryChangeSettingsSection(const FString& Section)
+bool UPixoConfigSubsystem::SetActiveConfiguration(const FString& Configuration)
 {
-	return GetSettingsFromRegion(Section);
+	return GetSettingsFromRegion(Configuration);
 }
 
-UPixoConfigSettings* UPixoConfigSubsystem::GetCurrentConfig()
+UPixoConfigSettings* UPixoConfigSubsystem::GetCurrentConfiguration()
 {
 	return GetMutableDefault<UPixoConfigSettings>();
 }
@@ -157,12 +157,18 @@ bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 				const TSharedPtr<FJsonObject>* MultiplayerSetting;
 				if ((*Services)->TryGetObjectField("multiplayer", MultiplayerSetting))
 				{
+					Settings->bIsMultiplayerConfigAvailable = true;
 					Settings->MatchmakingURL = (*MultiplayerSetting)->GetStringField("matchmaker_url");
+				}
+				else
+				{
+					Settings->bIsMultiplayerConfigAvailable = false;
 				}
 
 				const TSharedPtr<FJsonObject>* VoiceSetting;
 				if ((*Services)->TryGetObjectField("voice", VoiceSetting))
 				{
+					Settings->bIsVoiceChatConfigAvailable = true;
 					Settings->VoiceServerURL = (*VoiceSetting)->GetStringField("voice_url");
 					FString VoiceAccessKey;
 					if ((*VoiceSetting)->TryGetStringField("voice_access_key", VoiceAccessKey))
@@ -174,6 +180,10 @@ bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 					{
 						Settings->VoiceTokenAudience = VoiceTokenAudience;
 					}
+				}
+				else
+				{
+					Settings->bIsVoiceChatConfigAvailable = false;
 				}
 			}
 

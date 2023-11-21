@@ -32,19 +32,19 @@ public:
 	FString ConfigSection;
 
 	/** Protocol */
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration")
+	UPROPERTY(Config, BlueprintReadOnly, Category = "PixoVR|Configuration")
 	FString ProtocolVersion;
 	
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Platform Name"))
 	FString PlatformName;
 	
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Region Icon URL"))
+	UPROPERTY(Config, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Region Icon URL"))
 	FString IconURL;
 	
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration")
+	UPROPERTY(Config, VisibleAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration")
 	FString Region;
 	
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Dev Mode"))
+	UPROPERTY(Config, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Dev Mode"))
 	bool bDevMode;
 
 	// Base Platform Information
@@ -72,6 +72,10 @@ public:
 	
 	// Multiplayer Settings
 	
+	/** Is Multiplayer Configuration Available -  */
+	UPROPERTY(Config, VisibleAnywhere, BlueprintReadOnly, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Is Multiplayer Configuration Available"))
+	bool bIsMultiplayerConfigAvailable;
+
 	/** Is Multiplayer Enabled */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
 	bool bIsMultiplayerEnabled;
@@ -87,6 +91,10 @@ public:
 	FString MatchmakingURL;
 
 	// Voice Chat Settings
+
+	/** Is Voice Chat Enabled */
+	UPROPERTY(Config, VisibleAnywhere, BlueprintReadOnly, Category = "PixoVR|Voice Chat", meta = (DisplayName = "Is Voice Chat Configuration Available"))
+	bool bIsVoiceChatConfigAvailable;
 
 	/** Is Voice Chat Enabled */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Voice Chat")
