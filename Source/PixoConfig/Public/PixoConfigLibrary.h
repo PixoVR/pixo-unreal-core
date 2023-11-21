@@ -10,7 +10,7 @@
 /**
  * 
  */
-UCLASS(Blueprintable)
+UCLASS(Blueprintable, DisplayName = "PixoVR Config")
 class PIXOCONFIG_API UPConfigLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
