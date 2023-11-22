@@ -108,6 +108,14 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 			}
 		}
 
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, bServerVersionMatchModule))
+		{
+			if (!bServerVersionMatchModule)
+			{
+				ServerMatchVersion = ModuleVersion;
+			}
+		}
+
 		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ServerMatchVersion))
 		{
 			if (!bServerVersionMatchModule)
@@ -142,6 +150,7 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 		{
 			OnSettingsChanged.Broadcast(this);
 			OnStaticSettingsChanged.Broadcast(this);
+			this->SaveConfig(0, *GetDefaultConfigFilename());
 		}
 	}
 

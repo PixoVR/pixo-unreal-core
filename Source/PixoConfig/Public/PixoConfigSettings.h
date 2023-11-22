@@ -9,7 +9,7 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsChanged, UPixoConfigSettings*, Settings);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnStaticPlatformSettingsChanged, UPixoConfigSettings*);
 
-UCLASS(config = Game, defaultconfig, Blueprintable)
+UCLASS(Config=Game, defaultconfig, Blueprintable)
 class PIXOCONFIG_API UPixoConfigSettings : public UObject
 {
 	GENERATED_UCLASS_BODY()
