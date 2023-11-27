@@ -7,14 +7,14 @@ public class VaRestEditor : ModuleRules
 	public VaRestEditor(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 
 		PrivateIncludePaths.AddRange(
-			new string[]
-			{
+			new string[] {
 				"VaRestEditor/Private",
 				// ... add other private include paths required here ...
-			});
-
+			}
+		);
 
 		PublicDependencyModuleNames.AddRange(
 			new string[]
@@ -22,8 +22,8 @@ public class VaRestEditor : ModuleRules
 				"Core",
 				"VaRest"
 				// ... add other public dependencies that you statically link with here ...
-			});
-
+			}
+		);
 
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
@@ -34,7 +34,7 @@ public class VaRestEditor : ModuleRules
 				"SlateCore",
 				"InputCore",
 				"AssetTools",
-				"UnrealEd",		 // for FAssetEditorManager
+				"UnrealEd",		// for FAssetEditorManager
 				"KismetWidgets",
 				"KismetCompiler",
 				"BlueprintGraph",
@@ -46,7 +46,8 @@ public class VaRestEditor : ModuleRules
 				"DetailCustomizations",
 				"Settings",
 				"RenderCore"
-			});
+			}
+		);
 
 		DynamicallyLoadedModuleNames.AddRange(
 			new string[]
