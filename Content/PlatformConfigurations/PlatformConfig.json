@@ -13,7 +13,7 @@
         "module_list_url": "{platform_url}/org/{org_id}/modules"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.pixovr.com/matchmake"
+        "matchmaker_url": "wss://match.apex.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
@@ -35,7 +35,7 @@
         "module_list_url": "{platform_url}/org/{org_id}/modules"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.stage.pixovr.com/matchmake"
+        "matchmaker_url": "wss://match.apex.stage.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
@@ -57,7 +57,7 @@
         "module_list_url": "{platform_url}/org/{org_id}/modules"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.dev.pixovr.com/matchmake"
+        "matchmaker_url": "wss://match.apex.dev.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
