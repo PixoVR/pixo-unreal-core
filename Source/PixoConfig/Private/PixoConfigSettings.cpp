@@ -118,7 +118,7 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 
 		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ServerMatchVersion))
 		{
-			if (!bServerVersionMatchModule)
+			if (PropertyChangedEvent.ChangeType == EPropertyChangeType::ToggleEditable)
 			{
 				if (!CheckVersionString(ServerMatchVersion))
 				{
@@ -128,10 +128,6 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 				{
 					ServerMatchVersion = ModuleVersion;
 				}
-			}
-			else
-			{
-				ServerMatchVersion = ModuleVersion;
 			}
 		}
 
