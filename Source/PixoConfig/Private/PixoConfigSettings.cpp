@@ -124,6 +124,10 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 				{
 					Error("Module Version %s is invalid.", *ServerMatchVersion);
 				}
+				else
+				{
+					ServerMatchVersion = ModuleVersion;
+				}
 			}
 			else
 			{
