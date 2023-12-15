@@ -13,7 +13,7 @@
 UENUM(BlueprintType)
 enum class EVaRest_JsonType : uint8
 {
-	//JSON_Null UMETA(DisplayName = "Null"),
+	// JSON_Null UMETA(DisplayName = "Null"),
 	JSON_Bool UMETA(DisplayName = "Boolean"),
 	JSON_Number UMETA(DisplayName = "Number"),
 	JSON_String UMETA(DisplayName = "String"),
@@ -23,16 +23,22 @@ enum class EVaRest_JsonType : uint8
 USTRUCT(BlueprintType)
 struct FVaRest_NamedType
 {
-	GENERATED_USTRUCT_BODY()
+	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
 	FName Name;
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
-	EVaRest_JsonType Type = EVaRest_JsonType::JSON_Bool;
+	EVaRest_JsonType Type;
 
 	UPROPERTY(EditAnywhere, Category = NamedType)
-	bool bIsArray = false;
+	bool bIsArray;
+
+	FVaRest_NamedType()
+		: Type(EVaRest_JsonType::JSON_String)
+		, bIsArray(false)
+	{
+	}
 };
 
 UCLASS(BlueprintType, Blueprintable)

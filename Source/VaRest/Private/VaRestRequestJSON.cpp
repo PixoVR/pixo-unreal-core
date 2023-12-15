@@ -9,12 +9,11 @@
 #include "VaRestSettings.h"
 
 #include "Engine/Engine.h"
-#include "Engine/EngineTypes.h"
 #include "Engine/LatentActionManager.h"
 #include "Engine/World.h"
 #include "Interfaces/IHttpResponse.h"
-#include "Json.h"
-#include "Runtime/Launch/Resources/Version.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
 
 FString UVaRestRequestJSON::DeprecatedResponseString(TEXT("DEPRECATED: Please use GetResponseContentAsString() instead"));
 
@@ -130,6 +129,9 @@ void UVaRestRequestJSON::ResetResponseData()
 
 	// #127 Reset string to deprecated state
 	ResponseContent = DeprecatedResponseString;
+
+	ResponseBytes.Empty();
+	ResponseContentLength = 0;
 }
 
 void UVaRestRequestJSON::Cancel()
@@ -228,6 +230,16 @@ TArray<FString> UVaRestRequestJSON::GetAllResponseHeaders() const
 	return Result;
 }
 
+int32 UVaRestRequestJSON::GetResponseContentLength() const
+{
+	return ResponseContentLength;
+}
+
+const TArray<uint8>& UVaRestRequestJSON::GetResponseContent() const
+{
+	return ResponseBytes;
+}
+
 //////////////////////////////////////////////////////////////////////////
 // URL processing
 
@@ -289,6 +301,9 @@ void UVaRestRequestJSON::ExecuteProcessRequest()
 
 void UVaRestRequestJSON::ProcessRequest()
 {
+	// Force add to root once request is launched
+	AddToRoot();
+
 	// Set verb
 	switch (RequestVerb)
 	{
@@ -420,6 +435,12 @@ void UVaRestRequestJSON::ProcessRequest()
 	{
 		HttpRequest->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
 
+		// Body is ignored for get requests, so we shouldn't place json into it even if it's empty
+		if (RequestVerb == EVaRestRequestVerb::GET)
+		{
+			break;
+		}
+
 		// Serialize data to json string
 		FString OutputString;
 		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&OutputString);
@@ -439,12 +460,7 @@ void UVaRestRequestJSON::ProcessRequest()
 
 		break;
 	}
-	case EVaRestRequestContentType::none:
-	{
-		UE_LOG(LogVaRest, Log, TEXT("Request (none): %s %s"), *HttpRequest->GetVerb(), *HttpRequest->GetURL());
 
-		break;
-	}
 	default:
 		break;
 	}
@@ -467,6 +483,9 @@ void UVaRestRequestJSON::ProcessRequest()
 
 void UVaRestRequestJSON::OnProcessRequestComplete(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
 {
+	// Remove from root on completion
+	RemoveFromRoot();
+
 	// Be sure that we have no data from previous response
 	ResetResponseData();
 
@@ -544,6 +563,9 @@ void UVaRestRequestJSON::OnProcessRequestComplete(FHttpRequestPtr Request, FHttp
 		// Save response data as a string
 		ResponseContent = Response->GetContentAsString();
 		ResponseSize = ResponseContent.GetAllocatedSize();
+
+		ResponseBytes = Response->GetContent();
+		ResponseContentLength = Response->GetContentLength();
 	}
 
 	// Broadcast the result events on next tick

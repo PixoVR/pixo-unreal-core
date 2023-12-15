@@ -99,7 +99,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "VaRest|Request")
 	void SetCustomVerb(FString Verb);
 
-	/** Set content type to the request. If you're using the x-www-form-urlencoded, 
+	/** Set content type to the request. If you're using the x-www-form-urlencoded,
 	 * params/constaints should be defined as key=ValueString pairs from Json data */
 	UFUNCTION(BlueprintCallable, Category = "VaRest|Request")
 	void SetContentType(EVaRestRequestContentType ContentType);
@@ -189,6 +189,23 @@ public:
 	UFUNCTION(BlueprintPure, Category = "VaRest|Response")
 	TArray<FString> GetAllResponseHeaders() const;
 
+	/**
+	 * Shortcut to get the Content-Length header value. Will not always return non-zero.
+	 * If you want the real length of the payload, get the payload and check it's length.
+	 *
+	 * @return the content length (if available)
+	 */
+	UFUNCTION(BlueprintPure, Category = "VaRest|Response")
+	int32 GetResponseContentLength() const;
+
+	/**
+	 * Get the content payload of the request or response.
+	 *
+	 * @param Content - array that will be filled with the content.
+	 */
+	UFUNCTION(BlueprintPure, Category = "VaRest|Response")
+	const TArray<uint8>& GetResponseContent() const;
+
 	//////////////////////////////////////////////////////////////////////////
 	// URL processing
 
@@ -243,10 +260,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "VaRest|Utility")
 	void AddTag(FName Tag);
 
-	/** 
-	 * Remove tag from this request 
+	/**
+	 * Remove tag from this request
 	 *
-	 * @return Number of removed elements 
+	 * @return Number of removed elements
 	 */
 	UFUNCTION(BlueprintCallable, Category = "VaRest|Utility")
 	int32 RemoveTag(FName Tag);
@@ -264,7 +281,7 @@ protected:
 
 public:
 	/**
-	 * Get request response stored as a string 
+	 * Get request response stored as a string
 	 * @param bCacheResponseContent - Set true if you plan to use it few times to prevent deserialization each time
 	 */
 	UFUNCTION(BlueprintCallable, Category = "VaRest|Response")
@@ -298,7 +315,11 @@ protected:
 	TArray<uint8> RequestBytes;
 	FString BinaryContentType;
 
-	/** Used for special cases when used wants to have plain string data in request. 
+	/** Raw response storage */
+	TArray<uint8> ResponseBytes;
+	int32 ResponseContentLength;
+
+	/** Used for special cases when used wants to have plain string data in request.
 	 * Attn.! Content-type x-www-form-urlencoded only. */
 	FString StringRequestContent;
 
