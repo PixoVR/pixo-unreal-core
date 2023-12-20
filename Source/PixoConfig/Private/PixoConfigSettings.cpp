@@ -148,8 +148,9 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 
 		if (PropertyChangedEvent.ChangeType == EPropertyChangeType::ValueSet)
 		{
-			OnSettingsChanged.Broadcast(this);
-			OnStaticSettingsChanged.Broadcast(this);
+			// Create editor settings changed events
+			OnEditorSettingsChanged.Broadcast(this);
+			OnStaticEditorSettingsChanged.Broadcast(this);
 			this->SaveConfig(0, *GetDefaultConfigFilename());
 		}
 	}

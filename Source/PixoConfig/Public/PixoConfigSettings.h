@@ -20,6 +20,13 @@ public:
 
 	FOnStaticPlatformSettingsChanged OnStaticSettingsChanged;
 
+#if WITH_EDITORONLY_DATA
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Configuration")
+	FOnPlatformSettingsChanged OnEditorSettingsChanged;
+
+	FOnStaticPlatformSettingsChanged OnStaticEditorSettingsChanged;
+#endif
+
 	// Add an array, then make ConfigSection an int that has an ArrayClamp pointing to the array
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration")
 	TArray<FString> SelectableSections;
