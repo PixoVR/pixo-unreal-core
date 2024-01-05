@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Subsystems/GameInstanceSubsystem.h"
+#include "Subsystems/EngineSubsystem.h"
 
 #if PLATFORM_ANDROID
 #include "Android/AndroidJNI.h"
@@ -24,12 +24,14 @@
 		specific version of that class to call against.
  */
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Launcher")
-class UPixoLauncherSubsystem : public UGameInstanceSubsystem
+class UPixoLauncherSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
 
 public:
 	UPixoLauncherSubsystem();
+
+	void Initialize(FSubsystemCollectionBase& Collection);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool IsApplicationInstalled(const FString& ApplicationName);
@@ -37,9 +39,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue);
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString GetApplicationExtra(const FString& ExtraKey);
+
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
 	jmethodID LaunchApplicationFunction;
 	jmethodID IsApplicationInstalledFunction;
+	jmethodID GetApplicationExtraFunction;
 #endif
 };

@@ -11,20 +11,19 @@ DEFINE_LOG_CATEGORY_STATIC(LogPixoLauncherSubsystem, Log, All);
 #define Fatal(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
 UPixoLauncherSubsystem::UPixoLauncherSubsystem()
-	: UGameInstanceSubsystem()
+	: UEngineSubsystem()
+{
+
+}
+
+void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
-		jclass JavaClassClass = Env->FindClass("java/lang/Class");
-		jmethodID JavaGetClassNameMethod = Env->GetMethodID(JavaClassClass, "getName", "()Ljava/lang/String;");
-		jstring JavaActivityClassID = (jstring)Env->CallObjectMethod(FJavaWrapper::GameActivityClassID, JavaGetClassNameMethod);
-		const char* GameActivityClassName = Env->GetStringUTFChars(JavaActivityClassID, 0);
-		Log("Assigned Java functions for class %s", GameActivityClassName);
-		Env->ReleaseStringUTFChars(JavaActivityClassID, GameActivityClassName);
-
-		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
-		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_LaunchPackage", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", false);
+		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
+		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_Launch", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", false);
+		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
 	}
 #endif
 }
@@ -47,18 +46,36 @@ bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationNa
 bool UPixoLauncherSubsystem::LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue)
 {
 	bool bResult = false;
+	GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Yellow, FString::Printf(TEXT("%s %s=%s"), *ApplicationName, *ExtraKey, *ExtraValue));
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Red, "Trying to launch app.");
 		auto ApplicationNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
 		auto ExtraKeyArg = FJavaHelper::ToJavaString(Env, ExtraKey);
 		auto ExtraValueArg = FJavaHelper::ToJavaString(Env, ExtraValue);
-		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, FJavaWrapper::AndroidThunkJava_LaunchPackage, *ApplicationNameArg, *ExtraKeyArg, *ExtraValueArg);
+		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, LaunchApplicationFunction, *ApplicationNameArg, *ExtraKeyArg, *ExtraValueArg);
 	}
 
 	Log("UPixoLauncherSubsystem::LaunchApplication: %s, %s : %s", *ApplicationName, *ExtraKey, *ExtraValue);
 #endif
 	return bResult;
+}
+
+FString UPixoLauncherSubsystem::GetApplicationExtra(const FString& ExtraKey)
+{
+	FString ReturnedExtraValue = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto ExtraKeyArg = FJavaHelper::ToJavaString(Env, ExtraKey);
+		auto JavaKeyValue = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetApplicationExtraFunction, *ExtraKeyArg);
+		ReturnedExtraValue = FJavaHelper::FStringFromLocalRef(Env, JavaKeyValue);
+	}
+
+	Log("UPixoLauncherSubsystem::GetApplicationExtra: %s", *ReturnedExtraValue);
+#endif
+	return ReturnedExtraValue;
 }
 
 #undef Fatal
