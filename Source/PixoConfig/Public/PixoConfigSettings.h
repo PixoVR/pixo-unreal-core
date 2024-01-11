@@ -116,6 +116,12 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Voice Chat")
 	FString VoiceTokenAudience;
 
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps")
+	FString LoginMap;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps")
+	FString FirstMap;
+
 public:
 #if WITH_EDITORONLY_DATA
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
