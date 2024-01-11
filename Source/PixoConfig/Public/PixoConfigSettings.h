@@ -116,11 +116,11 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Voice Chat")
 	FString VoiceTokenAudience;
 
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps")
-	FString LoginMap;
+	UPROPERTY(config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
+	FSoftObjectPath LoginMap;
 
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps")
-	FString FirstMap;
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
+	FSoftObjectPath FirstMap;
 
 public:
 #if WITH_EDITORONLY_DATA
