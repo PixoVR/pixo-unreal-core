@@ -121,7 +121,7 @@ public:
 	FSoftObjectPath LoginMap;
 
 	// kind of gross to hardcode a path, but 99% of the time, that's the value you want.
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (MetaClass="Actor", BlueprintBaseOnly, Tooltip = "For VR_Pawn, which blueprint to spawn for login.\n\nThis wants to be a subclass of BP_Login, but doesn't have to be."))
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (MetaClass="/Script/Engine.Actor", BlueprintBaseOnly, Tooltip = "For VR_Pawn, which blueprint to spawn for login.\n\nThis wants to be a subclass of BP_Login, but doesn't have to be."))
 	FSoftClassPath LoginUI = "/PixoAssets/UI/Login/BP_Login.BP_Login_C";
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
