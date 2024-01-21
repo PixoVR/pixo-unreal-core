@@ -7,7 +7,7 @@
     "dev": false,
     "services": {
       "platform": {
-        "platform_url": "https://module.pixovr.com"
+        "platform_url": "https://modules.apex.pixovr.com"
       },
       "extended_platform": {
         "module_list_url": "{platform_url}/org/{org_id}/modules"
@@ -24,7 +24,7 @@
   },
   "NA-STAGE": {
     "protocol": "1.0",
-    "name": "PixoVR-staging",
+    "name": "PixoVR-stage",
     "icon": "location_icon.png",
     "region": "STAGE",
     "dev": true,
