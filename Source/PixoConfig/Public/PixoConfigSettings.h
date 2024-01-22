@@ -129,9 +129,12 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
 	FSoftObjectPath FirstMap;
 
-	// Additional Attributes
-	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Bonfire", meta = (Tooltip="For launches forwarding to a Bonfire book, this field can be used."))
+	// Bonfire Attributes
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Bonfire", meta = (Tooltip = "For launches forwarding to a Bonfire book, this field can be used."))
 	FString BookCode;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Bonfire", meta = (DisplayName="Player APK", Tooltip="The player APK to launch when opening a book."))
+	FString PlayerAPK;
 
 
 public:
