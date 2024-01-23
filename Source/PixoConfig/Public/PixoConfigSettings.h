@@ -117,6 +117,8 @@ public:
 	FString VoiceTokenAudience;
 
 	// This is the map that's seen if we need to login (ie, we're not authenticated)
+	// This would be what you think of as the "Game Default Map", before is became
+	// the authenticatedLaunch map.
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
 	FSoftObjectPath LoginMap;
 
@@ -126,7 +128,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (MetaClass="/Script/Engine.Actor", BlueprintBaseOnly, Tooltip = "For VR_Pawn, which blueprint to spawn for login.\n\nThis wants to be a subclass of BP_Login, but doesn't have to be:\n/PixoAssets/UI/Login/BP_Login"))
 	FSoftClassPath LoginUI;
 
-	// This is the first map that's seen if we are authenticated
+	// This is the first map that's seen if we are authenticated, which is the map you
+	// would see after you log in.  Notice that if we are in multiplayer, we will
+	// attempt to start a multiplayer session, in which case the "Server Default Map"
+	// takes precedence after joining.
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
 	FSoftObjectPath FirstMap;
 
