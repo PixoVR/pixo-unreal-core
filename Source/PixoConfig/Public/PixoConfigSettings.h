@@ -116,9 +116,15 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Voice Chat")
 	FString VoiceTokenAudience;
 
-	// This is the map that's seen if we need to login (ie, we're not authenticated)
-	// This would be what you think of as the "Game Default Map", before is became
-	// the authenticatedLaunch map.
+	// This is the map that's seen when we start without authentication.
+	// This would be what you think of as the "Game Default Map", before it became
+	// the PL_AuthenticatedLaunch map.  This is probably a title card or logo.
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
+	FSoftObjectPath FirstMap;
+
+	// This map is shown when you log out.  In this case, we probably want to skip
+	// any title card and go straight to a login.  The authtoken and credentials are
+	// desroyed before entering this map.
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
 	FSoftObjectPath LoginMap;
 
@@ -129,11 +135,13 @@ public:
 	FSoftClassPath LoginUI;
 
 	// This is the first map that's seen if we are authenticated, which is the map you
-	// would see after you log in.  Notice that if we are in multiplayer, we will
-	// attempt to start a multiplayer session, in which case the "Server Default Map"
-	// takes precedence after joining.
+	// would see after you log in.
+	// 
+	// Notice that if we are in multiplayer, we will attempt to start a multiplayer session,
+	// in which case the "Server Default Map" takes precedence after joining, and we never
+	// actually go to this map (unless it happens to be the same map that the server uses).
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Maps", meta = (AllowedClasses = "/Script/Engine.World"))
-	FSoftObjectPath FirstMap;
+	FSoftObjectPath AuthenticatedMap;
 
 	// Bonfire Attributes
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "PixoVR|Bonfire", meta = (Tooltip = "For launches forwarding to a Bonfire book, this field can be used."))
