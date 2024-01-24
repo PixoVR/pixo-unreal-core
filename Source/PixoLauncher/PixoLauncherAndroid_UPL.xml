@@ -24,15 +24,15 @@
 
 	<gameActivityImportAdditions>
 		<insert>
-            import android.util.Log;
-        </insert>
+			import android.util.Log;
+		</insert>
 	</gameActivityImportAdditions>
 
 	<gameActivityClassAdditions>
-		<insert>            
+		<insert>
 			private final static String TAG = "PixoLauncherAndroid: ";
-            
-            public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
+
+			public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
 			{
 				Log.debug(TAG + " AndroidThunkJava_Launch");
 				Intent intent;
@@ -61,7 +61,7 @@
 				if (intentAction.equals(""))
 				{
 					Log.debug(TAG + "Does not have intent!");
-                
+
 					intent = getPackageManager().getLaunchIntentForPackage(packageName);
 					if (intent == null)
 					{
@@ -100,24 +100,24 @@
 
 				return false;
 			}
-            
-            public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
-            {
+
+			public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
+			{
 				Log.debug(TAG + "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
 				Intent AppIntent = getIntent();
-                Bundle AppExtras = AppIntent.getExtras();
-                
-                String ExtraString = "";
-                
-                if (AppExtras != null)
-                {
+				Bundle AppExtras = AppIntent.getExtras();
+
+				String ExtraString = "";
+
+				if (AppExtras != null)
+				{
 					Log.debug(TAG + "Getting extras.");
 					ExtraString = AppExtras.getString(InExtraName);
-                    Log.debug(TAG + "Got extra as: " + ExtraString);
+					Log.debug(TAG + "Got extra as: " + ExtraString);
 				}
-                
-                return ExtraString;
-            }
+
+				return ExtraString;
+			}
 		</insert>
 	</gameActivityClassAdditions>
 
