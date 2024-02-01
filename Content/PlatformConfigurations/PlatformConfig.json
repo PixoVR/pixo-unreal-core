@@ -82,7 +82,7 @@
         "module_list_url": "{platform_url}/org/{org_id}/modules"
       },
       "multiplayer": {
-        "matchmaker_url": "ws://matchsa.pixovr.com:30600/matchmaking/matchmake"
+        "matchmaker_url": "https://saudi.apex.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://voicesa.pixovr.com:4433",
