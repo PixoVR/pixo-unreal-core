@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+	<init>
+		<log text="PPlatformAndroid init"/>
+        <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="None"/>
+        <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="None"/>
+        <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HTCFocus"/>
+        <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
+	</init>
+
+	<prebuildCopies>
+        <log text="Copying all the Java files."/>
+        <copyDir src="$S(PluginDir)/Java" dst="$S(BuildDir)" />
+        <if condition="bIsOther">
+            <log text="Copying default files."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsWaveVR">
+            <log text="Copying files for WaveVR headsets."/>
+            <true>
+                <copyDir src="$S(PluginDir)/WaveVR" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <log text="Copying files for Pico headsets."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Pico" dst="$S(BuildDir)" />
+            </true>
+        </if>
+	</prebuildCopies>
+
+	<proguardAdditions>
+		<insert>
+		</insert>
+	</proguardAdditions>
+
+	<resourceCopies>
+        <if condition="bIsWaveVR">
+            <log text="Copying jars for WaveVR headsets."/>
+            <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
+                dst="$S(BuildDir)/libs/customizedlib-0.0.13.jar" />
+
+            <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
+                dst="$S(BuildDir)/libs/gson-2.8.5.jar" />
+
+            <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
+                dst="$S(BuildDir)/libs/protobuf-javalite-3.8.0.jar" />
+        </if>
+
+        <if condition="bIsPico">
+            <true>
+                <log text="Copying aars for Pico headsets."/>
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib.aar"
+			        dst="$S(BuildDir)/libs/tobservicelib.aar" />
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib.aar"
+			        dst="$S(BuildDir)/libs/arm64-v8a/tobservicelib.aar" />
+            </true>
+        </if>
+	</resourceCopies>
+
+	<androidManifestUpdates>
+        <addPermission android:name="com.htc.companionservice.permission.ACCESS_COMPANION_SERVICE" />
+        <addPermission android:name="android.permission.INTERNET"/>
+        <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
+        <addPermission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+        <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+        <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+        <addPermission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
+        <addPermission android:name="android.permission.INSTALL_PACKAGES"/>
+        <addPermission android:name="android.permission.DELETE_PACKAGES"/>
+        <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+        <addPermission android:name="android.permission.READ_EXTERNAL_PERMISSION"/>
+		<addElements tag="application">
+            <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
+            <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
+		</addElements>
+        <if condition="bIsPico">
+            <true>
+                <addElements tag="application">
+                    <service android:name="com.Pixo.PixoPlatform.PixoPicoInstallService" />
+                </addElements>
+            </true>
+        </if>
+		<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+	</androidManifestUpdates>
+
+	<gameActivityImportAdditions>
+		<insert>
+            import com.Pixo.PixoPlatform.*;
+            import android.app.admin.DevicePolicyManager;
+            import android.content.ComponentName;
+            import android.Manifest.permission;
+        </insert>
+	</gameActivityImportAdditions>
+
+	<gameActivityClassAdditions>
+        <if condition="bIsOther">
+            <true>
+                <insert>
+                    private static int HeadsetType = 0;
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    private static int HeadsetType = 1;
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    private static int HeadsetType = 2;
+                </insert>
+            </true>
+        </if>
+        
+		<insert>
+            private final static String NEW_PLATFORM_TAG = "PPlatformAndroid: ";
+            private DevicePolicyManager HubDevicePolicyManager;
+            
+            private void checkDeviceOwnerPermission()
+            {
+	            Log.verbose(NEW_PLATFORM_TAG + "Package name is " + getPackageName());
+				if (HubDevicePolicyManager.isDeviceOwnerApp(getPackageName()))
+				{
+					Log.debug(NEW_PLATFORM_TAG + "This app is the device owner.");
+				}
+				else
+				{
+					Log.debug(NEW_PLATFORM_TAG + "This app is NOT the device owner.");
+				}
+            }
+            
+            private void checkDeviceAdminEnabled(ComponentName admin)
+            {
+				if(HubDevicePolicyManager.isAdminActive(admin))
+                {
+					Log.debug(NEW_PLATFORM_TAG + "Administration is active.");
+                }
+                else
+                {
+					Log.debug(NEW_PLATFORM_TAG + "Administration is not active.");
+                }
+            }
+            
+            public boolean AndroidThunkJava_InstallApplication(String URL)
+            {
+                Context ApplicationContext = getApplicationContext();
+				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication");
+                String outputDir;
+                if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
+                } else {
+                    outputDir = ApplicationContext.getExternalCacheDir().getAbsolutePath();
+                }
+                Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
+                Log.debug(NEW_PLATFORM_TAG + "Got download request");
+                PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, HeadsetType);
+                Log.debug(NEW_PLATFORM_TAG + "Starting download");
+                PackageDownloader.startDownloadPackage();
+                return true;
+            }
+            
+            public void AndroidThunkJava_Log(String Message)
+            {
+                Log.debug(NEW_PLATFORM_TAG + Message);
+            }
+            
+        </insert>
+	</gameActivityClassAdditions>
+
+	<gameActivityOnPauseAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnPauseAdditions>
+
+	<gameActivityOnResumeAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnResumeAdditions>
+
+	<gameActivityOnCreateAdditions>
+        <insert>
+            DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.SA_TrainingAcademy");
+        </insert>
+	</gameActivityOnCreateAdditions>
+
+	<gameActivityOnActivityResultAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnActivityResultAdditions>
+</root>
