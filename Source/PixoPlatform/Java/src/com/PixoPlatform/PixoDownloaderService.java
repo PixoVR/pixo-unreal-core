@@ -1,0 +1,437 @@
+package com.Pixo.PixoPlatform;
+
+import android.app.DownloadManager;
+import android.app.IntentService;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.ResultReceiver;
+import android.util.Log;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.StringBuilder;
+import java.net.HttpURLConnection;
+import javax.net.ssl.HttpsURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+public class PixoDownloaderService extends IntentService {
+    protected static final String TAG = "PPlatform";
+
+	// Bundle parcelables
+	public static final String DOWNLOAD_INFO = "download_info";
+	public static final String DOWNLOAD_URL = "download_url";
+	public static final String DOWNLOAD_NAME = "download_name";
+	public static final String DOWNLOADER_RECEIVER = "download_receiver";
+	public static final String DOWNLOAD_SIZE = "download_size";
+
+	// Status strings
+	public static final String DOWNLOAD_STARTED = "download_started";
+	public static final String DOWNLOAD_COMPLETED = "download_completed";
+	public static final String DOWNLOAD_CANCELED = "download_canceled";
+	public static final String DOWNLOAD_FAILED = "download_failed";
+	public static final String DOWNLOAD_EXTRACTION_STARTED = "download_extracting_started";
+	public static final String DOWNLOAD_EXTRACTION_COMPLTED = "download_extracting_completed";
+	public static final String DOWNLOADER_READY_TO_INSTALL = "download_ready_to_install";
+	public static final String DOWNLOAD_PROGRESS = "download_progress";
+	public static final String DOWNLOAD_PACKAGE = "download_package";
+
+	public static int STATUS_OK = 222;
+	public static int STATUS_FAILED = 333;
+	public static int PROGRESS_EVENT_SIZE = 1024 * 1024 * 10; // Number of bytes should be processed when informing the listener.
+	
+	public boolean CancelDownload = false;
+	public long TotalDownloadSize = -1;
+	private String DestinationDirectory = null;
+	private String OutputFilePath = null;
+
+	public PixoDownloaderService() {
+		super("PixoDownloaderService");
+	}
+
+	public PixoDownloaderService(String name) {
+		super(name);
+	}
+
+	@Override
+	public void onDestroy() {
+		super.onDestroy();
+		CancelDownload = true;
+	}
+
+	@Override
+	protected void onHandleIntent(Intent InIntent) {
+		Log.d(TAG, "Handling PPlatform download service intent.");
+		Bundle IntentBundle = InIntent.getExtras();
+		if (null == IntentBundle) {
+			Log.w(TAG, "Missing intent bundle.");		
+			return;
+		}
+
+		if (!IntentBundle.containsKey(DOWNLOAD_URL)) {
+			Log.w(TAG, "Intent bundle is missing download URL.");
+			return;
+		}
+
+		ResultReceiver DownloadResultReceiver = IntentBundle.getParcelable(DOWNLOADER_RECEIVER);
+		String DownloadUrl = IntentBundle.getString(DOWNLOAD_URL);
+
+		InputStream input = null;
+		OutputStream output = null;
+		File DownloadOutputFile = null;
+		CancelDownload = false;
+
+		Log.d(TAG, "Getting path to place file.");
+		// Will have to point to external cache dir because the Download Manager cannot reach internal memory.
+		DestinationDirectory = PixoDownloaderService.this.getExternalCacheDir().getAbsolutePath();
+
+		long CurrentDownloadSize = 0;
+		
+		try {
+			Log.d(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
+
+			DownloadOutputFile = getDownloadDestinationFile(DownloadResultReceiver, DownloadUrl);
+			Log.d(TAG, "Absolute file path: " + DownloadOutputFile.getAbsolutePath());
+
+			String DownloadFileName = getFileName(DownloadUrl);
+
+			Uri OutputUri = Uri.fromFile(DownloadOutputFile);
+			Log.d(TAG, "Building a request to path + " + OutputUri + "!");
+			Log.d(TAG, "External path: " + PixoDownloaderService.this.getExternalCacheDir());
+			DownloadManager.Request DownloadRequest = new DownloadManager.Request(Uri.parse(DownloadUrl))
+				.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)// Visibility of the download Notification
+				.setDestinationUri(OutputUri)// Uri of the destination file
+				.setTitle(DownloadFileName)// Title of the Download Notification
+				.setDescription("Downloading")// Description of the Download Notification
+				.setRequiresCharging(false)// Set if charging is required to begin the download
+				.setAllowedOverMetered(true)// Set if download is allowed on Mobile network
+				.setAllowedOverRoaming(true);// Set if download is allowed on roaming network
+
+			Log.d(TAG, "Get download manager.");
+			DownloadManager DownloadManagerService = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+			long DownloadID = -1;
+			if(DownloadManagerService != null)
+			{
+				Log.d(TAG, "Enqueue request in download manager.");
+				DownloadID = DownloadManagerService.enqueue(DownloadRequest);
+			}
+			else
+			{
+				Log.d(TAG, "Failed to get download manager.");
+				return;
+			}
+			
+			Log.d(TAG, "Request enqueued for ID " + DownloadID + ".");
+			boolean FinishedDownload = false;
+			downloadStarted(DownloadResultReceiver, 0);
+			StringBuilder OutputFilePathBuilder = new StringBuilder("");
+			while (!FinishedDownload) {
+				FinishedDownload = processDownload(DownloadManagerService, DownloadResultReceiver, DownloadID, OutputFilePathBuilder);
+			}
+
+			Log.d(TAG, "Download successful to file path " + OutputFilePathBuilder.toString());
+
+			sendProgress(100, DownloadResultReceiver);
+			downloadCompleted(DownloadResultReceiver);
+			
+			Log.d(TAG, "Extraction started on file " + OutputFilePath + "!");
+
+			extractionStarted(DownloadResultReceiver);
+
+			Log.d(TAG, "Unzipping package.");
+
+			PixoItemPackage StorePackage = unzipPackage(DownloadResultReceiver, DestinationDirectory, OutputFilePath);
+
+			sendProgress(100, DownloadResultReceiver);
+			extractionCompleted(DownloadResultReceiver);
+
+			readyToInstall(DownloadResultReceiver, StorePackage);
+
+		} catch (MalformedURLException e) {
+			Log.e(TAG, "Bad URL passed.");
+			e.printStackTrace();
+		} catch (IOException e) {
+			Log.e(TAG, "Could not make connection to download.");
+			e.printStackTrace();
+		} catch (Exception e) {
+			Log.e(TAG, "Caught a generic exception.");
+			Log.e(TAG, e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	protected File getDownloadDestinationFile(ResultReceiver DownloadResultReceiver, String DownloadUrl) throws Exception
+	{
+			Log.d(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
+			String FileExtension = getFileExtension(DownloadUrl);
+			FileExtension = FileExtension.substring(0, 3);
+			if(!FileExtension.contains("zip"))
+			{
+				Log.d(TAG, "Trying to download a non-zip file. Stopping download.");
+				downloadCanceled(DownloadResultReceiver);
+				throw new Exception("Download file type is invalid.");
+			}
+			String FileName = getFileName(DownloadUrl);
+
+			return File.createTempFile("tmp", "." + FileExtension, new File(DestinationDirectory));
+	}
+
+	protected boolean processDownload(DownloadManager Downloader, ResultReceiver DownloadResultReceiver, long DownloadId, StringBuilder OutputPathBuilder)
+	{
+		boolean FinishedDownload = false;
+		Log.v(TAG, "Processing download.");
+		Cursor DownloadCursor = Downloader.query(new DownloadManager.Query().setFilterById(DownloadId));
+		if (DownloadCursor.moveToFirst()) {
+			int DownloadStatus = DownloadCursor.getInt(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
+			switch (DownloadStatus) {
+				case DownloadManager.STATUS_FAILED: {
+					int DownloadFailedReason = DownloadCursor.getInt(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_REASON));
+					Log.d(TAG, "Failed to download with reason code " + DownloadFailedReason);
+					FinishedDownload = true;
+					downloadCanceled(DownloadResultReceiver);
+					break;
+				}
+				case DownloadManager.STATUS_PAUSED:
+					Log.d(TAG, "Download pause!");
+					break;
+				case DownloadManager.STATUS_PENDING: {
+					Log.d(TAG, "Download pending!");
+					sendProgress(0, DownloadResultReceiver);
+					break;
+				}
+				case DownloadManager.STATUS_RUNNING: {
+					Log.v(TAG, "Download is running!");
+					boolean DownloadFirstPass = false;
+					if(TotalDownloadSize < 0)
+					{
+						TotalDownloadSize = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+						DownloadFirstPass = true;
+					}
+
+					if (TotalDownloadSize >= 0)
+					{
+						if(DownloadFirstPass == true)
+						{
+							Log.v(TAG, "Download total size is " + TotalDownloadSize + "!");
+							downloadStarted(DownloadResultReceiver, (int)TotalDownloadSize);
+						}
+						final long DownloadedAmount = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+						int DownloadProgress = (int) ((DownloadedAmount * 100L) / TotalDownloadSize);
+						Log.v(TAG, "Download progress is " + DownloadedAmount + "!");
+						sendProgress(DownloadProgress, DownloadResultReceiver);
+					}
+					break;
+				}
+				case DownloadManager.STATUS_SUCCESSFUL: {
+					OutputFilePath = DownloadCursor.getString(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI));
+					OutputFilePath = OutputFilePath.replace("file://","");
+					Log.d(TAG, "Download of file " + OutputFilePath + " was successful!");
+					OutputPathBuilder.append(OutputFilePath);
+					int DownloadProgress = 100;
+					sendProgress(DownloadProgress, DownloadResultReceiver);
+					FinishedDownload = true;
+					break;
+				}
+			}
+		}
+		DownloadCursor.close();
+		return FinishedDownload;
+	}
+
+	public void downloadStarted(ResultReceiver DownloadResultReceiver, int DownloadSize) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_STARTED, true);
+		bundle.putInt(PixoDownloaderService.DOWNLOAD_SIZE, DownloadSize);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public void downloadCompleted(ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_COMPLETED, true);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public void downloadCanceled(ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_CANCELED, true);
+		DownloadResultReceiver.send(STATUS_FAILED, bundle);
+	}
+
+	public void downloadFailed(ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_FAILED, true);
+		DownloadResultReceiver.send(STATUS_FAILED, bundle);
+	}
+
+	public void sendProgress(int Progress, ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putInt(PixoDownloaderService.DOWNLOAD_PROGRESS, Progress);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public void extractionStarted(ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_EXTRACTION_STARTED, true);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public void extractionCompleted(ResultReceiver DownloadResultReceiver) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOAD_EXTRACTION_COMPLTED, true);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public void readyToInstall(ResultReceiver DownloadResultReceiver, PixoItemPackage Item) {
+		Bundle bundle = new Bundle();
+		bundle.putBoolean(PixoDownloaderService.DOWNLOADER_READY_TO_INSTALL, true);
+		bundle.putParcelable(DOWNLOAD_PACKAGE, Item);
+		DownloadResultReceiver.send(STATUS_OK, bundle);
+	}
+
+	public PixoItemPackage unzipPackage(ResultReceiver DownloadResultReceiver, String DestinationDirectory, String ZipFilePath) throws IOException {
+		Log.d(TAG, "Unzipping package.");
+		PixoItemPackage ItemPackage = new PixoItemPackage(null, null, null);
+		String ZipFile = ZipFilePath;
+		DestinationDirectory = Files.createTempDirectory(Paths.get(DestinationDirectory), "tmpdir").toString();
+
+		Log.d(TAG, "Zip File: " + ZipFile);
+		Log.d(TAG, "Destination Dir: " + DestinationDirectory);
+
+		File ZipArchive = new File(ZipFile);
+		try {
+			FileInputStream FileStream = new FileInputStream(ZipArchive);
+			ZipInputStream ZipStream = new ZipInputStream(new BufferedInputStream(FileStream));
+
+			ZipEntry ZipItemEntry;
+			while ((ZipItemEntry = ZipStream.getNextEntry()) != null) {
+				Log.d(TAG, "Unzipping entry " + ZipItemEntry.getName());
+				ItemPackage = unzipEntry(DownloadResultReceiver, ZipStream, ZipItemEntry, DestinationDirectory, ItemPackage);
+			}
+		} catch (Exception e) {
+			Log.e(TAG, "Unzip exception", e);
+		}
+
+		return ItemPackage;
+	}
+
+	private PixoItemPackage unzipEntry(ResultReceiver DownloadResultReceiver, ZipInputStream ZipStream, 
+										ZipEntry ItemEntry, String DestinationDirectory, PixoItemPackage Item) throws IOException {
+		Log.d(TAG, "Starting to unzip entry.");
+		if (ItemEntry.isDirectory()) {
+			Log.d(TAG, "Entry is a directory: " + ItemEntry.getName());
+			createDirectory(new File(DestinationDirectory, ItemEntry.getName()));
+			return Item;
+		}
+
+		Log.d(TAG, "Creating output directory: " + DestinationDirectory + "/" + ItemEntry.getName());
+		File OutputFile = new File(DestinationDirectory, ItemEntry.getName());
+
+		if (!OutputFile.getParentFile().exists()) {
+			createDirectory(OutputFile.getParentFile());
+		}
+
+		Log.v(TAG, "Extracting: " + ItemEntry);
+
+		BufferedOutputStream OutputStream = new BufferedOutputStream(new FileOutputStream(OutputFile));
+		long UncompressedSize = ItemEntry.getSize();
+		long CurrentReadAmount = 0;
+
+		int ReadBytes;
+		byte [] Buffer = new byte[8192];
+		try {
+			try {
+				while( (ReadBytes = ZipStream.read(Buffer)) != -1) {
+					OutputStream.write(Buffer, 0, ReadBytes);
+					CurrentReadAmount += ReadBytes;
+
+					if ((null != DownloadResultReceiver) && (0 != (CurrentReadAmount % PROGRESS_EVENT_SIZE))) {
+						int Progress = (int) ((CurrentReadAmount * 100) / UncompressedSize);
+						sendProgress(Progress, DownloadResultReceiver);
+					}
+
+				}
+			} finally {
+				OutputStream.close();
+			}
+		} finally {
+			OutputStream.close();
+		}
+
+		String FileExtension = getFileExtension(ItemEntry.getName());
+		if (FileExtension.equals("apk"))
+		{
+			Item.setAPK(OutputFile.getAbsolutePath());
+			Item.ApkSize = UncompressedSize;
+			Item.PackageName = getPackageName(OutputFile);
+			Log.d(TAG, "Found APK inside zip: " + ItemEntry.getName() + "Package: " + Item.PackageName);
+		} 
+		else if (FileExtension.equals("obb"))
+		{
+			Item.setOBB(OutputFile.getAbsolutePath());
+			Log.d(TAG, "Found OBB inside zip: " + ItemEntry.getName());
+		}
+		else
+		{
+			Item.addFile(OutputFile.getAbsolutePath());
+			Log.d(TAG, "Found a normal file.");
+		}
+		return Item;
+	}
+
+	private void createDirectory(File dir) {
+		if (dir.exists()) {
+			return;
+		}
+
+		if (!dir.mkdirs()) {
+			throw new RuntimeException("Can not create dir " + dir);
+		}
+	}
+
+	private boolean isInternetConnectionAvailable() {
+		ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+		NetworkInfo netInfo = cm.getActiveNetworkInfo();
+
+		if (netInfo != null) {
+			if (netInfo.isConnectedOrConnecting() && netInfo.isConnected() && netInfo.isAvailable()) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public String getPackageName(File file) {
+		PackageManager pm = getPackageManager();
+		PackageInfo packageInfo = pm.getPackageArchiveInfo(file.getAbsolutePath(), 0);
+
+		return packageInfo.packageName;
+	}
+
+	public String getFileExtension(String FileName) {
+		return FileName.substring(FileName.lastIndexOf(".") + 1);
+	}
+
+	public String getFileName(String FileName) {
+		return FileName.substring(FileName.lastIndexOf("/") + 1);
+	}
+}
