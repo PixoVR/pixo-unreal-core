@@ -7,15 +7,13 @@ import com.pvr.tobservice.ToBServiceHelper;
 import com.pvr.tobservice.enums.PBS_PackageControlEnum;
 import com.pvr.tobservice.interfaces.IIntCallback;
 
-public class PixoPicoInstallService implements PixoInstallerService {
+public class PixoExtendedInstallService implements PixoInstallerService {
 
-    private static String TAG = "PixoPicoInstallerService";
-
-    public PixoPicoInstallService() {
-		super("PixoPicoInstallService");
+    public PixoExtendedInstallService() {
+		super("PixoExtendedInstallService");
 	}
 
-	public PixoPicoInstallService(String name) {
+	public PixoExtendedInstallService(String name) {
 		super(name);
 	}
 
@@ -35,7 +33,7 @@ public class PixoPicoInstallService implements PixoInstallerService {
 
     @Override
     public void Install(String packageName, PixoItemPackage apkPackage) {
-        Log.d(TAG, "PVRPicoInstallListener - Installing " + packageName + " from path " + apkPackage.ApkFile);
+        Log.d(TAG, "PixoExtendedInstallService - Installing " + packageName + " from path " + apkPackage.ApkFile);
 
         PackageName = packageName;
         
@@ -67,7 +65,7 @@ public class PixoPicoInstallService implements PixoInstallerService {
         }
         catch(Exception e) {
             Log.e(TAG, "ToBServiceHelper install failed." + e);
-            //InstallFailed(mPackageName, e.getMessage());
+            PixoEventNotifier.getInstance().InstallationFailed(PackageName);
         }
     }
 

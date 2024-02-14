@@ -7,6 +7,7 @@
         <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="None"/>
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HTCFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
+        <log text="$S(HeadsetType)"/>
 	</init>
 
 	<prebuildCopies>
@@ -39,15 +40,26 @@
 
 	<resourceCopies>
         <if condition="bIsWaveVR">
-            <log text="Copying jars for WaveVR headsets."/>
-            <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
-                dst="$S(BuildDir)/libs/customizedlib-0.0.13.jar" />
+            <true>
+                <log text="Copying jars for WaveVR headsets."/>
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
+                    dst="$S(BuildDir)/libs/customizedlib-0.0.13.jar" />
 
-            <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
-                dst="$S(BuildDir)/libs/gson-2.8.5.jar" />
+                <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
+                    dst="$S(BuildDir)/libs/gson-2.8.5.jar" />
 
-            <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
-                dst="$S(BuildDir)/libs/protobuf-javalite-3.8.0.jar" />
+                <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
+                    dst="$S(BuildDir)/libs/protobuf-javalite-3.8.0.jar" />
+
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/customizedlib-0.0.13.jar" />
+
+                <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/gson-2.8.5.jar" />
+
+                <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/protobuf-javalite-3.8.0.jar" />
+            </true>
         </if>
 
         <if condition="bIsPico">
@@ -76,14 +88,8 @@
 		<addElements tag="application">
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
+            <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
 		</addElements>
-        <if condition="bIsPico">
-            <true>
-                <addElements tag="application">
-                    <service android:name="com.Pixo.PixoPlatform.PixoPicoInstallService" />
-                </addElements>
-            </true>
-        </if>
 		<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
 	</androidManifestUpdates>
 
@@ -95,6 +101,20 @@
             import android.Manifest.permission;
         </insert>
 	</gameActivityImportAdditions>
+
+    <buildGradleAdditions>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    repositories {
+                        flatDir {
+                            dirs 'libs/arm64-v8a', 'arm64/libs', 'Intermediate/Android/arm64/libs', 'Android/arm64/libs'
+                        }
+                    }
+                </insert>
+            </true>
+        </if>
+    </buildGradleAdditions>
 
 	<gameActivityClassAdditions>
         <if condition="bIsOther">

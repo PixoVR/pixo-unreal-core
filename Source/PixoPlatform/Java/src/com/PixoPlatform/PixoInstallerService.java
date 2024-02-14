@@ -11,7 +11,7 @@ import java.io.File;
 
 public class PixoInstallerService extends IntentService implements PixoInstallerInterface {
 
-    private static String TAG = "PixoWaveInstaller";
+    protected static String TAG = "PixoInstallerService";
 
     // Bundle item strings
     public static final String INSTALL_PACKAGE = "install_url";

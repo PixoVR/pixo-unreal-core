@@ -5,10 +5,14 @@ import com.htc.customizedlib.CustomizedService;
 import com.htc.customizedlib.AppManager;
 import android.util.Log;
 import android.content.Context;
-import java.io.File;
 import android.os.Environment;
+import android.os.ResultReceiver;
+import android.app.IntentService;
+import android.content.Intent;
+import android.os.Bundle;
+import java.io.File;
 
-public class PixoWaveInstallService extends IntentService implements PVRInstallerInterface {
+public class PixoExtendedInstallService extends PixoInstallerService {
 
     protected AppManager.InstallAppListener mInstallAppListener = new AppManager.InstallAppListener() {
         @Override
@@ -51,12 +55,12 @@ public class PixoWaveInstallService extends IntentService implements PVRInstalle
         }
     };
 
-    public PixoWaveInstallService() {
-		super("PixoWaveInstallService");
+    public PixoExtendedInstallService() {
+		super("PixoExtendedInstallService");
         Setup();
 	}
 
-	public PixoWaveInstallService(String name) {
+	public PixoExtendedInstallService(String name) {
 		super(name);
         Setup();
 	}
@@ -91,7 +95,7 @@ public class PixoWaveInstallService extends IntentService implements PVRInstalle
         if(IsSetup == false)
         {
             IsSetup = true;
-            File externalFile = mContext.getExternalFilesDir(null);
+            File externalFile = AppContext.getExternalFilesDir(null);
             File keyFile = new File(externalFile, "PIXOConfigImage.key");
             File imageFile = new File(externalFile, "PIXOConfigImage.zip");
 
@@ -107,7 +111,7 @@ public class PixoWaveInstallService extends IntentService implements PVRInstalle
 
             Log.d(TAG, "Found the image and key file.");
 
-            CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
+            //CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
         }
     }
 

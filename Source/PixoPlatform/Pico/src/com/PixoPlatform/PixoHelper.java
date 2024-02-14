@@ -7,6 +7,6 @@ import java.lang.Class;
 
 public class PixoHelper {
     public static Class GetInstallerClass() {
-        return PixoPicoInstallService.class;
+        return PixoExtendedInstallService.class;
     }
 }
