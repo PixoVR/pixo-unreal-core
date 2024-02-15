@@ -10,6 +10,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogPixoLauncherSubsystem, Log, All);
 #define Error(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
+UPixoLauncherSubsystem* UPixoLauncherSubsystem::SubsystemInstance;
+
 UPixoLauncherSubsystem::UPixoLauncherSubsystem()
 	: UEngineSubsystem()
 {
@@ -18,14 +20,26 @@ UPixoLauncherSubsystem::UPixoLauncherSubsystem()
 
 void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
+	SubsystemInstance = this;
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
 		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
 		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_Launch", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", false);
 		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
+		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;)Z", false);
 	}
 #endif
+}
+
+void UPixoLauncherSubsystem::Deinitialize()
+{
+	SubsystemInstance = nullptr;
+}
+
+UPixoLauncherSubsystem* UPixoLauncherSubsystem::GetInstance()
+{
+	return SubsystemInstance;
 }
 
 bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationName)
@@ -76,6 +90,21 @@ FString UPixoLauncherSubsystem::GetApplicationExtra(const FString& ExtraKey)
 	Log("UPixoLauncherSubsystem::GetApplicationExtra: %s", *ReturnedExtraValue);
 #endif
 	return ReturnedExtraValue;
+}
+
+bool UPixoLauncherSubsystem::InstallApplication(const FString& Url)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaUrl = Env->NewStringUTF(TCHAR_TO_UTF8(*Url));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, UPixoLauncherSubsystem::InstallApplicationFunction, JavaUrl);
+		Env->DeleteLocalRef(JavaUrl);
+	}
+	Log("Android UPixoLauncherSubsystem::InstallApplication: %s", *Url);
+#endif
+	return Result;
 }
 
 #undef Fatal

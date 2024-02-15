@@ -4,7 +4,7 @@
 #include "CoreMinimal.h"
 #include "SaveGameSystem.h"
 
-class FPPlatformSaveGameSystem : public ISaveGameSystem
+class FPixoLauncherSaveGameSystem : public ISaveGameSystem
 {
 public:
 	virtual bool PlatformHasNativeUI() override

@@ -23,11 +23,6 @@
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "PixoPlatform",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
 			"Name": "PixoBlueprints",
 			"Type": "Runtime",
 			"LoadingPhase": "PreDefault"

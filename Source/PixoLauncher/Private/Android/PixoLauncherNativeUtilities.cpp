@@ -1,8 +1,7 @@
 // Copyright(c) 2017-2022 PixoVR, LLC. All Rights Reserved.
 
-#include "PPlatformUtilities.h"
 #include "Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h"
-#include "PPlatformEventsLibrary.h"
+#include "PixoLauncherBlueprintLibrary.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogAndroidNativePlatformUtils, Log, All);
 
@@ -17,7 +16,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, DownloadSize]()
 		{
-			UPPlatformEventsLibrary::DownloadStarted(TEXT(""), DownloadSize);
+			UPixoLauncherBlueprintLibrary::DownloadStarted(TEXT(""), DownloadSize);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -28,7 +27,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
 		{
-			UPPlatformEventsLibrary::DownloadCompleted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadCompleted(TEXT(""));
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -39,7 +38,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
 		{
-			UPPlatformEventsLibrary::DownloadCanceled(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadCanceled(TEXT(""));
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -50,7 +49,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
 		{
-			UPPlatformEventsLibrary::DownloadFailed(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadFailed(TEXT(""));
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -61,7 +60,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, ProgressPercentage]()
 		{
-			UPPlatformEventsLibrary::DownloadProgressed(TEXT(""), ProgressPercentage);
+			UPixoLauncherBlueprintLibrary::DownloadProgressed(TEXT(""), ProgressPercentage);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -73,7 +72,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
 		{
-			UPPlatformEventsLibrary::ExtractionStarted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::ExtractionStarted(TEXT(""));
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -84,7 +83,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
 		{
-			UPPlatformEventsLibrary::ExtractionCompleted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::ExtractionCompleted(TEXT(""));
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -109,7 +108,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::InstallReady(PackageNameString, InstallSize);
+			UPixoLauncherBlueprintLibrary::InstallReady(PackageNameString, InstallSize);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -129,7 +128,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::InstallationStarted(PackageNameString);
+			UPixoLauncherBlueprintLibrary::InstallationStarted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -148,7 +147,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::InstallationCompleted(PackageNameString);
+			UPixoLauncherBlueprintLibrary::InstallationCompleted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -167,7 +166,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::InstallationCanceled(PackageNameString);
+			UPixoLauncherBlueprintLibrary::InstallationCanceled(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -186,7 +185,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::InstallationFailed(PackageNameString);
+			UPixoLauncherBlueprintLibrary::InstallationFailed(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -205,7 +204,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString, ProgressPercentage]()
 		{
-			UPPlatformEventsLibrary::InstallationProgressed(PackageNameString, ProgressPercentage);
+			UPixoLauncherBlueprintLibrary::InstallationProgressed(PackageNameString, ProgressPercentage);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -225,7 +224,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::UninstallationStarted(PackageNameString);
+			UPixoLauncherBlueprintLibrary::UninstallationStarted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -244,7 +243,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::UninstallationCompleted(PackageNameString);
+			UPixoLauncherBlueprintLibrary::UninstallationCompleted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -263,7 +262,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::UninstallationFailed(PackageNameString);
+			UPixoLauncherBlueprintLibrary::UninstallationFailed(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
@@ -282,7 +281,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 	{
 		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPPlatformEventsLibrary::UninstallationCanceled(PackageNameString);
+			UPixoLauncherBlueprintLibrary::UninstallationCanceled(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
