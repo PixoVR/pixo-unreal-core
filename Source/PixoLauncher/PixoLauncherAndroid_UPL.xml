@@ -259,6 +259,24 @@
             {
                 Log.debug(NEW_PLATFORM_TAG + Message);
             }
+            
+            public boolean AndroidThunkJava_InstallApplication(String URL)
+            {
+                Context ApplicationContext = getApplicationContext();
+				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication");
+                String outputDir;
+                if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
+                } else {
+                    outputDir = ApplicationContext.getExternalCacheDir().getAbsolutePath();
+                }
+                Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
+                Log.debug(NEW_PLATFORM_TAG + "Got download request");
+                PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, HeadsetType);
+                Log.debug(NEW_PLATFORM_TAG + "Starting download");
+                PackageDownloader.startDownloadPackage();
+                return true;
+            }
         </insert>
     </gameActivityClassAdditions>
 
