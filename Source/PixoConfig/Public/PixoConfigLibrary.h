@@ -23,6 +23,14 @@ public:
 	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
 	static UPixoConfigSettings* GetCurrentConfiguration();
 
+	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
+	static FString GetCurrentPlatform();
+
+	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
+	static FString GetHMDDeviceModel();
+
+	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "PixoVR|Configuration")
+	static FString GetHMDDeviceName();
 
 public:
 

@@ -36,6 +36,29 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLauncherUninstallationCompleted, co
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLauncherUninstallationCanceled, const FString&, PackageName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLauncherUninstallationFailed, const FString&, PackageName);
 
+// Static multicast
+DECLARE_MULTICAST_DELEGATE_TwoParams(FStaticLauncherDownloadStarted, const FString&, int);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherDownloadCompleted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherDownloadCanceled, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherDownloadFailed, const FString&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FStaticLauncherDownloadProgressed, const FString&, float);
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherExtractionStarted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherExtractionCompleted, const FString&);
+
+DECLARE_MULTICAST_DELEGATE_TwoParams(FStaticLauncherInstallReady, const FString&, int);
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherInstallationStarted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherInstallationCompleted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherInstallationCanceled, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherInstallationFailed, const FString&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FStaticLauncherInstallationProgressed, const FString&, float);
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationStarted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationCompleted, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationCanceled, const FString&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationFailed, const FString&);
+
 /**
 	\class UPixoLauncherSubsystem
 	\brief A subsystem that contains functions to download, install and launch applications.
@@ -91,54 +114,71 @@ private:
 
 public:
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadStarted OnDownloadStarted;
+	FStaticLauncherDownloadStarted OnStaticDownloadStarted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadCompleted OnDownloadCompleted;
+	FStaticLauncherDownloadCompleted OnStaticDownloadCompleted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadCanceled OnDownloadCanceled;
+	FStaticLauncherDownloadCanceled OnStaticDownloadCanceled;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadFailed OnDownloadFailed;
+	FStaticLauncherDownloadFailed OnStaticDownloadFailed;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadProgressed OnDownloadProgressed;
+	FStaticLauncherDownloadProgressed OnStaticDownloadProgressed;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherExtractionStarted OnExtractionStarted;
+	FStaticLauncherExtractionStarted OnStaticExtractionStarted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherExtractionCompleted OnExtractionCompleted;
+	FStaticLauncherExtractionCompleted OnStaticExtractionCompleted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallReady OnInstallReady;
+	FStaticLauncherInstallReady OnStaticInstallReady;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallationStarted OnInstallationStarted;
+	FStaticLauncherInstallationStarted OnStaticInstallationStarted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallationCompleted OnInstallationCompleted;
+	FStaticLauncherInstallationCompleted OnStaticInstallationCompleted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallationCanceled OnInstallationCanceled;
+	FStaticLauncherInstallationCanceled OnStaticInstallationCanceled;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallationFailed OnInstallationFailed;
+	FStaticLauncherInstallationFailed OnStaticInstallationFailed;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallationProgressed OnInstallationProgressed;
+	FStaticLauncherInstallationProgressed OnStaticInstallationProgressed;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherUninstallationStarted OnUninstallationStarted;
+	FStaticLauncherUninstallationStarted OnStaticUninstallationStarted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherUninstallationCompleted OnUninstallationCompleted;
+	FStaticLauncherUninstallationCompleted OnStaticUninstallationCompleted;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherUninstallationCanceled OnUninstallationCanceled;
+	FStaticLauncherUninstallationCanceled OnStaticUninstallationCanceled;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Platform|Event")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherUninstallationFailed OnUninstallationFailed;
+	FStaticLauncherUninstallationFailed OnStaticUninstallationFailed;
 };
