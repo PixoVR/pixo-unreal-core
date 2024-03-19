@@ -100,7 +100,7 @@ bool UPixoLauncherSubsystem::InstallApplication(const FString& Url)
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
 		jstring JavaUrl = Env->NewStringUTF(TCHAR_TO_UTF8(*Url));
-		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, UPixoLauncherSubsystem::InstallApplicationFunction, JavaUrl);
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, InstallApplicationFunction, JavaUrl);
 		Env->DeleteLocalRef(JavaUrl);
 	}
 	Log("Android UPixoLauncherSubsystem::InstallApplication: %s", *Url);
@@ -114,7 +114,7 @@ void UPixoLauncherSubsystem::LaunchURL(const FString& URL)
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
 		auto Argument = FJavaHelper::ToJavaString(Env, URL);
-		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, UPixoLauncherSubsystem::LaunchURLFunction, *Argument);
+		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LaunchURLFunction, *Argument);
 	}
 #endif
 }
