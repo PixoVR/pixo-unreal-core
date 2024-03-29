@@ -15,44 +15,51 @@ public class PixoEventNotifier {
     }
 
     // Downloads
-    public native void nativePDownloadStartedCallback(int DownloadSize);
-    public native void nativePDownloadCompleteCallback();
-    public native void nativePDownloadProgressCallback(float ProgressPercentage);
-    public native void nativePDownloadCanceledCallback();
-    public native void nativePDownloadFailedCallback();
+    public native void nativePDownloadStartedCallback(String PackageName, int DownloadSize);
+    public native void nativePDownloadCompleteCallback(String PackageName);
+    public native void nativePDownloadProgressCallback(String PackageName, float ProgressPercentage);
+    public native void nativePDownloadCanceledCallback(String PackageName);
+    public native void nativePDownloadFailedCallback(String PackageName);
 
-    public void DownloadStarted(int DownloadSize) {
-        nativePDownloadStartedCallback(DownloadSize);
+    public void DownloadStarted(String PackageName, int DownloadSize) {
+        Log.d(TAG, "Download Started.");
+        nativePDownloadStartedCallback(PackageName, DownloadSize);
     }
 
-    public void DownloadCompleted() {
-        nativePDownloadCompleteCallback();
+    public void DownloadCompleted(String PackageName) {
+        Log.d(TAG, "Download Completed.");
+        nativePDownloadCompleteCallback(PackageName);
     }
 
-    public void DownloadProgressUpdate(float ProgressPercentage) {
-        nativePDownloadProgressCallback(ProgressPercentage);
+    public void DownloadProgressUpdate(String PackageName, float ProgressPercentage) {
+        Log.d(TAG, "Download Progressed.");
+        nativePDownloadProgressCallback(PackageName, ProgressPercentage);
     }
 
-    public void DownloadCanceled() {
-        nativePDownloadCanceledCallback();
+    public void DownloadCanceled(String PackageName) {
+        nativePDownloadCanceledCallback(PackageName);
     }
 
-    public void DownloadFailed() {
-        nativePDownloadFailedCallback();
+    public void DownloadFailed(String PackageName) {
+        nativePDownloadFailedCallback(PackageName);
     }
 
     // Extractions
-    public native void nativePExtractionStartedCallback();
-    public native void nativePExtractionCompletedCallback();
+    public native void nativePExtractionStartedCallback(String PackageName);
+    public native void nativePExtractionCompletedCallback(String PackageName);
+    public native void nativePExtractionProgressCallback(String PackageName, float ProgressPercentage);
 
-    public void ExtractionStarted() {
-        nativePExtractionStartedCallback();
+    public void ExtractionStarted(String PackageName) {
+        nativePExtractionStartedCallback(PackageName);
     }
 
-    public void ExtractionCompleted() {
-        nativePExtractionCompletedCallback();
+    public void ExtractionCompleted(String PackageName) {
+        nativePExtractionCompletedCallback(PackageName);
     }
 
+    public void ExtractionProgressUpdate(String PackageName, float ProgressPercentage) {
+        nativePExtractionProgressCallback(PackageName, ProgressPercentage);
+    }
 
     // Other Notification Types
     public native void nativePInstallReadyCallback(String PackageName, long InstallSize);
@@ -70,18 +77,22 @@ public class PixoEventNotifier {
     public native void nativePInstallationProgressedCallback(String PackageName, float ProgressPercentage);
 
     public void InstallationStarted(String PackageName) {
+        Log.d(TAG, "Installation started.");
         nativePInstallationStartedCallback(PackageName);
     }
 
     public void InstallationCompleted(String PackageName) {
+        Log.d(TAG, "Installation completed.");
         nativePInstallationCompletedCallback(PackageName);
     }
 
     public void InstallationCanceled(String PackageName) {
+        Log.d(TAG, "Installation canceled.");
         nativePInstallationCanceledCallback(PackageName);
     }
 
     public void InstallationFailed(String PackageName) {
+        Log.d(TAG, "Installation failed.");
         nativePInstallationFailedCallback(PackageName);
     }
 

@@ -11,12 +11,13 @@
 UENUM(BlueprintType)
 enum class EInstallState : uint8
 {
-	Undefined,
+	Waiting UMETA(DisplayName = "Waiting"),
 	Downloading,
 	Extracting,
 	Installing,
 	Uninstalling,
-	Completed
+	Completed,
+	Canceled,
 };
 
 USTRUCT(BlueprintType)
@@ -24,9 +25,16 @@ struct FDownloadPackageData
 {
 	GENERATED_BODY()
 
+	UPROPERTY(BlueprintReadWrite)
 	FString PackageName;
+
+	UPROPERTY(BlueprintReadWrite)
 	FString DisplayName;
+
+	UPROPERTY(BlueprintReadWrite)
 	EInstallState State;
+
+	UPROPERTY(BlueprintReadWrite)
 	float Progress;
 };
 
@@ -61,6 +69,7 @@ public:
 
 protected:
 
+	UPROPERTY(BlueprintReadOnly)
 	TMap<FString, FDownloadPackageData> ActiveInstalls;
 
 protected:
@@ -76,8 +85,10 @@ protected:
 	void OnInstallStarted(const FString& PackageName);
 	void OnInstallProgress(const FString& PackageName, float Progress);
 	void OnInstallStopped(const FString& PackageName);
+	void OnInstallCompleted(const FString& PackageName);
 
 	void OnUninstallStarted(const FString& PackageName);
 	void OnUninstallProgress(const FString& PackageName, float Progress);
 	void OnUninstallStopped(const FString& PackageName);
+	void OnUninstallCompleted(const FString& PackageName);
 };

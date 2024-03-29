@@ -57,12 +57,10 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
     public PixoExtendedInstallService() {
 		super("PixoExtendedInstallService");
-        Setup();
 	}
 
 	public PixoExtendedInstallService(String name) {
 		super(name);
-        Setup();
 	}
 
     @Override
@@ -73,45 +71,60 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
 	@Override
 	protected void onHandleIntent(Intent InIntent) {
+        super.onHandleIntent(InIntent);
         Log.d(TAG, "Handling PPlatform install service intent.");
-		Bundle IntentBundle = InIntent.getExtras();
-		if (null == IntentBundle) {
-			Log.w(TAG, "Missing intent bundle.");		
-			return;
-		}
 
-		if (!IntentBundle.containsKey(INSTALL_PACKAGE)) {
-			Log.w(TAG, "Intent bundle is missing install apk package.");
-			return;
-		}
-
-		InstallResultReceiver = IntentBundle.getParcelable(INSTALL_RECEIVER);
-		PackageName = IntentBundle.getString(INSTALL_NAME);
-        APKPackage = IntentBundle.getParcelable(INSTALL_PACKAGE);
+        Install(PackageName, APKPackage);
     }
 
     @Override
     protected void Setup() {
+        Log.d(TAG, "HTC PixoExtendedInstallService Setup.");
+
+        if(AppContext == null)
+        {
+            Log.d(TAG, "Getting app context.");
+            AppContext = getApplicationContext();
+        }
+
         if(IsSetup == false)
         {
-            IsSetup = true;
-            File externalFile = AppContext.getExternalFilesDir(null);
-            File keyFile = new File(externalFile, "PIXOConfigImage.key");
-            File imageFile = new File(externalFile, "PIXOConfigImage.zip");
+            try
+            {
+                IsSetup = true;
+                File externalFile = null;
+                if(AppContext != null)
+                {
+                    Log.d(TAG, "Getting external files directory.");
+                    externalFile = AppContext.getExternalFilesDir(null);
+                }
 
-            if(!keyFile.exists()) {
-                Log.e(TAG, "Key file " + keyFile.getAbsolutePath() + " does not exist.");
-                return;
+                File keyFile = new File(externalFile, "PIXOConfigImage.key");
+                File imageFile = new File(externalFile, "PIXOConfigImage.zip");
+
+                String packListener = mConfigPackListener.toString();
+                Log.d(TAG, packListener);
+
+                if(!keyFile.exists()) {
+                    Log.e(TAG, "Key file " + keyFile.getAbsolutePath() + " does not exist.");
+                    IsSetup = false;
+                    return;
+                }
+
+                if(!imageFile.exists()) {
+                    Log.e(TAG, "Image file " + imageFile.getAbsolutePath() + " does not exist.");
+                    IsSetup = false;
+                    return;
+                }
+
+                Log.d(TAG, "Found the image and key file.");
+
+                CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
             }
-
-            if(!imageFile.exists()) {
-                Log.e(TAG, "Image file " + imageFile.getAbsolutePath() + " does not exist.");
-                return;
+            catch(Exception e)
+            {
+                Log.e(TAG, "Exception trying to setup install service with error " + e);
             }
-
-            Log.d(TAG, "Found the image and key file.");
-
-            //CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
         }
     }
 
@@ -119,13 +132,20 @@ public class PixoExtendedInstallService extends PixoInstallerService {
     public void Install(String packageName, PixoItemPackage apkPackage) {
         Log.i(TAG, "PixoIntallerService - Installing " + packageName + " from path " + apkPackage.ApkFile);
 
-        PixoEventNotifier.getInstance().InstallationStarted(packageName);
-        try {
-            CustomizedService.installApp(apkPackage.ApkFile, true, mInstallAppListener);
+        if(IsSetup == true)
+        {
+            PixoEventNotifier.getInstance().InstallationStarted(packageName);
+            try {
+                CustomizedService.installApp(apkPackage.ApkFile, true, mInstallAppListener);
+            }
+            catch(Exception e) {
+                Log.e(TAG, "Exception trying to install " + packageName + " with error " + e);
+                PixoEventNotifier.getInstance().InstallationFailed(packageName);
+            }
         }
-        catch(Exception e) {
-            Log.e(TAG, "Exception trying to install " + packageName + " with error " + e);
-            PixoEventNotifier.getInstance().InstallationFailed(packageName);
+        else
+        {
+            PixoEventNotifier.getInstance().InstallationCanceled(packageName);
         }
     }
 

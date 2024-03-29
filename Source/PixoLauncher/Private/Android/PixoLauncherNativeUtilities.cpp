@@ -10,99 +10,115 @@ DEFINE_LOG_CATEGORY_STATIC(LogAndroidNativePlatformUtils, Log, All);
 #define Fatal(pmt, ...) UE_LOG(LogAndroidNativePlatformUtils, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
 // Downloads
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadStartedCallback(JNIEnv* Environment, jclass JavaClass, int DownloadSize)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadStartedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName, int DownloadSize)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, DownloadSize]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString, DownloadSize]()
 		{
-			UPixoLauncherBlueprintLibrary::DownloadStarted(TEXT(""), DownloadSize);
+			UPixoLauncherBlueprintLibrary::DownloadStarted(PackageNameString, DownloadSize);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadCompleteCallback(JNIEnv* Environment, jclass JavaClass)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadCompleteCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPixoLauncherBlueprintLibrary::DownloadCompleted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadCompleted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadCanceledCallback(JNIEnv* Environment, jclass JavaClass)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadCanceledCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPixoLauncherBlueprintLibrary::DownloadCanceled(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadCanceled(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadFailedCallback(JNIEnv * Environment, jclass JavaClass)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadFailedCallback(JNIEnv * Environment, jclass JavaClass, jstring PackageName)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPixoLauncherBlueprintLibrary::DownloadFailed(TEXT(""));
+			UPixoLauncherBlueprintLibrary::DownloadFailed(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadProgressCallback(JNIEnv * Environment, jclass JavaClass, float ProgressPercentage)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePDownloadProgressCallback(JNIEnv * Environment, jclass JavaClass, jstring PackageName, float ProgressPercentage)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, ProgressPercentage]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString, ProgressPercentage]()
 		{
-			UPixoLauncherBlueprintLibrary::DownloadProgressed(TEXT(""), ProgressPercentage);
+			UPixoLauncherBlueprintLibrary::DownloadProgressed(PackageNameString, ProgressPercentage);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
 // Extraction
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePExtractionStartedCallback(JNIEnv* Environment, jclass JavaClass)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePExtractionStartedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPixoLauncherBlueprintLibrary::ExtractionStarted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::ExtractionStarted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
-extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePExtractionCompletedCallback(JNIEnv* Environment, jclass JavaClass)
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePExtractionCompletedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
 	if (FTaskGraphInterface::IsRunning())
 	{
-		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&]()
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString]()
 		{
-			UPixoLauncherBlueprintLibrary::ExtractionCompleted(TEXT(""));
+			UPixoLauncherBlueprintLibrary::ExtractionCompleted(PackageNameString);
 		}, TStatId(), NULL, ENamedThreads::GameThread);
+	}
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePExtractionProgressCallback(JNIEnv * Environment, jclass JavaClass, jstring PackageName, float ProgressPercentage)
+{
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
+
+	if (FTaskGraphInterface::IsRunning())
+	{
+		FGraphEventRef EventRef = FFunctionGraphTask::CreateAndDispatchWhenReady([&, PackageNameString, ProgressPercentage]()
+			{
+				UPixoLauncherBlueprintLibrary::ExtractionProgressed(PackageNameString, ProgressPercentage);
+			}, TStatId(), NULL, ENamedThreads::GameThread);
 	}
 }
 
 // Other Notification Events
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallReadyCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName, long InstallSize)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-		Log("Download Complete for: PackageName: %s, InstallSize: %d, ", *PackageNameString, InstallSize);
-	}
-	else
-	{
-		Log("Download failed: Invalid Param: PackageName");
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -116,13 +132,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 // Installation
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallationStartedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -135,13 +145,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallationCompletedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -154,13 +158,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallationCanceledCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -173,13 +171,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallationFailedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -192,13 +184,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePInstallationProgressedCallback(JNIEnv * Environment, jclass JavaClass, jstring PackageName, float ProgressPercentage)
 {
-	FString PackageNameString;
-	if (PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -212,13 +198,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 // Uninstallation
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePUninstallationStartedCallback(JNIEnv * Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if (PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -231,13 +211,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePUninstallationCompletedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -250,13 +224,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePUninstallationFailedCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{
@@ -269,13 +237,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_n
 
 extern "C" JNIEXPORT void JNICALL Java_com_Pixo_PixoPlatform_PixoEventNotifier_nativePUninstallationCanceledCallback(JNIEnv* Environment, jclass JavaClass, jstring PackageName)
 {
-	FString PackageNameString;
-	if(PackageName != nullptr)
-	{
-		const char* Path = Environment->GetStringUTFChars(PackageName, NULL);
-		PackageNameString = UTF8_TO_TCHAR(Path);
-		Environment->ReleaseStringUTFChars(PackageName, Path);
-	}
+	FString PackageNameString = FJavaHelper::FStringFromParam(Environment, PackageName);
 
 	if (FTaskGraphInterface::IsRunning())
 	{

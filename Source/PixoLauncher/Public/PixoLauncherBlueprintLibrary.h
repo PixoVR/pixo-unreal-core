@@ -36,6 +36,8 @@ public: // C++ Only, used as middle man to get from Java to Unreal
 
 	static void ExtractionCompleted(const FString& Name);
 
+	static void ExtractionProgressed(const FString& Name, float ProgressPercentage);
+
 	static void InstallReady(FString PackageName, long InstallSize);
 
 	static void InstallationStarted(FString PackageName);

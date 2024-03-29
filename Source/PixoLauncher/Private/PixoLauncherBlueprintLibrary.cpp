@@ -112,6 +112,12 @@ void UPixoLauncherBlueprintLibrary::ExtractionCompleted(const FString& Name)
 	UPixoLauncherSubsystem::GetInstance()->OnStaticExtractionCompleted.Broadcast(Name);
 }
 
+void UPixoLauncherBlueprintLibrary::ExtractionProgressed(const FString& Name, float ProgressPercentage)
+{
+	UPixoLauncherSubsystem::GetInstance()->OnExtractionProgressed.Broadcast(Name, ProgressPercentage);
+	UPixoLauncherSubsystem::GetInstance()->OnStaticExtractionProgressed.Broadcast(Name, ProgressPercentage);
+}
+
 void UPixoLauncherBlueprintLibrary::InstallReady(FString PackageName, long InstallSize)
 {
 	UPixoLauncherSubsystem::GetInstance()->OnInstallReady.Broadcast(PackageName, InstallSize);

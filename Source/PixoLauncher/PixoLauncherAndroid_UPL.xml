@@ -42,8 +42,8 @@
         <if condition="bIsWaveVR">
             <true>
                 <log text="Copying jars for WaveVR headsets."/>
-                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
-                    dst="$S(BuildDir)/libs/customizedlib-0.0.13.jar" />
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
+                    dst="$S(BuildDir)/libs/customizedlib-0.0.23.jar" />
 
                 <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
                     dst="$S(BuildDir)/libs/gson-2.8.5.jar" />
@@ -51,8 +51,8 @@
                 <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
                     dst="$S(BuildDir)/libs/protobuf-javalite-3.8.0.jar" />
 
-                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.13.jar"
-                    dst="$S(BuildDir)/libs/arm64-v8a/customizedlib-0.0.13.jar" />
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/customizedlib-0.0.23.jar" />
 
                 <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
                     dst="$S(BuildDir)/libs/arm64-v8a/gson-2.8.5.jar" />
@@ -260,10 +260,10 @@
                 Log.debug(NEW_PLATFORM_TAG + Message);
             }
             
-            public boolean AndroidThunkJava_InstallApplication(String URL)
+            public boolean AndroidThunkJava_InstallApplication(String PackageName, String URL)
             {
                 Context ApplicationContext = getApplicationContext();
-				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication");
+				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication " + PackageName);
                 String outputDir;
                 if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
@@ -272,7 +272,7 @@
                 }
                 Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
                 Log.debug(NEW_PLATFORM_TAG + "Got download request");
-                PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, HeadsetType);
+                PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, PackageName, HeadsetType);
                 Log.debug(NEW_PLATFORM_TAG + "Starting download");
                 PackageDownloader.startDownloadPackage();
                 return true;

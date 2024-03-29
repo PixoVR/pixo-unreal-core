@@ -17,6 +17,7 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
     public static final String INSTALL_PACKAGE = "install_url";
 	public static final String INSTALL_NAME = "install_name";
 	public static final String INSTALL_RECEIVER = "install_receiver";
+    public static final String INSTALL_APPCONTEXT = "install_app_context";
 
 	// Status strings
 	public static final String INSTALL_STARTED = "install_started";
@@ -38,12 +39,10 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
 
     public PixoInstallerService() {
 		super("PixoInstallerService");
-        Setup();
 	}
 
 	public PixoInstallerService(String name) {
 		super(name);
-        Setup();
 	}
 
     @Override
@@ -69,9 +68,13 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
 		InstallResultReceiver = IntentBundle.getParcelable(INSTALL_RECEIVER);
 		PackageName = IntentBundle.getString(INSTALL_NAME);
         APKPackage = IntentBundle.getParcelable(INSTALL_PACKAGE);
+        AppContext = IntentBundle.getParcelable(INSTALL_APPCONTEXT);
+
+        Setup();
     }
 
     protected void Setup() {
+        Log.d(TAG, "Setting up app context in Installer service.");
     }
 
     @Override

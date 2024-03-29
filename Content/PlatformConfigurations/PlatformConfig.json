@@ -76,13 +76,13 @@
     "dev": false,
     "services": {
       "platform": {
-        "platform_url": "https://modulesa.pixovr.com"
+        "platform_url": "https://saudi.modules.apex.pixovr.com"
       },
       "extended_platform": {
         "module_list_url": "{platform_url}/modules?platform={platform}"
       },
       "multiplayer": {
-        "matchmaker_url": "https://saudi.apex.pixovr.com/matchmaking/matchmake"
+        "matchmaker_url": "wss://saudi.apex.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://voicesa.pixovr.com:4433",

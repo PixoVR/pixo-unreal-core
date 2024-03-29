@@ -93,7 +93,7 @@ public:
 	FString GetApplicationExtra(const FString& ExtraKey);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	bool InstallApplication(const FString& Url);
+	bool InstallApplication(const FString& ApkName, const FString& Url);
 
 
 #if PLATFORM_ANDROID
@@ -141,6 +141,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherExtractionCompleted OnExtractionCompleted;
 	FStaticLauncherExtractionCompleted OnStaticExtractionCompleted;
+
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
+	FLauncherDownloadProgressed OnExtractionProgressed;
+	FStaticLauncherDownloadProgressed OnStaticExtractionProgressed;
 
 	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherInstallReady OnInstallReady;

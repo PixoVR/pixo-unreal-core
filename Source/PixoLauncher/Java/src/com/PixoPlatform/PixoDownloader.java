@@ -13,6 +13,7 @@ public class PixoDownloader extends ResultReceiver {
     
     Context AppContext;
     String DownloadUrl;
+    String PackageName;
     int HeadsetType;
     PixoEventNotifier EventNotifier;
     private Intent ServiceIntent = null;
@@ -21,21 +22,23 @@ public class PixoDownloader extends ResultReceiver {
         super(handler);
     }
 
-    public static PixoDownloader createDownloader(Context InAppContext, String InDownloadUrl, int InHeadsetType) {
+    public static PixoDownloader createDownloader(Context InAppContext, String InDownloadUrl, String InPackageName, int InHeadsetType) {
         Log.d(TAG, "Creating a downloader with url " + InDownloadUrl + ".");
         Handler handler = new Handler(Looper.getMainLooper());
         PixoDownloader DownloaderInstance = new PixoDownloader(handler);
         DownloaderInstance.AppContext = InAppContext;
         DownloaderInstance.DownloadUrl = InDownloadUrl;
+        DownloaderInstance.PackageName = InPackageName;
         DownloaderInstance.EventNotifier = PixoEventNotifier.getInstance();
         DownloaderInstance.HeadsetType = InHeadsetType;
         return DownloaderInstance;
     }
 
     public void startDownloadPackage() {
-        Log.d(TAG, "StartDownloadPackage for URL " + DownloadUrl);
+        Log.d(TAG, "StartDownloadPackage for URL " + DownloadUrl + " with APK " + PackageName);
         ServiceIntent = new Intent(AppContext, PixoDownloaderService.class);
         ServiceIntent.putExtra(PixoDownloaderService.DOWNLOAD_URL, DownloadUrl);
+        ServiceIntent.putExtra(PixoDownloaderService.DOWNLOAD_NAME, PackageName);
         ServiceIntent.putExtra(PixoDownloaderService.DOWNLOADER_RECEIVER, this);
         Log.d(TAG, "Starting download service intent.");
         AppContext.startService(ServiceIntent);
@@ -55,33 +58,47 @@ public class PixoDownloader extends ResultReceiver {
 
         if (ResultCode == PixoDownloaderService.STATUS_OK)
         {
+            String apkName = ResultData.getString(PixoDownloaderService.DOWNLOAD_NAME);
+            Log.d(TAG, "Apk: " + apkName);
             if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_STARTED)
                 && ResultData.getBoolean(PixoDownloaderService.DOWNLOAD_STARTED))
             {
+                Log.d(TAG, "Download started event.");
                 int downloadSize = ResultData.getInt(PixoDownloaderService.DOWNLOAD_SIZE);
-                EventNotifier.DownloadStarted(downloadSize);
+                EventNotifier.DownloadStarted(apkName, downloadSize);
             } 
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_COMPLETED)
                 && ResultData.getBoolean(PixoDownloaderService.DOWNLOAD_COMPLETED))
             {
-                EventNotifier.DownloadCompleted();
+                Log.d(TAG, "Download completed event.");
+                EventNotifier.DownloadCompleted(apkName);
             } 
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_PROGRESS))
             {
+                Log.d(TAG, "Download progress event.");
                 int progress = ResultData.getInt(PixoDownloaderService.DOWNLOAD_PROGRESS);
-                EventNotifier.DownloadProgressUpdate(progress);
+                EventNotifier.DownloadProgressUpdate(apkName, progress);
             } 
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_EXTRACTION_STARTED))
             {
-                EventNotifier.DownloadProgressUpdate(0);
-                EventNotifier.ExtractionStarted();
-            } 
+                Log.d(TAG, "Download extraction started event.");
+                EventNotifier.ExtractionProgressUpdate(apkName, 0);
+                EventNotifier.ExtractionStarted(apkName);
+            }
+            else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_EXTRACTION_PROGRESS))
+            {
+                Log.d(TAG, "Download extraction started event.");
+                int progress = ResultData.getInt(PixoDownloaderService.DOWNLOAD_EXTRACTION_PROGRESS);
+                EventNotifier.ExtractionProgressUpdate(apkName, progress);
+            }
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_EXTRACTION_COMPLTED))
             {
-                EventNotifier.ExtractionCompleted();
+                Log.d(TAG, "Download extraction completed event.");
+                EventNotifier.ExtractionCompleted(apkName);
             } 
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOADER_READY_TO_INSTALL))
             {
+                Log.d(TAG, "Download ready to install event.");
                 PixoItemPackage Item = ResultData.getParcelable(PixoDownloaderService.DOWNLOAD_PACKAGE);
                 EventNotifier.InstallReady(Item);
                 PixoInstaller APKInstaller = PixoInstaller.createInstaller(AppContext, Item.PackageName, Item, HeadsetType);
@@ -90,13 +107,14 @@ public class PixoDownloader extends ResultReceiver {
         }
         else if (ResultCode == PixoDownloaderService.STATUS_FAILED)
         {
+            String apkName = ResultData.getString(PixoDownloaderService.DOWNLOAD_NAME);
             if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_CANCELED))
             {
-                EventNotifier.DownloadCanceled();
+                EventNotifier.DownloadCanceled(apkName);
             }
             else
             {
-                EventNotifier.DownloadFailed();
+                EventNotifier.DownloadFailed(apkName);
             }
         }
     }
