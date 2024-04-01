@@ -45,12 +45,14 @@ FString UPConfigLibrary::GetCurrentPlatform()
 	const FString DeviceModel = CurrentModel;
 #endif
 
+	UE_LOG(LogTemp, Log, TEXT("UPConfigLibrary::GetCurrentPlatform: DeviceName: %s, DeviceModel: %s"), *DeviceName, *DeviceModel);
+
 	auto CheckExistingModels = [DeviceModel](const FString& InModel)
 		{
 			return InModel.Equals(DeviceModel, ESearchCase::IgnoreCase);
 		};
 
-	if (DeviceName.Equals("FPicoVRHMD") || DeviceName.Equals("PicoXRHMD") || DeviceName.Equals("PicoDP"))
+	if (DeviceName.Contains("Pico"))
 	{
 		if (PicoNeo4Models.ContainsByPredicate(CheckExistingModels))
 		{
@@ -76,17 +78,18 @@ FString UPConfigLibrary::GetCurrentPlatform()
 			return "htcfocusplus";
 		}
 	}
+	// Uncomment when we will have modules for Lenovo VRX
+	//else if (DeviceName.Contains("Monado"))
+	//{
+	//	return "lenovovrx";
+	//}
 	else if (DeviceName.Equals("OculusHMD"))
 	{
 		return "oculusquest";
 	}
 	else if (DeviceName.Equals("SteamVR"))
 	{
-#if PLATFORM_ANDROID
 		return "htcvive";
-#else
-		return "windows";
-#endif
 	}
 
 	return { };
