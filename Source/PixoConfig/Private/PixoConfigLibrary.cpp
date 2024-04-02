@@ -78,11 +78,10 @@ FString UPConfigLibrary::GetCurrentPlatform()
 			return "htcfocusplus";
 		}
 	}
-	// Uncomment when we will have modules for Lenovo VRX
-	//else if (DeviceName.Contains("Monado"))
-	//{
-	//	return "lenovovrx";
-	//}
+	else if (DeviceName.Contains("Monado"))
+	{
+		return "lenovovrx";
+	}
 	else if (DeviceName.Equals("OculusHMD"))
 	{
 		return "oculusquest";
