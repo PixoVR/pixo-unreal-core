@@ -65,9 +65,9 @@
         <if condition="bIsPico">
             <true>
                 <log text="Copying aars for Pico headsets."/>
-                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib.aar"
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
 			        dst="$S(BuildDir)/libs/tobservicelib.aar" />
-                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib.aar"
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
 			        dst="$S(BuildDir)/libs/arm64-v8a/tobservicelib.aar" />
             </true>
         </if>
@@ -75,22 +75,27 @@
 
     <androidManifestUpdates>
         <addPermission android:name="com.htc.companionservice.permission.ACCESS_COMPANION_SERVICE" />
-        <addPermission android:name="android.permission.INTERNET"/>
         <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
-        <addPermission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
         <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-        <addPermission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
         <addPermission android:name="android.permission.INSTALL_PACKAGES"/>
         <addPermission android:name="android.permission.DELETE_PACKAGES"/>
         <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-        <addPermission android:name="android.permission.READ_EXTERNAL_PERMISSION"/>
         <addElements tag="application">
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
+            <meta-data android:name="pico_advance_interface" android:value="0"/>
         </addElements>
         <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+        <addElements tag="activity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pixovr" android:host="trainingacademy" />
+            </intent-filter>
+        </addElements>
     </androidManifestUpdates>
 
     <gameActivityImportAdditions>
@@ -110,6 +115,23 @@
                     flatDir {
                     dirs 'libs/arm64-v8a', 'arm64/libs', 'Intermediate/Android/arm64/libs', 'Android/arm64/libs'
                     }
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    allprojects {
+                        repositories {
+                            maven {
+                                url 'https://artifacts-cn-beijing.volces.com/repository/picoxrtob'
+                            }
+                        }
+                    }
+                    
+                    dependencies {
+                        api'com.picoxr.tobservice:tobservicelib:4.3.10'
                     }
                 </insert>
             </true>
@@ -235,6 +257,23 @@
                 }
 
                 return false;
+            }
+            
+            public String AndroidThunkJava_GetIntentData()
+            {
+                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetIntentData");
+                Intent intent = getIntent();
+                String action = intent.getAction();
+                Uri data = intent.getData();
+                String dataString = "";
+                if(data != null)
+                {
+                    dataString = data.toString();
+                }
+                Log.debug(NEW_PLATFORM_TAG + "Data: " + dataString);
+                Log.debug(NEW_PLATFORM_TAG + "Action: " + action);
+                
+                return action;
             }
 
             public String AndroidThunkJava_GetApplicationExtra(String InExtraName)

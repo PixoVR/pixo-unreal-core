@@ -90,6 +90,9 @@ public:
 	void LaunchURL(const FString& URL);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString GetIntentData();
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	FString GetApplicationExtra(const FString& ExtraKey);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
@@ -100,6 +103,7 @@ public:
 	jclass PlatformClassID;
 	jmethodID LaunchApplicationFunction;
 	jmethodID IsApplicationInstalledFunction;
+	jmethodID GetIntentDataFunction;
 	jmethodID GetApplicationExtraFunction;
 	jmethodID InstallApplicationFunction;
 	jmethodID LaunchURLFunction;

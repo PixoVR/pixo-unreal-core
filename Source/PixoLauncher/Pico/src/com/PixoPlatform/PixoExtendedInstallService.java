@@ -3,11 +3,12 @@ package com.Pixo.PixoPlatform;
 import android.util.Log;
 import android.content.Context;
 import android.os.RemoteException;
+import android.content.Intent;
 import com.pvr.tobservice.ToBServiceHelper;
 import com.pvr.tobservice.enums.PBS_PackageControlEnum;
 import com.pvr.tobservice.interfaces.IIntCallback;
 
-public class PixoExtendedInstallService implements PixoInstallerService {
+public class PixoExtendedInstallService extends PixoInstallerService {
 
     public PixoExtendedInstallService() {
 		super("PixoExtendedInstallService");
@@ -26,7 +27,7 @@ public class PixoExtendedInstallService implements PixoInstallerService {
     @Override
     protected void onHandleIntent(Intent InIntent) {
         Log.d(TAG, "Handling Pico install service intent.");
-        Super(InIntent);
+        super.onHandleIntent(InIntent);
 
         Install(PackageName, APKPackage);
     }
@@ -48,7 +49,7 @@ public class PixoExtendedInstallService implements PixoInstallerService {
                             Log.d(TAG, "Install completed.");
                             if((apkPackage.ObbFile != null && !apkPackage.ObbFile.trim().isEmpty()) || 
                                 apkPackage.ItemFiles.size() > 2) {
-                                PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(context);
+                                PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(AppContext);
                                 MoveFileTask.execute(apkPackage);
                             }
                             else
@@ -76,17 +77,17 @@ public class PixoExtendedInstallService implements PixoInstallerService {
         }).start();
     }
 
-    @Override
-    public void Uninstall(String packageName) {
-        Log.i(TAG, "PVRWaveVRInstallListener - Uninstall " + packageName);
-
-        UninstallStarted(packageName);
-        try {
-            CustomizedService.uninstallApp(packageName, mUninstallAppListener);
-        }
-        catch(Exception e) {
-            Log.e(TAG, "Exception trying to uninstall " + packageName + " with error " + e);
-            UninstallFailed(packageName, e.getMessage());
-        }
-    }
+    //@Override
+    //public void Uninstall(String packageName) {
+    //    Log.i(TAG, "PVRWaveVRInstallListener - Uninstall " + packageName);
+    //
+    //    //UninstallStarted(packageName);
+    //    try {
+    //        CustomizedService.uninstallApp(packageName, mUninstallAppListener);
+    //    }
+    //    catch(Exception e) {
+    //        Log.e(TAG, "Exception trying to uninstall " + packageName + " with error " + e);
+    //        //UninstallFailed(packageName, e.getMessage());
+    //    }
+    //}
 }
