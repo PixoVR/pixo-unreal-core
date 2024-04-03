@@ -4,10 +4,12 @@
     <init>
         <log text="PixoLauncher init"/>
         <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="None"/>
+        <setStringFromProperty result="HostString" ini="Engine" section="/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" property="PackageName" default="com.pixovr.blank"/>
         <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="None"/>
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HTCFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
         <log text="$S(HeadsetType)"/>
+        <log text="$S(HostString)"/>
     </init>
 
     <prebuildCopies>
@@ -78,9 +80,16 @@
         <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
         <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-        <addPermission android:name="android.permission.INSTALL_PACKAGES"/>
-        <addPermission android:name="android.permission.DELETE_PACKAGES"/>
-        <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+        <if condition="bIsOther">
+            <true>
+                <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>        
+                <addPermission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+            </true>
+            <false>
+                <addPermission android:name="android.permission.INSTALL_PACKAGES"/>
+                <addPermission android:name="android.permission.DELETE_PACKAGES"/>
+            </false>
+        </if>
         <addElements tag="application">
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
@@ -88,14 +97,26 @@
             <meta-data android:name="pico_advance_interface" android:value="0"/>
         </addElements>
         <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
-        <addElements tag="activity">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="pixovr" android:host="trainingacademy" />
-            </intent-filter>
-        </addElements>
+        <loopElements tag="activity">
+			<setStringFromAttribute result="activityName" tag="$" name="android:name"/>
+            <setBoolIsEqual result="bGameActivity" arg1="$S(activityName)" arg2="com.epicgames.unreal.GameActivity"/>
+		    <if condition="bGameActivity">
+			    <true>
+                    <setElement result="DataElement" value="data" />
+				    <addAttribute tag="$DataElement" name="android:scheme" value="pixovr" />
+				    <addAttribute tag="$DataElement" name="android:host" value="$S(HostString)" />
+                    <setElement result="IntentFilter" value="intent-filter" />
+                    <addElements tag="$IntentFilter">
+                        <action android:name="android.intent.action.VIEW" />
+                        <category android:name="android.intent.category.DEFAULT" />
+                        <category android:name="android.intent.category.BROWSABLE" />
+                    </addElements>
+                    <addElement tag="$IntentFilter" name="DataElement" />
+				    <addElement tag="$" name="IntentFilter" />
+			    </true>
+		    </if>
+        </loopElements>
+        <replace find="[HostString]" with="$S(HostString)"/>
     </androidManifestUpdates>
 
     <gameActivityImportAdditions>
