@@ -294,7 +294,7 @@
                 Log.debug(NEW_PLATFORM_TAG + "Data: " + dataString);
                 Log.debug(NEW_PLATFORM_TAG + "Action: " + action);
                 
-                return action;
+                return dataString;
             }
 
             public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
