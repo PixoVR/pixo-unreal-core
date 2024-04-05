@@ -81,15 +81,15 @@ public class PixoDownloaderService extends IntentService {
 
 	@Override
 	protected void onHandleIntent(Intent InIntent) {
-		Log.d(TAG, "Handling PPlatform download service intent.");
+		Log.e(TAG, "Handling PPlatform download service intent.");
 		Bundle IntentBundle = InIntent.getExtras();
 		if (null == IntentBundle) {
-			Log.w(TAG, "Missing intent bundle.");		
+			Log.e(TAG, "Missing intent bundle.");		
 			return;
 		}
 
 		if (!IntentBundle.containsKey(DOWNLOAD_URL)) {
-			Log.w(TAG, "Intent bundle is missing download URL.");
+			Log.e(TAG, "Intent bundle is missing download URL.");
 			return;
 		}
 
@@ -102,23 +102,23 @@ public class PixoDownloaderService extends IntentService {
 		File DownloadOutputFile = null;
 		CancelDownload = false;
 
-		Log.d(TAG, "Getting path to place file.");
+		Log.e(TAG, "Getting path to place file.");
 		// Will have to point to external cache dir because the Download Manager cannot reach internal memory.
 		DestinationDirectory = PixoDownloaderService.this.getExternalCacheDir().getAbsolutePath();
 
 		long CurrentDownloadSize = 0;
 		
 		try {
-			Log.d(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
+			Log.e(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
 
 			DownloadOutputFile = getDownloadDestinationFile(DownloadResultReceiver, DownloadUrl, ApkName);
-			Log.d(TAG, "Absolute file path: " + DownloadOutputFile.getAbsolutePath());
+			Log.e(TAG, "Absolute file path: " + DownloadOutputFile.getAbsolutePath());
 
 			String DownloadFileName = getFileName(DownloadUrl);
 
 			Uri OutputUri = Uri.fromFile(DownloadOutputFile);
-			Log.d(TAG, "Building a request to path + " + OutputUri + "!");
-			Log.d(TAG, "External path: " + PixoDownloaderService.this.getExternalCacheDir());
+			Log.e(TAG, "Building a request to path + " + OutputUri + "!");
+			Log.e(TAG, "External path: " + PixoDownloaderService.this.getExternalCacheDir());
 			DownloadManager.Request DownloadRequest = new DownloadManager.Request(Uri.parse(DownloadUrl))
 				.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)// Visibility of the download Notification
 				.setDestinationUri(OutputUri)// Uri of the destination file
@@ -128,21 +128,21 @@ public class PixoDownloaderService extends IntentService {
 				.setAllowedOverMetered(true)// Set if download is allowed on Mobile network
 				.setAllowedOverRoaming(true);// Set if download is allowed on roaming network
 
-			Log.d(TAG, "Get download manager.");
+			Log.e(TAG, "Get download manager.");
 			DownloadManager DownloadManagerService = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
 			long DownloadID = -1;
 			if(DownloadManagerService != null)
 			{
-				Log.d(TAG, "Enqueue request in download manager.");
+				Log.e(TAG, "Enqueue request in download manager.");
 				DownloadID = DownloadManagerService.enqueue(DownloadRequest);
 			}
 			else
 			{
-				Log.d(TAG, "Failed to get download manager.");
+				Log.e(TAG, "Failed to get download manager.");
 				return;
 			}
 			
-			Log.d(TAG, "Request enqueued for ID " + DownloadID + ".");
+			Log.e(TAG, "Request enqueued for ID " + DownloadID + ".");
 			boolean FinishedDownload = false;
 			downloadStarted(DownloadResultReceiver, ApkName, 0);
 			StringBuilder OutputFilePathBuilder = new StringBuilder("");
@@ -150,23 +150,20 @@ public class PixoDownloaderService extends IntentService {
 				FinishedDownload = processDownload(DownloadManagerService, DownloadResultReceiver, DownloadID, OutputFilePathBuilder, ApkName);
 			}
 
-			Log.d(TAG, "Download successful to file path " + OutputFilePathBuilder.toString());
+			Log.e(TAG, "Download successful to file path " + OutputFilePathBuilder.toString());
 
 			sendProgress(100, DownloadResultReceiver, ApkName);
 			downloadCompleted(DownloadResultReceiver, ApkName);
 			
-			Log.d(TAG, "Extraction started on file " + OutputFilePath + "!");
+			Log.e(TAG, "Getting ready to start extracting.");
 
-			extractionStarted(DownloadResultReceiver, ApkName);
+			PixoAsyncExtractor ExtractorTask = new PixoAsyncExtractor(getApplicationContext(), DownloadManagerService, this, DownloadResultReceiver, DestinationDirectory, OutputFilePath);
 
-			Log.d(TAG, "Unzipping package.");
+			Log.e(TAG, "Extractor task created.");
 
-			PixoItemPackage StorePackage = unzipPackage(DownloadResultReceiver, DestinationDirectory, OutputFilePath, ApkName);
+            ExtractorTask.execute(ApkName);
 
-			sendExtractionProgress(100, DownloadResultReceiver, ApkName);
-			extractionCompleted(DownloadResultReceiver, ApkName);
-
-			readyToInstall(DownloadResultReceiver, ApkName, StorePackage);
+			Log.e(TAG, "Extractor task executed.");
 
 		} catch (MalformedURLException e) {
 			Log.e(TAG, "Bad URL passed.");
@@ -183,12 +180,12 @@ public class PixoDownloaderService extends IntentService {
 
 	protected File getDownloadDestinationFile(ResultReceiver DownloadResultReceiver, String DownloadUrl, String ApkName) throws Exception
 	{
-			Log.d(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
+			Log.e(TAG, "Attempting to download file " + DownloadUrl + " and install it to " + DestinationDirectory);
 			String FileExtension = getFileExtension(DownloadUrl);
 			FileExtension = FileExtension.substring(0, 3);
 			if(!FileExtension.contains("zip"))
 			{
-				Log.d(TAG, "Trying to download a non-zip file. Stopping download.");
+				Log.e(TAG, "Trying to download a non-zip file. Stopping download.");
 				downloadCanceled(DownloadResultReceiver, ApkName);
 				throw new Exception("Download file type is invalid.");
 			}
@@ -200,28 +197,28 @@ public class PixoDownloaderService extends IntentService {
 	protected boolean processDownload(DownloadManager Downloader, ResultReceiver DownloadResultReceiver, long DownloadId, StringBuilder OutputPathBuilder, String ApkName)
 	{
 		boolean FinishedDownload = false;
-		Log.v(TAG, "Processing download.");
+		Log.e(TAG, "Processing download.");
 		Cursor DownloadCursor = Downloader.query(new DownloadManager.Query().setFilterById(DownloadId));
 		if (DownloadCursor.moveToFirst()) {
 			int DownloadStatus = DownloadCursor.getInt(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
 			switch (DownloadStatus) {
 				case DownloadManager.STATUS_FAILED: {
 					int DownloadFailedReason = DownloadCursor.getInt(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_REASON));
-					Log.d(TAG, "Failed to download with reason code " + DownloadFailedReason);
+					Log.e(TAG, "Failed to download with reason code " + DownloadFailedReason);
 					FinishedDownload = true;
 					downloadCanceled(DownloadResultReceiver, ApkName);
 					break;
 				}
 				case DownloadManager.STATUS_PAUSED:
-					Log.d(TAG, "Download pause!");
+					Log.e(TAG, "Download pause!");
 					break;
 				case DownloadManager.STATUS_PENDING: {
-					Log.d(TAG, "Download pending!");
+					Log.e(TAG, "Download pending!");
 					sendProgress(0, DownloadResultReceiver, ApkName);
 					break;
 				}
 				case DownloadManager.STATUS_RUNNING: {
-					Log.v(TAG, "Download is running!");
+					Log.e(TAG, "Download is running!");
 					boolean DownloadFirstPass = false;
 					if(TotalDownloadSize < 0)
 					{
@@ -233,12 +230,12 @@ public class PixoDownloaderService extends IntentService {
 					{
 						if(DownloadFirstPass == true)
 						{
-							Log.v(TAG, "Download total size is " + TotalDownloadSize + "!");
+							Log.e(TAG, "Download total size is " + TotalDownloadSize + "!");
 							downloadStarted(DownloadResultReceiver, ApkName, (int)TotalDownloadSize);
 						}
 						final long DownloadedAmount = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
 						int DownloadProgress = (int) ((DownloadedAmount * 100L) / TotalDownloadSize);
-						Log.v(TAG, "Download progress is " + DownloadedAmount + "!");
+						Log.e(TAG, "Download progress is " + DownloadedAmount + "!");
 						sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
 					}
 					break;
@@ -246,7 +243,7 @@ public class PixoDownloaderService extends IntentService {
 				case DownloadManager.STATUS_SUCCESSFUL: {
 					OutputFilePath = DownloadCursor.getString(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI));
 					OutputFilePath = OutputFilePath.replace("file://","");
-					Log.d(TAG, "Download of file " + OutputFilePath + " was successful!");
+					Log.e(TAG, "Download of file " + OutputFilePath + " was successful!");
 					OutputPathBuilder.append(OutputFilePath);
 					int DownloadProgress = 100;
 					sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
@@ -325,13 +322,13 @@ public class PixoDownloaderService extends IntentService {
 	}
 
 	public PixoItemPackage unzipPackage(ResultReceiver DownloadResultReceiver, String DestinationDirectory, String ZipFilePath, String ApkName) throws IOException {
-		Log.d(TAG, "Unzipping package.");
+		Log.e(TAG, "Unzipping package.");
 		PixoItemPackage ItemPackage = new PixoItemPackage(null, null, ApkName);
 		String ZipFile = ZipFilePath;
 		DestinationDirectory = Files.createTempDirectory(Paths.get(DestinationDirectory), "tmpdir").toString();
 
-		Log.d(TAG, "Zip File: " + ZipFile);
-		Log.d(TAG, "Destination Dir: " + DestinationDirectory);
+		Log.e(TAG, "Zip File: " + ZipFile);
+		Log.e(TAG, "Destination Dir: " + DestinationDirectory);
 
 		File ZipArchive = new File(ZipFile);
 		try {
@@ -340,7 +337,7 @@ public class PixoDownloaderService extends IntentService {
 
 			ZipEntry ZipItemEntry;
 			while ((ZipItemEntry = ZipStream.getNextEntry()) != null) {
-				Log.d(TAG, "Unzipping entry " + ZipItemEntry.getName());
+				Log.e(TAG, "Unzipping entry " + ZipItemEntry.getName());
 				ItemPackage = unzipEntry(DownloadResultReceiver, ZipStream, ZipItemEntry, DestinationDirectory, ItemPackage);
 			}
 		} catch (Exception e) {
@@ -352,23 +349,23 @@ public class PixoDownloaderService extends IntentService {
 
 	private PixoItemPackage unzipEntry(ResultReceiver DownloadResultReceiver, ZipInputStream ZipStream, 
 										ZipEntry ItemEntry, String DestinationDirectory, PixoItemPackage Item) throws IOException {
-		Log.d(TAG, "Starting to unzip entry.");
+		Log.e(TAG, "Starting to unzip entry.");
 		if (ItemEntry.isDirectory()) {
-			Log.d(TAG, "Entry is a directory: " + ItemEntry.getName());
+			Log.e(TAG, "Entry is a directory: " + ItemEntry.getName());
 			createDirectory(new File(DestinationDirectory, ItemEntry.getName()));
 			return Item;
 		}
 
-		Log.d(TAG, "Creating output directory: " + DestinationDirectory + "/" + ItemEntry.getName());
+		Log.e(TAG, "Creating output directory: " + DestinationDirectory + "/" + ItemEntry.getName());
 		File OutputFile = new File(DestinationDirectory, ItemEntry.getName());
 
 		if (!OutputFile.getParentFile().exists()) {
 			createDirectory(OutputFile.getParentFile());
 		}
 
-		Log.v(TAG, "Extracting: " + ItemEntry);
+		Log.e(TAG, "Extracting: " + ItemEntry);
 
-		BufferedOutputStream OutputStream = new BufferedOutputStream(new FileOutputStream(OutputFile));
+		BufferedOutputStream OutputStream = new BufferedOutputStream(Files.newOutputStream(Paths.get(OutputFile.getPath())));
 		long UncompressedSize = ItemEntry.getSize();
 		long CurrentReadAmount = 0;
 
@@ -399,17 +396,17 @@ public class PixoDownloaderService extends IntentService {
 			Item.setAPK(OutputFile.getAbsolutePath());
 			Item.ApkSize = UncompressedSize;
 			Item.PackageName = getPackageName(OutputFile);
-			Log.d(TAG, "Found APK inside zip: " + ItemEntry.getName() + "Package: " + Item.PackageName);
+			Log.e(TAG, "Found APK inside zip: " + ItemEntry.getName() + "Package: " + Item.PackageName);
 		} 
 		else if (FileExtension.equals("obb"))
 		{
 			Item.setOBB(OutputFile.getAbsolutePath());
-			Log.d(TAG, "Found OBB inside zip: " + ItemEntry.getName());
+			Log.e(TAG, "Found OBB inside zip: " + ItemEntry.getName());
 		}
 		else
 		{
 			Item.addFile(OutputFile.getAbsolutePath());
-			Log.d(TAG, "Found a normal file.");
+			Log.e(TAG, "Found a normal file.");
 		}
 		return Item;
 	}
