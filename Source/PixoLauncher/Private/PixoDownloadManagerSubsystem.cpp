@@ -105,12 +105,6 @@ void UPixoDownloadManagerSubsystem::OnDownloadStarted(const FString& PackageName
 
 void UPixoDownloadManagerSubsystem::OnDownloadProgress(const FString& PackageName, float Progress)
 {
-	if (GEngine)
-	{
-		FString TheFloatStr = TEXT("Download progressed: ") + FString::SanitizeFloat(Progress);
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Green, *TheFloatStr);
-	}
-
 	FString Key = PackageName.ToLower();
 	if (ActiveInstalls.Find(Key))
 	{
@@ -146,12 +140,6 @@ void UPixoDownloadManagerSubsystem::OnExtractionStarted(const FString& PackageNa
 
 void UPixoDownloadManagerSubsystem::OnExtractionProgress(const FString& PackageName, float Progress)
 {
-	if (GEngine)
-	{
-		FString TheFloatStr = TEXT("Extraction progressed: ") + FString::SanitizeFloat(Progress);
-		GEngine->AddOnScreenDebugMessage( - 1, 15.0f, FColor::Blue, *TheFloatStr);
-	}
-
 	FString Key = PackageName.ToLower();
 	if (ActiveInstalls.Find(Key))
 	{
