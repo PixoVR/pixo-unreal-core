@@ -280,6 +280,45 @@
                 return false;
             }
             
+            public void AndroidThunkJava_OpenURL(String URL)
+            {
+                Log.debug("[JAVA} AndroidThunkJava_LaunchURL: URL = " + URL);
+                if (!URL.contains("://"))
+                {
+                    // add http:// if there isn't a scheme before a colon
+                    if (!(URL.indexOf(":") >= 1))
+                    {
+                        URL = "http://" + URL;
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: corrected URL = " + URL);
+                    }
+                }
+                try
+                {
+                    Intent BrowserIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(URL));
+                    BrowserIntent.addCategory(Intent.CATEGORY_BROWSABLE);
+
+                    // open browser on its own task
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                
+                    // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
+                    if (BrowserIntent.resolveActivity(getPackageManager()) != null)
+                    {
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Starting activity");
+                        startActivity(BrowserIntent);
+                        AndroidThunkJava_ForceQuit();
+                    }
+                    else
+                    {
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
+                }
+            }
+            
             public String AndroidThunkJava_GetIntentData()
             {
                 Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetIntentData");
