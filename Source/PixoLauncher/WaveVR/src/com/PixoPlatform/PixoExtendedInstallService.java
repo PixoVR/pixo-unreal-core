@@ -57,6 +57,24 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
     public PixoExtendedInstallService() {
 		super("PixoExtendedInstallService");
+
+        CustomizedService.init(AppContext, new CustomizedService.InitListener() {
+            @Override
+            public void onConnected() {
+                Log.i(TAG, "CustomizedService connected");
+                String configPackCode = CustomizedService.getConfigPackRecognitionCode();
+                Log.i(TAG, "Recognition code: " + configPackCode);
+                if(configPackCode == null || configPackCode.isEmpty()) {
+                    Log.i(TAG, "Importing config pack.");
+                    ImportConfigPack();
+                }
+            }
+
+            @Override
+            public void onDisconnected() {
+                Log.i(TAG, "CustomizedService disconnected");
+            }
+        });
 	}
 
 	public PixoExtendedInstallService(String name) {
