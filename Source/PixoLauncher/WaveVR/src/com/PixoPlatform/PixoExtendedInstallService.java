@@ -58,23 +58,19 @@ public class PixoExtendedInstallService extends PixoInstallerService {
     public PixoExtendedInstallService() {
 		super("PixoExtendedInstallService");
 
-        CustomizedService.init(AppContext, new CustomizedService.InitListener() {
-            @Override
-            public void onConnected() {
-                Log.i(TAG, "CustomizedService connected");
-                String configPackCode = CustomizedService.getConfigPackRecognitionCode();
-                Log.i(TAG, "Recognition code: " + configPackCode);
-                if(configPackCode == null || configPackCode.isEmpty()) {
-                    Log.i(TAG, "Importing config pack.");
-                    ImportConfigPack();
-                }
-            }
+        if(AppContext == null)
+        {
+            AppContext = this;
+        }
 
-            @Override
-            public void onDisconnected() {
-                Log.i(TAG, "CustomizedService disconnected");
-            }
-        });
+        if(AppContext == null)
+        {
+            Log.e(TAG, "Context is null.");
+        }
+        else
+        {
+            Log.e(TAG, "Context is not null.");
+        }
 	}
 
 	public PixoExtendedInstallService(String name) {
@@ -103,46 +99,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         {
             Log.d(TAG, "Getting app context.");
             AppContext = getApplicationContext();
-        }
-
-        if(IsSetup == false)
-        {
-            try
-            {
-                IsSetup = true;
-                File externalFile = null;
-                if(AppContext != null)
-                {
-                    Log.d(TAG, "Getting external files directory.");
-                    externalFile = AppContext.getExternalFilesDir(null);
-                }
-
-                File keyFile = new File(externalFile, "PIXOConfigImage.key");
-                File imageFile = new File(externalFile, "PIXOConfigImage.zip");
-
-                String packListener = mConfigPackListener.toString();
-                Log.d(TAG, packListener);
-
-                if(!keyFile.exists()) {
-                    Log.e(TAG, "Key file " + keyFile.getAbsolutePath() + " does not exist.");
-                    IsSetup = false;
-                    return;
-                }
-
-                if(!imageFile.exists()) {
-                    Log.e(TAG, "Image file " + imageFile.getAbsolutePath() + " does not exist.");
-                    IsSetup = false;
-                    return;
-                }
-
-                Log.d(TAG, "Found the image and key file.");
-
-                CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
-            }
-            catch(Exception e)
-            {
-                Log.e(TAG, "Exception trying to setup install service with error " + e);
-            }
+            IsSetup = true;
         }
     }
 
@@ -154,6 +111,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         {
             PixoEventNotifier.getInstance().InstallationStarted(packageName);
             try {
+                Log.d(TAG, "Using customized service to install app.");
                 CustomizedService.installApp(apkPackage.ApkFile, true, mInstallAppListener);
             }
             catch(Exception e) {

@@ -126,6 +126,15 @@
             import android.content.ComponentName;
             import android.Manifest.permission;
         </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    import com.htc.customizedlib.ConfigPackManager;
+                    import com.htc.customizedlib.CustomizedService;
+                    import com.htc.customizedlib.AppManager;                    
+                </insert>
+            </true>
+        </if>
     </gameActivityImportAdditions>
 
     <buildGradleAdditions>
@@ -376,6 +385,56 @@
                 PackageDownloader.startDownloadPackage();
                 return true;
             }
+            
+            protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
+                @Override
+                public void onSuccess() {
+                    Log.debug(NEW_PLATFORM_TAG + " ConfigPack onSuccess");
+                }
+
+                @Override
+                public void onFail(int errorCode, String errorMessage) {
+                    Log.debug(NEW_PLATFORM_TAG + " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+                }
+            };
+            
+            public void ImportConfigurationPackages()
+            {
+                Context AppContext = getApplicationContext();
+                try
+                {
+                    File externalFile = null;
+                    if(AppContext != null)
+                    {
+                        Log.debug(NEW_PLATFORM_TAG + "Getting external files directory.");
+                        externalFile = AppContext.getExternalFilesDir(null);
+                    }
+
+                    File keyFile = new File(externalFile, "PIXOConfigImage.key");
+                    File imageFile = new File(externalFile, "PIXOConfigImage.zip");
+
+                    String packListener = mConfigPackListener.toString();
+                    Log.debug(NEW_PLATFORM_TAG + " " + packListener);
+
+                    if(!keyFile.exists()) {
+                        Log.error(NEW_PLATFORM_TAG + " Key file " + keyFile.getAbsolutePath() + " does not exist.");
+                        return;
+                    }
+
+                    if(!imageFile.exists()) {
+                        Log.error(NEW_PLATFORM_TAG + " Image file " + imageFile.getAbsolutePath() + " does not exist.");
+                        return;
+                    }
+
+                    Log.debug(NEW_PLATFORM_TAG + " Found the image and key file.");
+
+                    CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
+                }
+                catch(Exception e)
+                {
+                    Log.error(NEW_PLATFORM_TAG + " Exception trying to setup install service with error " + e);
+                }
+            }
         </insert>
     </gameActivityClassAdditions>
 
@@ -392,6 +451,29 @@
     <gameActivityOnCreateAdditions>
         <insert>
             DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.SA_TrainingAcademy");
+            
+            try {
+                CustomizedService.init(getApplicationContext(), new CustomizedService.InitListener() {
+                    @Override
+                    public void onConnected() {
+                        Log.debug(NEW_PLATFORM_TAG + "CustomizedService connected");
+                        String configPackCode = CustomizedService.getConfigPackRecognitionCode();
+                        Log.debug(NEW_PLATFORM_TAG + "Recognition code: " + configPackCode);
+                        if(configPackCode == null || configPackCode.isEmpty()) {
+                            Log.debug(NEW_PLATFORM_TAG + "Importing config pack.");
+                            ImportConfigurationPackages();
+                        }
+                    }
+            
+                    @Override
+                    public void onDisconnected() {
+                        Log.debug(NEW_PLATFORM_TAG + "CustomizedService disconnected");
+                    }
+                });
+            }
+            catch(Exception e) {
+                Log.debug(NEW_PLATFORM_TAG + e.toString());
+            }
         </insert>
     </gameActivityOnCreateAdditions>
 
