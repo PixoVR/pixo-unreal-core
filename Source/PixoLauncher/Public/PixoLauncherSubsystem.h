@@ -96,6 +96,9 @@ public:
 	FString GetApplicationExtra(const FString& ExtraKey);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString GetApplicationVersionName(const FString& ApplicationName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool InstallApplication(const FString& ApkName, const FString& Url);
 
 
@@ -107,6 +110,7 @@ public:
 	jmethodID GetApplicationExtraFunction;
 	jmethodID InstallApplicationFunction;
 	jmethodID LaunchURLFunction;
+	jmethodID GetApplicationVersionNameFunction;
 #endif
 
 	// Used for going from Android to Unreal, C++ only.

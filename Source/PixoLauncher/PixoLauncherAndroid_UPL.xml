@@ -226,6 +226,25 @@
                     Log.debug(NEW_PLATFORM_TAG + "Administration is not active.");
                 }
             }
+            
+            public String AndroidThunkJava_GetApplicationVersionName(String packageName)
+            {
+                String VersionName = "";
+                try {
+                    PackageInfo PackageInformation = null;
+                    PackageInformation = getPackageManager().getPackageInfo(packageName, 0);
+
+                    //getVersionCode is Deprecated, instead use getLongVersionCode().
+                    //long verCode = PackageInformation.getLongVersionCode();
+                    //getVersionName is Deprecated, instead use versionName
+                    VersionName = PackageInformation.versionName;
+                }
+                catch(Exception e) {
+                    Log.debug(NEW_PLATFORM_TAG + e.toString());
+                }
+                
+                return VersionName;
+            }
 
             public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
             {

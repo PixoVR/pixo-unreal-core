@@ -30,7 +30,8 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		GetIntentDataFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetIntentData", "()Ljava/lang/String;", false);
 		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
 		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
-	}
+		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
+}
 #endif
 }
 
@@ -107,6 +108,22 @@ FString UPixoLauncherSubsystem::GetApplicationExtra(const FString& ExtraKey)
 	Log("UPixoLauncherSubsystem::GetApplicationExtra: %s", *ReturnedExtraValue);
 #endif
 	return ReturnedExtraValue;
+}
+
+FString UPixoLauncherSubsystem::GetApplicationVersionName(const FString& ApplicationName)
+{
+	FString ReturnedApplicationName = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto ApplicationNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
+		auto JavaApplicationVersionName = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetApplicationVersionNameFunction, *ApplicationNameArg);
+		ReturnedApplicationName = FJavaHelper::FStringFromLocalRef(Env, JavaApplicationVersionName);
+	}
+
+	Log("UPixoLauncherSubsystem::GetApplicationVersionName: %s", *ReturnedApplicationName);
+#endif
+	return ReturnedApplicationName;
 }
 
 bool UPixoLauncherSubsystem::InstallApplication(const FString& ApkName, const FString& Url)
