@@ -14,6 +14,8 @@
 
 #include "PixoLauncherSubsystem.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLauncherMockerSpawned, AActor*, MockDownloadActor, const FString&, ApkName, const FString&, Url);
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FLauncherDownloadStarted, const FString&, Name, int, Size);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLauncherDownloadCompleted, const FString&, Name);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLauncherDownloadCanceled, const FString&, Name);
@@ -98,8 +100,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	FString GetApplicationVersionName(const FString& ApplicationName);
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	bool InstallApplication(const FString& ApkName, const FString& Url);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher", meta = (WorldContext = "WorldContextObject"))
+	bool InstallApplication(UObject* WorldContextObject, const FString& ApkName, const FString& Url);
+
+	//UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	//bool UninstallApplication(const FString& ApkName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
+	void SetMockDownloader(UClass* MockClass);
+
+	UFUNCTION(BlueprintPure, Category = "PixoVR|Launcher|Debug")
+	bool UsesMocker();
 
 
 #if PLATFORM_ANDROID
@@ -111,6 +122,8 @@ public:
 	jmethodID InstallApplicationFunction;
 	jmethodID LaunchURLFunction;
 	jmethodID GetApplicationVersionNameFunction;
+#elif PLATFORM_WINDOWS
+	UClass* MockDownloaderClass;
 #endif
 
 	// Used for going from Android to Unreal, C++ only.
@@ -121,6 +134,9 @@ private:
 	static UPixoLauncherSubsystem* SubsystemInstance;
 
 public:
+
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
+	FLauncherMockerSpawned OnMockerSpawned;
 
 	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Launcher|Event")
 	FLauncherDownloadStarted OnDownloadStarted;

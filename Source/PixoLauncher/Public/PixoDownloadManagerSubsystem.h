@@ -56,8 +56,8 @@ public:
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Download Manager")
-	bool StartInstallation(const FString& DisplayName, const FString& PackageName, const FString& URL);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Download Manager", meta = (WorldContext = "WorldContextObject"))
+	bool StartInstallation(UObject* WorldContextObject, const FString& DisplayName, const FString& PackageName, const FString& URL);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Download Manager")
 	bool StartUninstallation(const FString& DisplayName, const FString& PackageName);

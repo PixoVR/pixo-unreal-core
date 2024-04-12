@@ -126,7 +126,7 @@ FString UPixoLauncherSubsystem::GetApplicationVersionName(const FString& Applica
 	return ReturnedApplicationName;
 }
 
-bool UPixoLauncherSubsystem::InstallApplication(const FString& ApkName, const FString& Url)
+bool UPixoLauncherSubsystem::InstallApplication(UObject* WorldContextObject, const FString& ApkName, const FString& Url)
 {
 	bool Result = false;
 #if PLATFORM_ANDROID
@@ -139,6 +139,15 @@ bool UPixoLauncherSubsystem::InstallApplication(const FString& ApkName, const FS
 		Env->DeleteLocalRef(JavaUrl);
 	}
 	Log("Android UPixoLauncherSubsystem::InstallApplication: %s", *Url);
+#elif PLATFORM_WINDOWS
+	UWorld* World = WorldContextObject->GetWorld();
+
+	if (World)
+	{
+		AActor* MockDownloader = World->SpawnActor(MockDownloaderClass);
+		OnMockerSpawned.Broadcast(MockDownloader, ApkName, Url);
+		Result = true;
+	}
 #endif
 	return Result;
 }
@@ -152,6 +161,22 @@ void UPixoLauncherSubsystem::LaunchURL(const FString& URL)
 		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LaunchURLFunction, *Argument);
 	}
 #endif
+}
+
+void UPixoLauncherSubsystem::SetMockDownloader(UClass* MockClass)
+{
+#if PLATFORM_WINDOWS
+	MockDownloaderClass = MockClass;
+#endif
+}
+
+bool UPixoLauncherSubsystem::UsesMocker()
+{
+	bool UseMocker = false;
+#if PLATFORM_WINDOWS
+	UseMocker = true;
+#endif
+	return UseMocker;
 }
 
 #undef Fatal

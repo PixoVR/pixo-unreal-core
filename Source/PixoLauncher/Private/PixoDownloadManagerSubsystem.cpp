@@ -40,7 +40,7 @@ void UPixoDownloadManagerSubsystem::Deinitialize()
 	
 }
 
-bool UPixoDownloadManagerSubsystem::StartInstallation(const FString& DisplayName, const FString& PackageName, const FString& URL)
+bool UPixoDownloadManagerSubsystem::StartInstallation(UObject* WorldContextObject, const FString& DisplayName, const FString& PackageName, const FString& URL)
 {
 	FString Key = PackageName.ToLower();
 	if (ActiveInstalls.Find(Key))
@@ -54,7 +54,7 @@ bool UPixoDownloadManagerSubsystem::StartInstallation(const FString& DisplayName
 
 	ActiveInstalls.Add(Key, NewInstall);
 
-	bool bCouldInstall = UPixoLauncherSubsystem::GetInstance()->InstallApplication(PackageName, URL);
+	bool bCouldInstall = UPixoLauncherSubsystem::GetInstance()->InstallApplication(WorldContextObject, PackageName, URL);
 
 	if (bCouldInstall)
 	{

@@ -46,6 +46,18 @@ public class PixoInstaller extends ResultReceiver {
         AppContext.startService(ServiceIntent);
     }
 
+    public void startUninstallPackage() {
+        Log.d(TAG, "StartUninstallPackage for apk " + APKName);
+        
+        ServiceIntent = new Intent(AppContext, PixoHelper.GetInstallerClass());
+
+        ServiceIntent.putExtra(PixoInstallerService.INSTALL_ACTION, 1);
+        ServiceIntent.putExtra(PixoInstallerService.INSTALL_NAME, APKName);
+        ServiceIntent.putExtra(PixoInstallerService.INSTALL_RECEIVER, this);
+        Log.d(TAG, "Starting uninstall service intent.");
+        AppContext.startService(ServiceIntent);
+    }
+
     public void cancelInstallPackage() {
         AppContext.stopService(ServiceIntent);
     }

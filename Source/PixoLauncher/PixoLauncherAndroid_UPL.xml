@@ -411,6 +411,15 @@
                 PackageDownloader.startDownloadPackage();
                 return true;
             }
+            
+            public boolean AndroidThunkJava_UninstallApplication(String PackageName)
+            {
+                Context ApplicationContext = getApplicationContext();
+                PixoInstaller APKInstaller = PixoInstaller.createInstaller(ApplicationContext, PackageName, null, HeadsetType);
+                APKInstaller.startUninstallPackage();
+                
+                return true;
+            }
         </insert>
         <if condition="bIsWaveVR">
             <true>

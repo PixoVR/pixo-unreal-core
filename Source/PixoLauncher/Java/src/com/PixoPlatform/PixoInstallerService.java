@@ -14,6 +14,7 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
     protected static String TAG = "PixoInstallerService";
 
     // Bundle item strings
+    public static final String INSTALL_ACTION = "install_action";
     public static final String INSTALL_PACKAGE = "install_url";
 	public static final String INSTALL_NAME = "install_name";
 	public static final String INSTALL_RECEIVER = "install_receiver";
@@ -29,6 +30,7 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
     public static int STATUS_OK = 222;
 	public static int STATUS_FAILED = 333;
 
+    public byte InstallActionType;
     public boolean CancelInstall;
     ResultReceiver InstallResultReceiver;
     public String PackageName;
@@ -66,6 +68,7 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
 		}
 
 		InstallResultReceiver = IntentBundle.getParcelable(INSTALL_RECEIVER);
+        InstallActionType = IntentBundle.getByte(INSTALL_ACTION, (byte)0);
 		PackageName = IntentBundle.getString(INSTALL_NAME);
         APKPackage = IntentBundle.getParcelable(INSTALL_PACKAGE);
         AppContext = IntentBundle.getParcelable(INSTALL_APPCONTEXT);

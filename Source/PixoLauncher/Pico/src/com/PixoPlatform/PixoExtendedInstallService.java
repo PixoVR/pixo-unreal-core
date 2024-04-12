@@ -29,7 +29,16 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         Log.d(TAG, "Handling Pico install service intent.");
         super.onHandleIntent(InIntent);
 
-        Install(PackageName, APKPackage);
+        switch(InstallActionType)
+        {
+            case 0:
+                Install(PackageName, APKPackage);
+                break;
+            case 1:
+                Uninstall(PackageName);
+                break;
+                
+        }
     }
 
     @Override
@@ -38,6 +47,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
         PackageName = packageName;
         
+        PixoEventNotifier.getInstance().InstallationStarted(PackageName);
         try {
             ToBServiceHelper.getInstance().getServiceBinder().pbsControlAPPManger(
                 PBS_PackageControlEnum.PACKAGE_SILENCE_INSTALL, apkPackage.ApkFile, 0, new IIntCallback.Stub() {
@@ -77,17 +87,34 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         }).start();
     }
 
-    //@Override
-    //public void Uninstall(String packageName) {
-    //    Log.i(TAG, "PVRWaveVRInstallListener - Uninstall " + packageName);
-    //
-    //    //UninstallStarted(packageName);
-    //    try {
-    //        CustomizedService.uninstallApp(packageName, mUninstallAppListener);
-    //    }
-    //    catch(Exception e) {
-    //        Log.e(TAG, "Exception trying to uninstall " + packageName + " with error " + e);
-    //        //UninstallFailed(packageName, e.getMessage());
-    //    }
-    //}
+    @Override
+    public void Uninstall(String packageName) {
+        Log.i(TAG, "PVRWaveVRInstallListener - Uninstall " + packageName);
+    
+        PackageName = packageName;
+        
+        PixoEventNotifier.getInstance().UninstallationStarted(PackageName);
+        try {
+            ToBServiceHelper.getInstance().getServiceBinder().pbsControlAPPManger(
+                PBS_PackageControlEnum.PACKAGE_SILENCE_UNINSTALL, PackageName, 0, new IIntCallback.Stub() {
+                    @Override
+                    public void callback(int result) throws RemoteException {
+                        Log.d(TAG, "ToBServiceHelper - Uninstall Callback: "+result);
+        
+                        if(result == 0) {
+                            Log.d(TAG, "Install completed.");
+                            PixoEventNotifier.getInstance().UninstallationCompleted(PackageName);
+                        }
+                        else {
+                            Log.d(TAG, "Install failed.");
+                            PixoEventNotifier.getInstance().UninstallationFailed(PackageName);
+                        }
+                    }
+            });
+        }
+        catch(Exception e) {
+            Log.e(TAG, "ToBServiceHelper install failed." + e);
+            PixoEventNotifier.getInstance().UninstallationFailed(PackageName);
+        }
+    }
 }
