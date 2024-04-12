@@ -97,7 +97,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	FString GetApplicationExtra(const FString& ExtraKey);
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "PixoVR|Launcher")
 	FString GetApplicationVersionName(const FString& ApplicationName);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher", meta = (WorldContext = "WorldContextObject"))
