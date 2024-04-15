@@ -103,8 +103,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher", meta = (WorldContext = "WorldContextObject"))
 	bool InstallApplication(UObject* WorldContextObject, const FString& ApkName, const FString& Url);
 
-	//UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	//bool UninstallApplication(const FString& ApkName);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool UninstallApplication(UObject* WorldContextObject, const FString& ApkName);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
 	void SetMockDownloader(UClass* MockClass);
@@ -120,6 +120,7 @@ public:
 	jmethodID GetIntentDataFunction;
 	jmethodID GetApplicationExtraFunction;
 	jmethodID InstallApplicationFunction;
+	jmethodID UninstallApplicationFunction;
 	jmethodID LaunchURLFunction;
 	jmethodID GetApplicationVersionNameFunction;
 #elif PLATFORM_WINDOWS

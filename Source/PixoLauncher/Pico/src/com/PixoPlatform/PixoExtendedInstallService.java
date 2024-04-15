@@ -102,18 +102,18 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                         Log.d(TAG, "ToBServiceHelper - Uninstall Callback: "+result);
         
                         if(result == 0) {
-                            Log.d(TAG, "Install completed.");
+                            Log.d(TAG, "Uninstall completed.");
                             PixoEventNotifier.getInstance().UninstallationCompleted(PackageName);
                         }
                         else {
-                            Log.d(TAG, "Install failed.");
+                            Log.d(TAG, "Uninstall failed.");
                             PixoEventNotifier.getInstance().UninstallationFailed(PackageName);
                         }
                     }
             });
         }
         catch(Exception e) {
-            Log.e(TAG, "ToBServiceHelper install failed." + e);
+            Log.e(TAG, "ToBServiceHelper uninstall failed." + e);
             PixoEventNotifier.getInstance().UninstallationFailed(PackageName);
         }
     }

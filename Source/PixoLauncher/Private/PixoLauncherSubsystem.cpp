@@ -30,6 +30,7 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		GetIntentDataFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetIntentData", "()Ljava/lang/String;", false);
 		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
 		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
+		UninstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_UninstallApplication", "(Ljava/lang/String;)Z", false);
 		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
 }
 #endif
@@ -148,6 +149,21 @@ bool UPixoLauncherSubsystem::InstallApplication(UObject* WorldContextObject, con
 		OnMockerSpawned.Broadcast(MockDownloader, ApkName, Url);
 		Result = true;
 	}
+#endif
+	return Result;
+}
+
+bool UPixoLauncherSubsystem::UninstallApplication(UObject* WorldContextObject, const FString& ApkName)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaApk = Env->NewStringUTF(TCHAR_TO_UTF8(*ApkName));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, UninstallApplicationFunction, JavaApk);
+		Env->DeleteLocalRef(JavaApk);
+	}
+	Log("Android UPixoLauncherSubsystem::UninstallApplication: %s", *ApkName);
 #endif
 	return Result;
 }

@@ -64,7 +64,6 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
 
 		if (!IntentBundle.containsKey(INSTALL_PACKAGE)) {
 			Log.w(TAG, "Intent bundle is missing install apk package.");
-			return;
 		}
 
 		InstallResultReceiver = IntentBundle.getParcelable(INSTALL_RECEIVER);

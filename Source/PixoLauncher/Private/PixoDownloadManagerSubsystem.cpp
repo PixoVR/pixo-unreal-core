@@ -33,6 +33,11 @@ void UPixoDownloadManagerSubsystem::Initialize(FSubsystemCollectionBase& Collect
 	LauncherSubsystem->OnStaticInstallationCompleted.AddLambda([&](const FString& PackageName) -> void { OnInstallCompleted(PackageName); });
 	LauncherSubsystem->OnStaticInstallationCanceled.AddLambda([&](const FString& PackageName) -> void { OnInstallStopped(PackageName); });
 	LauncherSubsystem->OnStaticInstallationFailed.AddLambda([&](const FString& PackageName) -> void { OnInstallStopped(PackageName); });
+
+	LauncherSubsystem->OnStaticUninstallationStarted.AddLambda([&](const FString& PackageName) -> void { OnUninstallStarted(PackageName); });
+	LauncherSubsystem->OnStaticUninstallationCompleted.AddLambda([&](const FString& PackageName) -> void { OnUninstallCompleted(PackageName); });
+	LauncherSubsystem->OnStaticUninstallationCanceled.AddLambda([&](const FString& PackageName) -> void { OnUninstallStopped(PackageName); });
+	LauncherSubsystem->OnStaticUninstallationFailed.AddLambda([&](const FString& PackageName) -> void { OnUninstallStopped(PackageName); });
 }
 
 void UPixoDownloadManagerSubsystem::Deinitialize()
@@ -64,7 +69,7 @@ bool UPixoDownloadManagerSubsystem::StartInstallation(UObject* WorldContextObjec
 	return bCouldInstall;
 }
 
-bool UPixoDownloadManagerSubsystem::StartUninstallation(const FString& DisplayName, const FString& PackageName)
+bool UPixoDownloadManagerSubsystem::StartUninstallation(UObject* WorldContextObject, const FString& DisplayName, const FString& PackageName)
 {
 	if (!UPixoLauncherSubsystem::GetInstance()->IsApplicationInstalled(PackageName))
 	{
@@ -85,8 +90,7 @@ bool UPixoDownloadManagerSubsystem::StartUninstallation(const FString& DisplayNa
 	ActiveInstalls.Add(PackageName, NewInstall);
 
 	// Implement once we have uninstall working.
-	return false;
-	//return UPixoLauncherSubsystem::GetInstance()->UninstallApplication(URL);
+	return UPixoLauncherSubsystem::GetInstance()->UninstallApplication(WorldContextObject, PackageName);
 }
 
 void UPixoDownloadManagerSubsystem::OnDownloadStarted(const FString& PackageName)
