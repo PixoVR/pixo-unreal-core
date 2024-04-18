@@ -3,9 +3,9 @@
 <root xmlns:android="http://schemas.android.com/apk/res/android">
     <init>
         <log text="PixoLauncher init"/>
-        <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="None"/>
+        <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="Other"/>
         <setStringFromProperty result="HostString" ini="Engine" section="/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" property="PackageName" default="com.pixovr.blank"/>
-        <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="None"/>
+        <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="Other"/>
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HTCFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
         <log text="$S(HeadsetType)"/>
@@ -94,6 +94,7 @@
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
+            <service android:name=".PackageInstallerStatusReceiver" android:exported="false" />
             <meta-data android:name="pico_advance_interface" android:value="0"/>
         </addElements>
         <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>

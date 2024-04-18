@@ -9,6 +9,18 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlatformSettingsChanged, UPixoConfigSettings*, Settings);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnStaticPlatformSettingsChanged, UPixoConfigSettings*);
 
+UENUM()
+namespace ETargetHeadset
+{
+	enum Type : uint8
+	{
+		None,
+		Other,
+		HtcFocus UMETA(DisplayName = "HTC Focus 3"),
+		Pico UMETA(DisplayName = "Pico Neo 3/4"),
+	};
+}
+
 UCLASS(Config=Game, defaultconfig, Blueprintable)
 class PIXOCONFIG_API UPixoConfigSettings : public UObject
 {
@@ -51,6 +63,9 @@ public:
 	UPROPERTY(Config, VisibleAnywhere, BlueprintReadOnly, Category = "PixoVR|Configuration")
 	FString Region;
 	
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Configuration", meta = (DisplayName = "Selected Headset"))
+	TEnumAsByte<ETargetHeadset::Type> HeadsetType;
+
 	UPROPERTY(Config, BlueprintReadOnly, Category = "PixoVR|Configuration", meta = (DisplayName = "Dev Mode"))
 	bool bDevMode;
 
