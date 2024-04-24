@@ -56,9 +56,9 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                         Log.d(TAG, "ToBServiceHelper - Install Callback: "+result);
         
                         if(result == 0) {
-                            Log.d(TAG, "Install completed.");
+                            Log.d(TAG, "Install completed. With " + apkPackage.ItemFiles.size().toString() + " files.");
                             if((apkPackage.ObbFile != null && !apkPackage.ObbFile.trim().isEmpty()) || 
-                                apkPackage.ItemFiles.size() > 2) {
+                                apkPackage.ItemFiles.size() >= 2) {
                                 PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(AppContext);
                                 MoveFileTask.execute(apkPackage);
                             }

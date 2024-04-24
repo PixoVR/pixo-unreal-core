@@ -87,8 +87,8 @@ public class PixoDownloader extends ResultReceiver {
             }
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_EXTRACTION_PROGRESS))
             {
-                Log.d(TAG, "Download extraction started event.");
                 int progress = ResultData.getInt(PixoDownloaderService.DOWNLOAD_EXTRACTION_PROGRESS);
+                Log.d(TAG, "Download extraction progress event at " + progress);
                 EventNotifier.ExtractionProgressUpdate(apkName, progress);
             }
             else if (ResultData.containsKey(PixoDownloaderService.DOWNLOAD_EXTRACTION_COMPLTED))
