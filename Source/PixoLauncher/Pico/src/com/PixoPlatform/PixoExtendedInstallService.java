@@ -53,10 +53,11 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                 PBS_PackageControlEnum.PACKAGE_SILENCE_INSTALL, apkPackage.ApkFile, 0, new IIntCallback.Stub() {
                     @Override
                     public void callback(int result) throws RemoteException {
-                        Log.d(TAG, "ToBServiceHelper - Install Callback: "+result);
+                        Log.e(TAG, "ToBServiceHelper - Install Callback: "+result);
         
                         if(result == 0) {
-                            Log.d(TAG, "Install completed. With " + apkPackage.ItemFiles.size().toString() + " files.");
+                            Log.e(TAG, "Install completed. With " + apkPackage.ItemFiles.size() + " files.");
+                            Log.e(TAG, "Checking member file count with " + APKPackage.ItemFiles.size() + " files.");
                             if((apkPackage.ObbFile != null && !apkPackage.ObbFile.trim().isEmpty()) || 
                                 apkPackage.ItemFiles.size() >= 2) {
                                 PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(AppContext);
@@ -68,7 +69,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                             }
                         }
                         else {
-                            Log.d(TAG, "Install failed.");
+                            Log.e(TAG, "Install failed.");
                             PixoEventNotifier.getInstance().InstallationFailed(PackageName);
                         }
                     }

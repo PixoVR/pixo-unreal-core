@@ -26,15 +26,14 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
 
     @Override
     protected Integer doInBackground(PixoItemPackage... InItemPackages) {
-        // Honestly should loop through all these, tbd
 		this.TargetItemPackage = InItemPackages[0];
         try {
-            if(TargetItemPackage.ItemFiles.size() > 2) {
+            if(TargetItemPackage.ItemFiles.size() >= 2) {
 
                 int ItemIndex = 0;
                 for(String ItemFile : TargetItemPackage.ItemFiles) {
                     
-                    if(ItemIndex < 2) {
+                    if(ItemIndex < 1) {
                         ItemIndex += 1;
                         continue;
                     }
@@ -84,7 +83,7 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
             return false;
         }
 
-        Log.d(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+        Log.e(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
         if(!TargetFile.renameTo(DestinationFile)) {
             if(!moveFile(TargetFile, DestinationFile)) {
                 Log.d(TAG, "Failed to move OBB file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
