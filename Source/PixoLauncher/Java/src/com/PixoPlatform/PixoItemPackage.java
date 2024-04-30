@@ -33,6 +33,10 @@ public class PixoItemPackage implements Parcelable {
         ObbFile = InParcel.readString();
         PackageName = InParcel.readString();
         ItemFiles = InParcel.readArrayList(null);
+        Log.e(TAG, "In Apk File: " + ApkFile);
+        Log.e(TAG, "In OBB File: " + ObbFile);
+        Log.e(TAG, "In File count: " + ItemFiles.size());
+        Log.e(TAG, "In Package name: " + PackageName);
     }
 
     @Override
@@ -42,6 +46,10 @@ public class PixoItemPackage implements Parcelable {
         OutParcel.writeString(ObbFile);
         OutParcel.writeString(PackageName);
         OutParcel.writeList(ItemFiles);
+        Log.e(TAG, "Out Apk File: " + ApkFile);
+        Log.e(TAG, "Out OBB File: " + ObbFile);
+        Log.e(TAG, "Out File count: " + ItemFiles.size());
+        Log.e(TAG, "Out Package name: " + PackageName);
     }
 
     @Override

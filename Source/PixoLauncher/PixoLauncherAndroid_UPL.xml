@@ -6,7 +6,7 @@
         <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="Other"/>
         <setStringFromProperty result="HostString" ini="Engine" section="/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" property="PackageName" default="com.pixovr.blank"/>
         <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="Other"/>
-        <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HTCFocus"/>
+        <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HtcFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
         <log text="$S(HeadsetType)"/>
         <log text="$S(HostString)"/>
