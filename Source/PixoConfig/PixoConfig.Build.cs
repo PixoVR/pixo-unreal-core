@@ -10,6 +10,7 @@ namespace UnrealBuildTool.Rules
 		{
 			PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 			PrecompileForTargets = PrecompileTargetsType.Any;
+			bPrecompile = true;
 
 			PrivateIncludePaths.AddRange(
 				new string[]
@@ -27,7 +28,6 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"Json",
 					"EngineSettings",
-					"Settings",
 				}
 			);
 
@@ -40,8 +40,11 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.Version.MajorVersion >= 5)
 			{
-				//for UPixoConfigSubsystem::AddJsonToPackage()
-				PublicDependencyModuleNames.Add("DeveloperToolSettings");
+				if (Target.Type == TargetRules.TargetType.Editor)
+				{
+					PublicDependencyModuleNames.Add("DeveloperToolSettings");
+					PrivateDependencyModuleNames.Add("DeveloperToolSettings");
+				}
 			}
 
 			if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
@@ -57,7 +60,8 @@ namespace UnrealBuildTool.Rules
 			{
 				PublicDependencyModuleNames.Add("AndroidRuntimeSettings");
 				PublicDependencyModuleNames.Add("UnrealEd");
-			}
+				PublicDependencyModuleNames.Add("Settings");
+            }
 		}
 	}
 }

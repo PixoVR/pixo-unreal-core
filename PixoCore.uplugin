@@ -1,9 +1,9 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0.0",
+	"VersionName": "1.1.0",
 	"FriendlyName": "PixoVR Core",
-	"Description": "The PixoVR Core plugin contains base modules and functions needed for most other Pixo plugins.",
+	"Description": "Core modules, functions, and base types used by nearly all PixoVR plugins.",
 	"Category": "PixoVR",
 	"CreatedBy": "PixoVR",
 	"CreatedByURL": "https://www.pixovr.com",
@@ -37,9 +37,14 @@
 			"Type": "UncookedOnly"
 		}
 	],
+
 	"Plugins": [
 		{
 			"Name": "OnlineSubsystem",
+			"Enabled": true
+		},
+		{
+			"Name": "XRBase",
 			"Enabled": true
 		}
 	]

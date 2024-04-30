@@ -1,55 +1,544 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <root xmlns:android="http://schemas.android.com/apk/res/android">
-	<init>
-		<log text="PixoLauncherAndroid init"/>
-	</init>
+    <init>
+        <log text="PixoLauncher init"/>
+        <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="Other"/>
+        <setStringFromProperty result="HostString" ini="Engine" section="/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" property="PackageName" default="com.pixovr.blank"/>
+        <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="Other"/>
+        <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HtcFocus"/>
+        <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
+        <log text="$S(HeadsetType)"/>
+        <log text="$S(HostString)"/>
+    </init>
 
-	<prebuildCopies>
-	</prebuildCopies>
+    <prebuildCopies>
+        <log text="Copying all the Java files."/>
+        <copyDir src="$S(PluginDir)/Java" dst="$S(BuildDir)" />
+        <if condition="bIsOther">
+            <log text="Copying default files."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsWaveVR">
+            <log text="Copying files for WaveVR headsets."/>
+            <true>
+                <copyDir src="$S(PluginDir)/WaveVR" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <log text="Copying files for Pico headsets."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Pico" dst="$S(BuildDir)" />
+            </true>
+        </if>
+    </prebuildCopies>
 
-	<proguardAdditions>
-		<insert>
-		</insert>
-	</proguardAdditions>
+    <proguardAdditions>
+        <insert>
+        </insert>
+    </proguardAdditions>
 
-	<resourceCopies>
-	</resourceCopies>
+    <resourceCopies>
+        <if condition="bIsWaveVR">
+            <true>
+                <log text="Copying jars for WaveVR headsets."/>
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
+                    dst="$S(BuildDir)/libs/customizedlib-0.0.23.jar" />
 
-	<androidManifestUpdates>
-		<addElements tag="application"> 
-		</addElements>
-		<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
-	</androidManifestUpdates>
+                <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
+                    dst="$S(BuildDir)/libs/gson-2.8.5.jar" />
 
-	<gameActivityImportAdditions>
-		<insert>
-		</insert>
-	</gameActivityImportAdditions>
+                <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
+                    dst="$S(BuildDir)/libs/protobuf-javalite-3.8.0.jar" />
 
-	<gameActivityClassAdditions>
-		<insert>
-			private final static String TAG = "PixoLauncherAndroid: ";
-		</insert>
-	</gameActivityClassAdditions>
+                <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/customizedlib-0.0.23.jar" />
 
-	<gameActivityOnPauseAdditions>
-		<insert>
-		</insert>
-	</gameActivityOnPauseAdditions>
+                <copyFile src="$S(PluginDir)/../../Libs/gson-2.8.5.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/gson-2.8.5.jar" />
 
-	<gameActivityOnResumeAdditions>
-		<insert>
-		</insert>
-	</gameActivityOnResumeAdditions>
+                <copyFile src="$S(PluginDir)/../../Libs/protobuf-javalite-3.8.0.jar"
+                    dst="$S(BuildDir)/libs/arm64-v8a/protobuf-javalite-3.8.0.jar" />
+            </true>
+        </if>
 
-	<gameActivityOnCreateAdditions>
-		<insert>
-		</insert>
-	</gameActivityOnCreateAdditions>
+        <if condition="bIsPico">
+            <true>
+                <log text="Copying aars for Pico headsets."/>
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
+			        dst="$S(BuildDir)/libs/tobservicelib.aar" />
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
+			        dst="$S(BuildDir)/libs/arm64-v8a/tobservicelib.aar" />
+            </true>
+        </if>
+    </resourceCopies>
 
-	<gameActivityOnActivityResultAdditions>
-		<insert>
-		</insert>
-	</gameActivityOnActivityResultAdditions>
+    <androidManifestUpdates>
+        <addPermission android:name="com.htc.companionservice.permission.ACCESS_COMPANION_SERVICE" />
+        <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
+        <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+        <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+        <if condition="bIsOther">
+            <true>
+                <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>        
+                <addPermission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+            </true>
+            <false>
+                <addPermission android:name="android.permission.INSTALL_PACKAGES"/>
+                <addPermission android:name="android.permission.DELETE_PACKAGES"/>
+            </false>
+        </if>
+        <addElements tag="application">
+            <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
+            <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
+            <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
+            <service android:name=".PackageInstallerStatusReceiver" android:exported="false" />
+            <meta-data android:name="pico_advance_interface" android:value="0"/>
+        </addElements>
+        <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+        <loopElements tag="activity">
+			<setStringFromAttribute result="activityName" tag="$" name="android:name"/>
+            <setBoolIsEqual result="bGameActivity" arg1="$S(activityName)" arg2="com.epicgames.unreal.GameActivity"/>
+		    <if condition="bGameActivity">
+			    <true>
+                    <setElement result="DataElement" value="data" />
+				    <addAttribute tag="$DataElement" name="android:scheme" value="pixovr" />
+				    <addAttribute tag="$DataElement" name="android:host" value="$S(HostString)" />
+                    <setElement result="IntentFilter" value="intent-filter" />
+                    <addElements tag="$IntentFilter">
+                        <action android:name="android.intent.action.VIEW" />
+                        <category android:name="android.intent.category.DEFAULT" />
+                        <category android:name="android.intent.category.BROWSABLE" />
+                    </addElements>
+                    <addElement tag="$IntentFilter" name="DataElement" />
+				    <addElement tag="$" name="IntentFilter" />
+			    </true>
+		    </if>
+        </loopElements>
+        <replace find="[HostString]" with="$S(HostString)"/>
+    </androidManifestUpdates>
+
+    <gameActivityImportAdditions>
+        <insert>
+            import com.Pixo.PixoPlatform.*;
+            import android.app.admin.DevicePolicyManager;
+            import android.content.ComponentName;
+            import android.Manifest.permission;
+        </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    import com.htc.customizedlib.ConfigPackManager;
+                    import com.htc.customizedlib.CustomizedService;
+                    import com.htc.customizedlib.AppManager;                    
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    import com.pvr.tobservice.ToBServiceHelper;
+                </insert>
+            </true>
+        </if>
+    </gameActivityImportAdditions>
+
+    <buildGradleAdditions>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    repositories {
+                    flatDir {
+                    dirs 'libs/arm64-v8a', 'arm64/libs', 'Intermediate/Android/arm64/libs', 'Android/arm64/libs'
+                    }
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    allprojects {
+                        repositories {
+                            maven {
+                                url 'https://artifacts-cn-beijing.volces.com/repository/picoxrtob'
+                            }
+                        }
+                    }
+                    
+                    dependencies {
+                        api'com.picoxr.tobservice:tobservicelib:4.3.10'
+                    }
+                </insert>
+            </true>
+        </if>
+    </buildGradleAdditions>
+
+    <gameActivityClassAdditions>
+        <if condition="bIsOther">
+            <true>
+                <insert>
+                    private static int HeadsetType = 0;
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    private static int HeadsetType = 1;
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    private static int HeadsetType = 2;
+                </insert>
+            </true>
+        </if>
+
+        <insert>
+            private final static String NEW_PLATFORM_TAG = "Pixo Launcher Android: ";
+            private DevicePolicyManager HubDevicePolicyManager;
+
+            private void checkDeviceOwnerPermission()
+            {
+                Log.verbose(NEW_PLATFORM_TAG + "Package name is " + getPackageName());
+                if (HubDevicePolicyManager.isDeviceOwnerApp(getPackageName()))
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "This app is the device owner.");
+                }
+                else
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "This app is NOT the device owner.");
+                }
+            }
+
+            private void checkDeviceAdminEnabled(ComponentName admin)
+            {
+                if(HubDevicePolicyManager.isAdminActive(admin))
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "Administration is active.");
+                }
+                else
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "Administration is not active.");
+                }
+            }
+            
+            public String AndroidThunkJava_GetApplicationVersionName(String packageName)
+            {
+                String VersionName = "";
+                try {
+                    PackageInfo PackageInformation = null;
+                    PackageInformation = getPackageManager().getPackageInfo(packageName, 0);
+
+                    //getVersionCode is Deprecated, instead use getLongVersionCode().
+                    //long verCode = PackageInformation.getLongVersionCode();
+                    //getVersionName is Deprecated, instead use versionName
+                    VersionName = PackageInformation.versionName;
+                }
+                catch(Exception e) {
+                    Log.debug(NEW_PLATFORM_TAG + e.toString());
+                }
+                
+                return VersionName;
+            }
+
+            public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
+            {
+                Log.debug(NEW_PLATFORM_TAG + " AndroidThunkJava_Launch");
+                Intent intent;
+                String intentAction = "";
+                String intentComponent = "";
+
+                int intentActionIndex = packageName.indexOf(":");
+                if (intentActionIndex >= 0)
+                {
+                    intentAction = packageName.substring(intentActionIndex + 1);
+                    packageName = packageName.substring(0, intentActionIndex);
+
+                    intentActionIndex = intentAction.indexOf(":");
+                    if (intentActionIndex >= 0)
+                    {
+                        intentComponent = intentAction.substring(intentActionIndex + 1);
+                        intentAction = intentAction.substring(0, intentActionIndex);
+                    }
+                }
+
+                if (!AndroidThunkJava_IsPackageInstalled(packageName))
+                {
+                    return false;
+                }
+
+                if (intentAction.equals(""))
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "Does not have intent!");
+
+                    intent = getPackageManager().getLaunchIntentForPackage(packageName);
+                    if (intent == null)
+                    {
+                        return false;
+                    }
+                }
+                else
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "Has intent!");
+                    intent = new Intent(intentAction);
+                    if (intent == null)
+                    {
+                        return false;
+                    }
+                    intent.setPackage(packageName);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                }
+
+                if (!extraKey.equals(""))
+                {
+                    Log.debug(NEW_PLATFORM_TAG + extraKey + " - " + extraValue);
+                    intent.putExtra(extraKey, extraValue);
+                }
+
+                if (!intentComponent.equals(""))
+                {
+                    intent.setComponent(new android.content.ComponentName(packageName, intentComponent));
+                }
+
+                if (intent.resolveActivity(getPackageManager()) != null)
+                {
+                    startActivity(intent);
+                    AndroidThunkJava_ForceQuit();
+                    return true;
+                }
+
+                return false;
+            }
+            
+            public void AndroidThunkJava_OpenURL(String URL)
+            {
+                Log.debug("[JAVA} AndroidThunkJava_LaunchURL: URL = " + URL);
+                if (!URL.contains("://"))
+                {
+                    // add http:// if there isn't a scheme before a colon
+                    if (!(URL.indexOf(":") >= 1))
+                    {
+                        URL = "http://" + URL;
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: corrected URL = " + URL);
+                    }
+                }
+                try
+                {
+                    Intent BrowserIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(URL));
+                    BrowserIntent.addCategory(Intent.CATEGORY_BROWSABLE);
+
+                    // open browser on its own task
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                
+                    // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
+                    if (BrowserIntent.resolveActivity(getPackageManager()) != null)
+                    {
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Starting activity");
+                        startActivity(BrowserIntent);
+                        AndroidThunkJava_ForceQuit();
+                    }
+                    else
+                    {
+                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
+                }
+            }
+            
+            public String AndroidThunkJava_GetIntentData()
+            {
+                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetIntentData");
+                Intent intent = getIntent();
+                String action = intent.getAction();
+                Uri data = intent.getData();
+                String dataString = "";
+                if(data != null)
+                {
+                    dataString = data.toString();
+                }
+                Log.debug(NEW_PLATFORM_TAG + "Data: " + dataString);
+                Log.debug(NEW_PLATFORM_TAG + "Action: " + action);
+                
+                return dataString;
+            }
+
+            public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
+            {
+                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
+                Intent AppIntent = getIntent();
+                Bundle AppExtras = AppIntent.getExtras();
+
+                String ExtraString = "";
+
+                if (AppExtras != null)
+                {
+                    Log.debug(NEW_PLATFORM_TAG + "Getting extras.");
+                    ExtraString = AppExtras.getString(InExtraName);
+                    Log.debug(NEW_PLATFORM_TAG + "Got extra as: " + ExtraString);
+                }
+
+                return ExtraString;
+            }
+
+            public void AndroidThunkJava_Log(String Message)
+            {
+                Log.debug(NEW_PLATFORM_TAG + Message);
+            }
+            
+            public boolean AndroidThunkJava_InstallApplication(String PackageName, String URL)
+            {
+                Context ApplicationContext = getApplicationContext();
+				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication " + PackageName);
+                String outputDir;
+                if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
+                } else {
+                    outputDir = ApplicationContext.getExternalCacheDir().getAbsolutePath();
+                }
+                Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
+                Log.debug(NEW_PLATFORM_TAG + "Got download request");
+                PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, PackageName, HeadsetType);
+                Log.debug(NEW_PLATFORM_TAG + "Starting download");
+                PackageDownloader.startDownloadPackage();
+                return true;
+            }
+            
+            public boolean AndroidThunkJava_UninstallApplication(String PackageName)
+            {
+                Context ApplicationContext = getApplicationContext();
+                PixoInstaller APKInstaller = PixoInstaller.createInstaller(ApplicationContext, PackageName, null, HeadsetType);
+                APKInstaller.startUninstallPackage();
+                
+                return true;
+            }
+        </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
+                        @Override
+                        public void onSuccess() {
+                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onSuccess");
+                        }
+
+                        @Override
+                        public void onFail(int errorCode, String errorMessage) {
+                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+                        }
+                    };
+            
+                    public void ImportConfigurationPackages()
+                    {
+                        Context AppContext = getApplicationContext();
+                        try
+                        {
+                            File externalFile = null;
+                            if(AppContext != null)
+                            {
+                                Log.debug(NEW_PLATFORM_TAG + "Getting external files directory.");
+                                externalFile = AppContext.getExternalFilesDir(null);
+                            }
+
+                            File keyFile = new File(externalFile, "PIXOConfigImage.key");
+                            File imageFile = new File(externalFile, "PIXOConfigImage.zip");
+
+                            String packListener = mConfigPackListener.toString();
+                            Log.debug(NEW_PLATFORM_TAG + " " + packListener);
+
+                            if(!keyFile.exists()) {
+                                Log.error(NEW_PLATFORM_TAG + " Key file " + keyFile.getAbsolutePath() + " does not exist.");
+                                return;
+                            }
+
+                            if(!imageFile.exists()) {
+                                Log.error(NEW_PLATFORM_TAG + " Image file " + imageFile.getAbsolutePath() + " does not exist.");
+                                return;
+                            }
+
+                            Log.debug(NEW_PLATFORM_TAG + " Found the image and key file.");
+
+                            CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
+                        }
+                        catch(Exception e)
+                        {
+                            Log.error(NEW_PLATFORM_TAG + " Exception trying to setup install service with error " + e);
+                        }
+                    }
+                </insert>
+            </true>
+        </if>
+    </gameActivityClassAdditions>
+
+    <gameActivityOnPauseAdditions>
+        <insert>
+        </insert>
+    </gameActivityOnPauseAdditions>
+
+    <gameActivityOnResumeAdditions>
+        <insert>
+        </insert>
+    </gameActivityOnResumeAdditions>
+
+    <gameActivityOnCreateAdditions>
+        <insert>
+            DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.SA_TrainingAcademy");
+            
+            
+        </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    try {
+                        CustomizedService.init(getApplicationContext(), new CustomizedService.InitListener() {
+                            @Override
+                            public void onConnected() {
+                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService connected");
+                                String configPackCode = CustomizedService.getConfigPackRecognitionCode();
+                                Log.debug(NEW_PLATFORM_TAG + "Recognition code: " + configPackCode);
+                                if(configPackCode == null || configPackCode.isEmpty()) {
+                                    Log.debug(NEW_PLATFORM_TAG + "Importing config pack.");
+                                    ImportConfigurationPackages();
+                                }
+                            }
+            
+                            @Override
+                            public void onDisconnected() {
+                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService disconnected");
+                            }
+                        });
+                    }
+                    catch(Exception e) {
+                        Log.debug(NEW_PLATFORM_TAG + e.toString());
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsPico">
+            <true>
+                <insert>
+                    ToBServiceHelper.getInstance().bindTobService(getApplicationContext(), new ToBServiceHelper.BindCallBack() {
+                        @Override
+                        public void bindCallBack(Boolean status) {
+                            Log.debug(NEW_PLATFORM_TAG + "ToBService bindCallBack : " + status);
+                        }
+                    });
+                </insert>
+            </true>
+        </if>
+    </gameActivityOnCreateAdditions>
+
+    <gameActivityOnActivityResultAdditions>
+        <insert>
+        </insert>
+    </gameActivityOnActivityResultAdditions>
 </root>

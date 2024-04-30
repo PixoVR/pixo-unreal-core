@@ -29,4 +29,13 @@ class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 
 	UFUNCTION(BlueprintCallable, meta = (DisplayName = "Execute Sample function", Keywords = "PixoPlatform sample test testing"), Category = "PixoVR")
 	static float PixoPlatformSampleFunction(float Param);
+	
+	/**
+	 * Function for comparison string version, like "1.01.00" and "1.00.06". Returns true if first version is bigger or equal
+	 * @param VersionStringA First version
+	 * @param VersionStringB Second version
+	 * @return True if first version is bigger or equal
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, meta = (DisplayName = "Compare Version Strings"), Category = "PixoVR")
+	static bool CompareVersionStrings(const FString& VersionStringA, const FString& VersionStringB);
 };

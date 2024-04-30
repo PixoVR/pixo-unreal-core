@@ -11,7 +11,6 @@ struct PIXOCONFIG_API FPRequestFailed : public FJsonable
 {
 	GENERATED_BODY()
 
-	// TODO: Remove and replace with function that checks httpcode
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Failed Request")
 	bool Error = false;
 
@@ -39,6 +38,33 @@ struct PIXOCONFIG_API FPRequestFailed : public FJsonable
 
 		if (JObject->HasField("Message"))
 			Message = JObject->GetStringField("Message");
+	}
+};
+
+USTRUCT(BlueprintType)
+struct PIXOCONFIG_API FPSessionData : public FPRequestFailed
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Session")
+	int SessionId = -1;
+
+	FPSessionData() : FPRequestFailed()
+	{
+	}
+
+	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
+	{
+		FPRequestFailed::FromJsonObject(JObject);
+
+		if (JObject->HasField("Data"))
+		{
+			const TSharedPtr<FJsonObject>& DataObject = JObject->GetObjectField("Data");
+			if (DataObject->HasField("SessionId"))
+			{
+				SessionId = DataObject->GetIntegerField("SessionId");
+			}
+		}
 	}
 };
 
@@ -92,24 +118,14 @@ struct PIXOCONFIG_API FUserSessionData : public FJsonable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString LastName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
-	FString Email;
+	FString Username;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
-	FString SessionToken;
+	FString Email;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FPOrganization Organization;
 
 public:
 	virtual ~FUserSessionData() { }
-
-	bool IsSet()
-	{
-		return (!SessionToken.IsEmpty());
-	}
-
-	void Invalidate()
-	{
-		SessionToken = TEXT("");
-	}
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
 	{
@@ -123,10 +139,10 @@ public:
 		{
 			OrgUnit = -1;
 		}
-		FirstName = JObject->GetStringField("First");
-		LastName = JObject->GetStringField("Last");
-		Email = JObject->GetStringField("Email");
-		SessionToken = JObject->GetStringField("Token");
+		FirstName = JObject->GetStringField("firstname");
+		LastName = JObject->GetStringField("lastname");
+		Username = JObject->GetStringField("username");
+		Email = JObject->GetStringField("email");
 		Organization.FromJsonObject(JObject->GetObjectField("Org"));
 	}
 
@@ -142,10 +158,38 @@ public:
 		}
 		Result->SetStringField("First", FirstName);
 		Result->SetStringField("Last", LastName);
+		Result->SetStringField("Username", Username);
 		Result->SetStringField("Email", Email);
-		Result->SetStringField("Token", SessionToken);
 		Result->SetObjectField("Org", Organization.ToJsonObject());
 
 		return Result;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct PIXOCONFIG_API FPLoginData : public FJsonable
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Login Data")
+	FString Token;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Login Data")
+	FUserSessionData User;
+
+	bool IsSet()
+	{
+		return (!Token.IsEmpty());
+	}
+
+	void Invalidate()
+	{
+		Token = TEXT("");
+	}
+
+	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
+	{
+		Token = JObject->GetStringField("token");
+		User.FromJsonObject(JObject->GetObjectField("user"));
 	}
 };

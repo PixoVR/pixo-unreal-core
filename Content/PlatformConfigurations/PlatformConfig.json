@@ -7,23 +7,24 @@
     "dev": false,
     "services": {
       "platform": {
-        "platform_url": "https://module.pixovr.com"
+        "platform_url": "https://modules.apex.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/org/{org_id}/modules"
+        "module_list_url": "{platform_url}/modules?platform={platform}"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.pixovr.com/matchmake"
+        "matchmaker_url": "wss://apex.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
+        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
         "voice_token_audience": "Default"
       }
     }
   },
   "NA-STAGE": {
     "protocol": "1.0",
-    "name": "PixoVR-staging",
+    "name": "PixoVR-stage",
     "icon": "location_icon.png",
     "region": "STAGE",
     "dev": true,
@@ -32,13 +33,14 @@
         "platform_url": "https://modules.apex.stage.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/org/{org_id}/modules"
+        "module_list_url": "{platform_url}/modules?platform={platform}"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.stage.pixovr.com/matchmake"
+        "matchmaker_url": "wss://apex.stage.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
+        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
         "voice_token_audience": "Default"
       }
     }
@@ -54,13 +56,14 @@
         "platform_url": "https://modules.apex.dev.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/org/{org_id}/modules"
+        "module_list_url": "{platform_url}/modules?platform={platform}"
       },
       "multiplayer": {
-        "matchmaker_url": "wss://match.apex.dev.pixovr.com/matchmake"
+        "matchmaker_url": "wss://apex.dev.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://gateway.odin.4players.io",
+        "voice_access_key": "Ad7qK1wy6lpE+NtmX0C7zXq6UaJ/IFDz8UCrJ6LJdp5I",
         "voice_token_audience": "Default"
       }
     }
@@ -73,16 +76,17 @@
     "dev": false,
     "services": {
       "platform": {
-        "platform_url": "https://modulesa.pixovr.com"
+        "platform_url": "https://saudi.modules.apex.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/org/{org_id}/modules"
+        "module_list_url": "{platform_url}/modules?platform={platform}"
       },
       "multiplayer": {
-        "matchmaker_url": "ws://matchsa.pixovr.com:30600/matchmaking/matchmake"
+        "matchmaker_url": "wss://saudi.apex.pixovr.com/matchmaking/matchmake"
       },
       "voice": {
         "voice_url": "https://voicesa.pixovr.com:4433",
+        "voice_access_key": "AZt2DfoEa43k9ix4pRggRhFXwhVsZW3R5Zo5WhpB8+Dj",
         "voice_token_audience": "Single Server"
       }
     }

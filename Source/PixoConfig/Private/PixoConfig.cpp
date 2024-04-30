@@ -3,8 +3,10 @@
 #include "PixoConfig.h"
 #include "PixoConfigSettings.h"
 
+#if WITH_EDITOR
 #include "ISettingsModule.h"
 #include "ISettingsSection.h"
+#endif
 
 #include "UObject/Package.h"
 
@@ -18,9 +20,18 @@ DEFINE_LOG_CATEGORY_STATIC(LogPixoConfigModule, Log, All);
 
 void FPixoConfigModule::StartupModule()
 {
-	ModuleSettings = GetMutableDefault<UPixoConfigSettings>();
+	ModuleSettings = nullptr;
+	FCoreDelegates::OnPostEngineInit.AddRaw(this, &FPixoConfigModule::OnPostEngineInit);
 
-	// Register settings
+	Log("PixoVR PlatformCore module started.");
+}
+
+void FPixoConfigModule::OnPostEngineInit()
+{
+	ModuleSettings = GetMutableDefault<UPixoConfigSettings>();
+	OnSettingsLoaded.Broadcast(ModuleSettings);
+
+#if WITH_EDITOR
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
 		ISettingsSectionPtr SettingsSection = SettingsModule->RegisterSettings("Project", "PixoVR", "Platform",
@@ -34,22 +45,25 @@ void FPixoConfigModule::StartupModule()
 			SettingsSection->OnModified().BindRaw(this, &FPixoConfigModule::HandleSettingsSaved);
 		}
 	}
-
-	Log("PixoVR PlatformCore module started.");
+#endif
 }
 
 void FPixoConfigModule::ShutdownModule()
 {
+#if WITH_EDITOR
 	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
 	{
 		SettingsModule->UnregisterSettings("Project", "PixoVR", "Platform");
 	}
+#endif
 
+#if ENGINE_MAJOR_VERSION == 5
 	if (!GExitPurge)
 	{
 		ModuleSettings->RemoveFromRoot();
 	}
 	else
+#endif
 	{
 		ModuleSettings = nullptr;
 	}
@@ -57,7 +71,6 @@ void FPixoConfigModule::ShutdownModule()
 
 UPixoConfigSettings* FPixoConfigModule::GetSettings() const
 {
-	check(ModuleSettings);
 	return ModuleSettings;
 }
 

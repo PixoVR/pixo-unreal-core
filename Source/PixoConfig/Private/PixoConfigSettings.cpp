@@ -3,8 +3,8 @@
 #include "PixoConfigSettings.h"
 
 #if WITH_EDITORONLY_DATA
-#include "GeneralProjectSettings.h"
 #include "AndroidRuntimeSettings.h"
+#include "GeneralProjectSettings.h"
 #include "PixoConfigSubsystem.h"
 #endif
 
@@ -34,12 +34,14 @@ UPixoConfigSettings::UPixoConfigSettings(const FObjectInitializer& ObjectInitial
 
 	ModuleListURLFormat = TEXT("{platform_url}/org/{org_id}/modules");
 
-	bIsMultiplayerEnabled = false;
+	bIsMultiplayerConfigAvailable = false;
+	bIsMultiplayerEnabled = true;
 	bServerVersionMatchModule = false;
 	ServerMatchVersion = ModuleVersion;
 	MatchmakingURL = TEXT("wss://match.apex.pixovr.com/matchmake");
 
-	bIsVoiceChatEnabled = false;
+	bIsVoiceChatConfigAvailable = false;
+	bIsVoiceChatEnabled = true;
 	VoiceServerURL = TEXT("https://gateway.odin.4players.io");
 	VoiceAccessKey = TEXT("");
 	VoiceTokenAudience = TEXT("Default");
@@ -106,18 +108,26 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 			}
 		}
 
-		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ServerMatchVersion))
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, bServerVersionMatchModule))
 		{
 			if (!bServerVersionMatchModule)
+			{
+				ServerMatchVersion = ModuleVersion;
+			}
+		}
+
+		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPixoConfigSettings, ServerMatchVersion))
+		{
+			if (PropertyChangedEvent.ChangeType == EPropertyChangeType::ToggleEditable)
 			{
 				if (!CheckVersionString(ServerMatchVersion))
 				{
 					Error("Module Version %s is invalid.", *ServerMatchVersion);
 				}
-			}
-			else
-			{
-				ServerMatchVersion = ModuleVersion;
+				else
+				{
+					ServerMatchVersion = ModuleVersion;
+				}
 			}
 		}
 
@@ -138,16 +148,21 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 
 		if (PropertyChangedEvent.ChangeType == EPropertyChangeType::ValueSet)
 		{
-			OnSettingsChanged.Broadcast(this);
-			OnStaticSettingsChanged.Broadcast(this);
+			// Create editor settings changed events
+			OnEditorSettingsChanged.Broadcast(this);
+			OnStaticEditorSettingsChanged.Broadcast(this);
+			this->SaveConfig(0, *GetDefaultConfigFilename());
 		}
 	}
 
 	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
+#endif
 
+#if WITH_EDITORONLY_DATA
 void UPixoConfigSettings::UpdateVersion(const TArray<FString>& VersionParts)
 {
+
 	int MajorVerison = FCString::Atoi(*VersionParts[0]);
 	int MinorVersion = FCString::Atoi(*VersionParts[1]);
 	int PatchVersion = FCString::Atoi(*VersionParts[2]);

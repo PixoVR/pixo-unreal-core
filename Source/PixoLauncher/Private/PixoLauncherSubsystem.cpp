@@ -10,23 +10,40 @@ DEFINE_LOG_CATEGORY_STATIC(LogPixoLauncherSubsystem, Log, All);
 #define Error(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogPixoLauncherSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
+UPixoLauncherSubsystem* UPixoLauncherSubsystem::SubsystemInstance;
+
 UPixoLauncherSubsystem::UPixoLauncherSubsystem()
-	: UGameInstanceSubsystem()
+	: UEngineSubsystem()
 {
+
+}
+
+void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	SubsystemInstance = this;
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
-		jclass JavaClassClass = Env->FindClass("java/lang/Class");
-		jmethodID JavaGetClassNameMethod = Env->GetMethodID(JavaClassClass, "getName", "()Ljava/lang/String;");
-		jstring JavaActivityClassID = (jstring)Env->CallObjectMethod(FJavaWrapper::GameActivityClassID, JavaGetClassNameMethod);
-		const char* GameActivityClassName = Env->GetStringUTFChars(JavaActivityClassID, 0);
-		Log("Assigned Java functions for class %s", GameActivityClassName);
-		Env->ReleaseStringUTFChars(JavaActivityClassID, GameActivityClassName);
-
-		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
-		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_LaunchPackage", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", false);
-	}
+		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
+		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_Launch", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z", false);
+		LaunchURLFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_OpenURL", "(Ljava/lang/String;)V", false);
+		GetIntentDataFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetIntentData", "()Ljava/lang/String;", false);
+		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
+		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
+		UninstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_UninstallApplication", "(Ljava/lang/String;)Z", false);
+		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
+}
 #endif
+}
+
+void UPixoLauncherSubsystem::Deinitialize()
+{
+	SubsystemInstance = nullptr;
+}
+
+UPixoLauncherSubsystem* UPixoLauncherSubsystem::GetInstance()
+{
+	return SubsystemInstance;
 }
 
 bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationName)
@@ -47,18 +64,135 @@ bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationNa
 bool UPixoLauncherSubsystem::LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue)
 {
 	bool bResult = false;
+	GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Yellow, FString::Printf(TEXT("%s %s=%s"), *ApplicationName, *ExtraKey, *ExtraValue));
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Red, "Trying to launch app.");
 		auto ApplicationNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
 		auto ExtraKeyArg = FJavaHelper::ToJavaString(Env, ExtraKey);
 		auto ExtraValueArg = FJavaHelper::ToJavaString(Env, ExtraValue);
-		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, FJavaWrapper::AndroidThunkJava_LaunchPackage, *ApplicationNameArg, *ExtraKeyArg, *ExtraValueArg);
+		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, LaunchApplicationFunction, *ApplicationNameArg, *ExtraKeyArg, *ExtraValueArg);
 	}
 
 	Log("UPixoLauncherSubsystem::LaunchApplication: %s, %s : %s", *ApplicationName, *ExtraKey, *ExtraValue);
 #endif
 	return bResult;
+}
+
+FString UPixoLauncherSubsystem::GetIntentData()
+{
+	FString ReturnedExtraValue = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto JavaKeyValue = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetIntentDataFunction);
+		ReturnedExtraValue = FJavaHelper::FStringFromLocalRef(Env, JavaKeyValue);
+	}
+
+	Log("UPixoLauncherSubsystem::GetIntentData: %s", *ReturnedExtraValue);
+#endif
+	return ReturnedExtraValue;
+}
+
+FString UPixoLauncherSubsystem::GetApplicationExtra(const FString& ExtraKey)
+{
+	FString ReturnedExtraValue = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto ExtraKeyArg = FJavaHelper::ToJavaString(Env, ExtraKey);
+		auto JavaKeyValue = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetApplicationExtraFunction, *ExtraKeyArg);
+		ReturnedExtraValue = FJavaHelper::FStringFromLocalRef(Env, JavaKeyValue);
+	}
+
+	Log("UPixoLauncherSubsystem::GetApplicationExtra: %s", *ReturnedExtraValue);
+#endif
+	return ReturnedExtraValue;
+}
+
+FString UPixoLauncherSubsystem::GetApplicationVersionName(const FString& ApplicationName)
+{
+	FString ReturnedApplicationName = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto ApplicationNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
+		auto JavaApplicationVersionName = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetApplicationVersionNameFunction, *ApplicationNameArg);
+		ReturnedApplicationName = FJavaHelper::FStringFromLocalRef(Env, JavaApplicationVersionName);
+	}
+
+	Log("UPixoLauncherSubsystem::GetApplicationVersionName: %s", *ReturnedApplicationName);
+#endif
+	return ReturnedApplicationName;
+}
+
+bool UPixoLauncherSubsystem::InstallApplication(UObject* WorldContextObject, const FString& ApkName, const FString& Url)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaUrl = Env->NewStringUTF(TCHAR_TO_UTF8(*Url));
+		jstring JavaApk = Env->NewStringUTF(TCHAR_TO_UTF8(*ApkName));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, InstallApplicationFunction, JavaApk, JavaUrl);
+		Env->DeleteLocalRef(JavaApk);
+		Env->DeleteLocalRef(JavaUrl);
+	}
+	Log("Android UPixoLauncherSubsystem::InstallApplication: %s", *Url);
+#elif PLATFORM_WINDOWS
+	UWorld* World = WorldContextObject->GetWorld();
+
+	if (World)
+	{
+		AActor* MockDownloader = World->SpawnActor(MockDownloaderClass);
+		OnMockerSpawned.Broadcast(MockDownloader, ApkName, Url);
+		Result = true;
+	}
+#endif
+	return Result;
+}
+
+bool UPixoLauncherSubsystem::UninstallApplication(UObject* WorldContextObject, const FString& ApkName)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaApk = Env->NewStringUTF(TCHAR_TO_UTF8(*ApkName));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, UninstallApplicationFunction, JavaApk);
+		Env->DeleteLocalRef(JavaApk);
+	}
+	Log("Android UPixoLauncherSubsystem::UninstallApplication: %s", *ApkName);
+#endif
+	return Result;
+}
+
+void UPixoLauncherSubsystem::LaunchURL(const FString& URL)
+{
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto Argument = FJavaHelper::ToJavaString(Env, URL);
+		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LaunchURLFunction, *Argument);
+	}
+#endif
+}
+
+void UPixoLauncherSubsystem::SetMockDownloader(UClass* MockClass)
+{
+#if PLATFORM_WINDOWS
+	MockDownloaderClass = MockClass;
+#endif
+}
+
+bool UPixoLauncherSubsystem::UsesMocker()
+{
+	bool UseMocker = false;
+#if PLATFORM_WINDOWS
+	UseMocker = true;
+#endif
+	return UseMocker;
 }
 
 #undef Fatal
