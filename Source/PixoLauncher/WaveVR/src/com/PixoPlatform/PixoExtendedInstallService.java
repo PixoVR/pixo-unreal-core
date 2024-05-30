@@ -14,44 +14,32 @@ import java.io.File;
 
 public class PixoExtendedInstallService extends PixoInstallerService {
 
-    protected AppManager.InstallAppListener mInstallAppListener = new AppManager.InstallAppListener() {
+    private AppManager.InstallAppListener mInstallAppListener = new AppManager.InstallAppListener() {
         @Override
         public void onSuccess(String appPath) {
-            Log.d(TAG, "onSuccess, appPath:" + appPath);
+            Log.e(TAG, "onSuccess, appPath:" + appPath);
             PixoEventNotifier.getInstance().InstallationCompleted(appPath);
         }
     
         @Override
         public void onFail(String appPath, int errorCode, String errorMessage) {
-            Log.d(TAG, "onFail, appPath:" + appPath + ", errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+            Log.e(TAG, "onFail, appPath:" + appPath + ", errorCode = " + errorCode + ", errorMessage = " + errorMessage);
             PixoEventNotifier.getInstance().InstallationFailed(appPath);
         }
     };
 
-    protected AppManager.UninstallAppListener mUninstallAppListener = new AppManager.UninstallAppListener() {
+    private AppManager.UninstallAppListener mUninstallAppListener = new AppManager.UninstallAppListener() {
         @Override
         public void onSuccess(String packageName) {
-            Log.d(TAG, "onSuccess, packageName:" + packageName);
+            Log.e(TAG, "onSuccess, packageName:" + packageName);
             PixoEventNotifier.getInstance().UninstallationCompleted(packageName);
         }
 
         @Override
         public void onFail(String packageName, int errorCode, String errorMessage) {
-            Log.d(TAG, "onFail, packageName:" + packageName + ", errorCode = " + errorCode + ", errorMessage = " +
+            Log.e(TAG, "onFail, packageName:" + packageName + ", errorCode = " + errorCode + ", errorMessage = " +
             errorMessage);
             PixoEventNotifier.getInstance().UninstallationFailed(packageName);
-        }
-    };
-
-    protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
-        @Override
-        public void onSuccess() {
-            Log.d(TAG, "ConfigPack onSuccess");
-        }
-
-        @Override
-        public void onFail(int errorCode, String errorMessage) {
-            Log.i(TAG, "ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
         }
     };
 
@@ -86,7 +74,8 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 	@Override
 	protected void onHandleIntent(Intent InIntent) {
         super.onHandleIntent(InIntent);
-        Log.d(TAG, "Handling PPlatform install service intent.");
+        Log.d(TAG, "Handling HTC PPlatform install service intent.");
+        Log.d(TAG, "OnHandleIntent PixoIntallerService - Installing " + PackageName + " from path " + APKPackage.ApkFile);
 
         Install(PackageName, APKPackage);
     }
@@ -109,6 +98,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
         if(IsSetup == true)
         {
+            Log.d(TAG, "Setup is true.");
             PixoEventNotifier.getInstance().InstallationStarted(packageName);
             try {
                 Log.d(TAG, "Using customized service to install app.");
@@ -121,6 +111,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         }
         else
         {
+            Log.d(TAG, "No valid setup.");
             PixoEventNotifier.getInstance().InstallationCanceled(packageName);
         }
     }

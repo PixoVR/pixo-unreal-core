@@ -318,14 +318,14 @@
             
             public void AndroidThunkJava_OpenURL(String URL)
             {
-                Log.debug("[JAVA} AndroidThunkJava_LaunchURL: URL = " + URL);
+                Log.debug("[JAVA] AndroidThunkJava_LaunchURL: URL = " + URL);
                 if (!URL.contains("://"))
                 {
                     // add http:// if there isn't a scheme before a colon
                     if (!(URL.indexOf(":") >= 1))
                     {
                         URL = "http://" + URL;
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: corrected URL = " + URL);
+                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: corrected URL = " + URL);
                     }
                 }
                 try
@@ -340,18 +340,18 @@
                     // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
                     if (BrowserIntent.resolveActivity(getPackageManager()) != null)
                     {
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Starting activity");
+                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Starting activity");
                         startActivity(BrowserIntent);
                         AndroidThunkJava_ForceQuit();
                     }
                     else
                     {
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
+                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
                     }
                 }
                 catch (Exception e)
                 {
-                    Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
+                    Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
                 }
             }
             
@@ -398,17 +398,17 @@
             public boolean AndroidThunkJava_InstallApplication(String PackageName, String URL)
             {
                 Context ApplicationContext = getApplicationContext();
-				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication " + PackageName);
+                android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_InstallApplication " + PackageName);
                 String outputDir;
                 if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
                 } else {
                     outputDir = ApplicationContext.getExternalCacheDir().getAbsolutePath();
                 }
-                Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
-                Log.debug(NEW_PLATFORM_TAG + "Got download request");
+                android.util.Log.d(NEW_PLATFORM_TAG, "Outputting to directory: " + outputDir);
+                android.util.Log.d(NEW_PLATFORM_TAG, "Got download request");
                 PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, PackageName, HeadsetType);
-                Log.debug(NEW_PLATFORM_TAG + "Starting download");
+                android.util.Log.d(NEW_PLATFORM_TAG, "Starting download");
                 PackageDownloader.startDownloadPackage();
                 return true;
             }
@@ -428,12 +428,12 @@
                     protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
                         @Override
                         public void onSuccess() {
-                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onSuccess");
+                            android.util.Log.d(NEW_PLATFORM_TAG, "ConfigPack onSuccess");
                         }
 
                         @Override
                         public void onFail(int errorCode, String errorMessage) {
-                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+                            android.util.Log.d(NEW_PLATFORM_TAG, " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
                         }
                     };
             
@@ -445,7 +445,7 @@
                             File externalFile = null;
                             if(AppContext != null)
                             {
-                                Log.debug(NEW_PLATFORM_TAG + "Getting external files directory.");
+                                android.util.Log.d(NEW_PLATFORM_TAG, "Getting external files directory.");
                                 externalFile = AppContext.getExternalFilesDir(null);
                             }
 
@@ -453,25 +453,25 @@
                             File imageFile = new File(externalFile, "PIXOConfigImage.zip");
 
                             String packListener = mConfigPackListener.toString();
-                            Log.debug(NEW_PLATFORM_TAG + " " + packListener);
+                            android.util.Log.d(NEW_PLATFORM_TAG, packListener);
 
                             if(!keyFile.exists()) {
-                                Log.error(NEW_PLATFORM_TAG + " Key file " + keyFile.getAbsolutePath() + " does not exist.");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Key file " + keyFile.getAbsolutePath() + " does not exist.");
                                 return;
                             }
 
                             if(!imageFile.exists()) {
-                                Log.error(NEW_PLATFORM_TAG + " Image file " + imageFile.getAbsolutePath() + " does not exist.");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Image file " + imageFile.getAbsolutePath() + " does not exist.");
                                 return;
                             }
 
-                            Log.debug(NEW_PLATFORM_TAG + " Found the image and key file.");
+                            android.util.Log.d(NEW_PLATFORM_TAG, "Found the image and key file.");
 
                             CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
                         }
                         catch(Exception e)
                         {
-                            Log.error(NEW_PLATFORM_TAG + " Exception trying to setup install service with error " + e);
+                            android.util.Log.e(NEW_PLATFORM_TAG, "Exception trying to setup install service with error " + e);
                         }
                     }
                 </insert>
@@ -498,27 +498,29 @@
         <if condition="bIsWaveVR">
             <true>
                 <insert>
+                    android.util.Log.i(NEW_PLATFORM_TAG, "Trying to init customized service.");
                     try {
                         CustomizedService.init(getApplicationContext(), new CustomizedService.InitListener() {
                             @Override
                             public void onConnected() {
-                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService connected");
+                                android.util.Log.d(NEW_PLATFORM_TAG, "CustomizedService connected");
                                 String configPackCode = CustomizedService.getConfigPackRecognitionCode();
-                                Log.debug(NEW_PLATFORM_TAG + "Recognition code: " + configPackCode);
+                                android.util.Log.d(NEW_PLATFORM_TAG, "Recognition code: " + configPackCode);
                                 if(configPackCode == null || configPackCode.isEmpty()) {
-                                    Log.debug(NEW_PLATFORM_TAG + "Importing config pack.");
+                                    android.util.Log.d(NEW_PLATFORM_TAG, "Importing config pack.");
                                     ImportConfigurationPackages();
                                 }
                             }
             
                             @Override
                             public void onDisconnected() {
-                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService disconnected");
+                                android.util.Log.d(NEW_PLATFORM_TAG, "CustomizedService disconnected");
                             }
                         });
                     }
                     catch(Exception e) {
-                        Log.debug(NEW_PLATFORM_TAG + e.toString());
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to initialize customized service.");
+                        android.util.Log.e(NEW_PLATFORM_TAG, e.toString());
                     }
                 </insert>
             </true>
@@ -529,7 +531,7 @@
                     ToBServiceHelper.getInstance().bindTobService(getApplicationContext(), new ToBServiceHelper.BindCallBack() {
                         @Override
                         public void bindCallBack(Boolean status) {
-                            Log.debug(NEW_PLATFORM_TAG + "ToBService bindCallBack : " + status);
+                            android.util.Log.d(NEW_PLATFORM_TAG, "ToBService bindCallBack : " + status);
                         }
                     });
                 </insert>
