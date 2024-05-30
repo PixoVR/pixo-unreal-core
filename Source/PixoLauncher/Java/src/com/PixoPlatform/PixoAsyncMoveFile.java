@@ -32,18 +32,28 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
 
                 int ItemIndex = 0;
                 for(String ItemFile : TargetItemPackage.ItemFiles) {
-                    
+                    if(ItemFile == null) {
+                        ItemIndex += 1;
+                        continue;
+                    }
+
                     if(ItemIndex < 1) {
                         ItemIndex += 1;
                         continue;
                     }
 
-                    moveTargetFile(TargetItemPackage.PackageName, ItemFile);
+                    try {
+                        moveTargetFile(TargetItemPackage.PackageName, ItemFile);
+                    }
+                    catch(Exception e) {
+                        Log.e(TAG, "File error occurred, ignoring file " + ItemFile);
+                        e.printStackTrace();
+                    }
                     ItemIndex += 1;
                 }
             }
             return 0;
-        } catch (IOException e) {
+        } catch (Exception e) {
             PixoEventNotifier.getInstance().InstallationFailed(TargetItemPackage.PackageName);
             e.printStackTrace();
         }
@@ -69,26 +79,32 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
         // Will be fired when publishProgress() is called.
     }
 
-    public boolean moveTargetFile(String InPackageName, String InTargetFile) throws IOException {
-        File TargetFile = new File(InTargetFile);
-        File DestinationFile = new File(Environment.getExternalStorageDirectory() + "/Android/obb/" + InPackageName + "/" + TargetFile.getName());
+    public boolean moveTargetFile(String InPackageName, String InTargetFile) throws Exception {
 
-        File DestinationFileParent = new File(DestinationFile.getParent());
-        boolean DestinationDirectoryCreated = true;
-        if(!DestinationFileParent.exists()) {
-            DestinationDirectoryCreated = DestinationFileParent.mkdir();
-        }
+        try {
+            File TargetFile = new File(InTargetFile);
+            File DestinationFile = new File(Environment.getExternalStorageDirectory() + "/Android/obb/" + InPackageName + "/" + TargetFile.getName());
 
-        if(!DestinationDirectoryCreated) {
-            return false;
-        }
+            File DestinationFileParent = new File(DestinationFile.getParent());
+            boolean DestinationDirectoryCreated = true;
+            if(!DestinationFileParent.exists()) {
+                DestinationDirectoryCreated = DestinationFileParent.mkdir();
+            }
 
-        Log.e(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
-        if(!TargetFile.renameTo(DestinationFile)) {
-            if(!moveFile(TargetFile, DestinationFile)) {
-                Log.d(TAG, "Failed to move OBB file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+            if(!DestinationDirectoryCreated) {
                 return false;
             }
+
+            Log.e(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+            if(!TargetFile.renameTo(DestinationFile)) {
+                if(!moveFile(TargetFile, DestinationFile)) {
+                    Log.d(TAG, "Failed to move OBB file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+                    return false;
+                }
+            }
+        }
+        catch(Exception e) {
+            throw new Exception(e);
         }
 
         return true;

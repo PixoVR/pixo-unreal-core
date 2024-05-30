@@ -369,28 +369,38 @@ public class PixoDownloaderService extends IntentService {
 		long UncompressedSize = ItemEntry.getSize();
 		long CurrentReadAmount = 0;
 
-		int ReadBytes;
-		byte [] Buffer = new byte[8192];
-		try {
+		boolean ShouldWrite = false;
+		String FileExtension = getFileExtension(ItemEntry.getName());
+		if (FileExtension.equals("apk") || FileExtension.equals("obb")) {
+			ShouldWrite = true;
+		}
+
+		if(ShouldWrite == true) {
+			int ReadBytes;
+			byte [] Buffer = new byte[8192];
 			try {
-				while( (ReadBytes = ZipStream.read(Buffer)) != -1) {
-					OutputStream.write(Buffer, 0, ReadBytes);
-					CurrentReadAmount += ReadBytes;
+				try {
+					while( (ReadBytes = ZipStream.read(Buffer)) != -1) {
+						OutputStream.write(Buffer, 0, ReadBytes);
+						CurrentReadAmount += ReadBytes;
 
-					if ((null != DownloadResultReceiver) && (0 != (CurrentReadAmount % PROGRESS_EVENT_SIZE))) {
-						int Progress = (int) ((CurrentReadAmount * 100) / UncompressedSize);
-						sendExtractionProgress(Progress, DownloadResultReceiver, Item.PackageName);
+						if ((null != DownloadResultReceiver) && (0 != (CurrentReadAmount % PROGRESS_EVENT_SIZE))) {
+							int Progress = (int) ((CurrentReadAmount * 100) / UncompressedSize);
+							sendExtractionProgress(Progress, DownloadResultReceiver, Item.PackageName);
+						}
+
 					}
-
+				} finally {
+					OutputStream.close();
 				}
 			} finally {
 				OutputStream.close();
 			}
-		} finally {
-			OutputStream.close();
+		}
+		else {
+			return Item;
 		}
 
-		String FileExtension = getFileExtension(ItemEntry.getName());
 		if (FileExtension.equals("apk"))
 		{
 			Item.setAPK(OutputFile.getAbsolutePath());
