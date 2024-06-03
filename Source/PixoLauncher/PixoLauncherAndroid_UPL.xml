@@ -94,7 +94,7 @@
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
-            <service android:name=".PackageInstallerStatusReceiver" android:exported="false" />
+            <service android:name="com.Pixo.PixoPlatform.PackageInstallerStatusReceiver" android:exported="false" />
             <meta-data android:name="pico_advance_interface" android:value="0"/>
         </addElements>
         <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
