@@ -1,5 +1,9 @@
 package com.Pixo.PixoPlatform;
 
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.Context;
+import android.util.Log;
 
 public class PackageInstallerStatusReceiver extends BroadcastReceiver
 {
@@ -8,7 +12,7 @@ public class PackageInstallerStatusReceiver extends BroadcastReceiver
     @Override
     public void onReceive(Context context, Intent intent)
     {
-        Logger.info(TAG, "Intent action: " + intent.getAction());
-        Logger.info(TAG, "updated");
+        Log.e(TAG, "Intent action: " + intent.getAction());
+        Log.e(TAG, "updated");
     }
 }
