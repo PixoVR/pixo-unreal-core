@@ -94,7 +94,7 @@
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
-            <receiver android:name="com.Pixo.PixoPlatform.PackageInstallerStatusReceiver" android:exported="false">
+            <receiver android:name="com.Pixo.PixoPlatform.PackageInstallerStatusReceiver" android:exported="true">
                 <intent-filter>
                     <action android:name="PACKAGE_INSTALLED_ACTION" />
                 </intent-filter>
@@ -424,6 +424,11 @@
                 APKInstaller.startUninstallPackage();
                 
                 return true;
+            }
+            
+            public String getSerialNumber() 
+            {
+                return PixoUtilities.getSerialNumber();
             }
         </insert>
         <if condition="bIsWaveVR">

@@ -57,34 +57,42 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         try {
             Log.d(TAG, "Getting package installer.");
             PackageInstaller packageInstaller = getPackageManager().getPackageInstaller();
-            Log.d(TAG, "Setting session params.");
-            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-                    PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            //Log.d(TAG, "Setting session params.");
+            //PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+            //        PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             
-            Log.d(TAG, "Creating session with params.");
-            int sessionId = packageInstaller.createSession(params);
+            //Log.d(TAG, "Creating session with params.");
+            //int sessionId = packageInstaller.createSession(params);
             
-            Log.d(TAG, "Opening session " + sessionId);
-            InstallerSession = packageInstaller.openSession(sessionId);
+            //Log.d(TAG, "Opening session " + sessionId);
+            //InstallerSession = packageInstaller.openSession(sessionId);
             
-            Log.d(TAG, "Adding APK to install session.");
-            addApkToInstallSession(apkPackage.ApkFile, InstallerSession);
+            //Log.d(TAG, "Adding APK to install session.");
+            //addApkToInstallSession(apkPackage.ApkFile, InstallerSession);
             
             Log.d(TAG, "Creating package install intent.");
             // Create an install status receiver.
             Context context = this;
-            Intent intent = new Intent(context, PixoExtendedInstallService.class);
+            Intent intent = new Intent(PACKAGE_INSTALLED_ACTION);
+            Log.d(TAG, "Creating output file.");
+            File outputFile = new File(apkPackage.ApkFile);
+            Log.d(TAG, "Setting data on intent.");
+            intent.setData(Uri.fromFile(outputFile));
+            Log.d(TAG, "Setting grant read uri permission flag.");
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Log.d(TAG, "Starting activity with intent.");
+            startActivity(intent);
+            Log.d(TAG, "Activity started.");
+            //intent.setAction(PACKAGE_INSTALLED_ACTION);
             
-            intent.setAction(PACKAGE_INSTALLED_ACTION);
+            //Log.d(TAG, "Creating pending intent.");
+            //PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
             
-            Log.d(TAG, "Creating pending intent.");
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
-            
-            Log.d(TAG, "Getting status receiver.");
-            IntentSender statusReceiver = pendingIntent.getIntentSender();
+            //Log.d(TAG, "Getting status receiver.");
+            //IntentSender statusReceiver = pendingIntent.getIntentSender();
             // Commit the session (this will start the installation workflow).
-            Log.d(TAG, "Committing status receiver.");
-            InstallerSession.commit(statusReceiver);
+            //Log.d(TAG, "Committing status receiver.");
+            //InstallerSession.commit(statusReceiver);
         } catch (IOException e) {
             bHasFailed = true;
             PixoEventNotifier.getInstance().InstallationFailed(PackageName);
@@ -108,7 +116,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             // It's recommended to pass the file size to openWrite(). Otherwise installation may fail
             // if the disk is almost full.
             try (OutputStream packageInSession = session.openWrite("package", 0, -1);
-            InputStream is = getAssets().open(assetName)) {
+            InputStream is = AppContext.getAssets().open(assetName)) {
             byte[] buffer = new byte[16384];
             int n;
             while ((n = is.read(buffer)) >= 0) {
