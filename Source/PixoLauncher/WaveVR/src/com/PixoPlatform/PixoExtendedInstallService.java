@@ -18,13 +18,13 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         @Override
         public void onSuccess(String appPath) {
             Log.e(TAG, "onSuccess, appPath:" + appPath);
-            PixoEventNotifier.getInstance().InstallationCompleted(appPath);
+            //PixoEventNotifier.getInstance().InstallationCompleted(appPath);
         }
     
         @Override
         public void onFail(String appPath, int errorCode, String errorMessage) {
             Log.e(TAG, "onFail, appPath:" + appPath + ", errorCode = " + errorCode + ", errorMessage = " + errorMessage);
-            PixoEventNotifier.getInstance().InstallationFailed(appPath);
+            //PixoEventNotifier.getInstance().InstallationFailed(appPath);
         }
     };
 

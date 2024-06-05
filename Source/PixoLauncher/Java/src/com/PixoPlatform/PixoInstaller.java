@@ -11,12 +11,14 @@ import android.util.Log;
 public class PixoInstaller extends ResultReceiver {
     protected static final String TAG = "PPlatform";
     
-    Context AppContext;
+    public Context AppContext;
     String APKName;
     PixoItemPackage APKPackage; 
     int HeadsetType;
     PixoEventNotifier EventNotifier;
     private Intent ServiceIntent = null;
+
+    static PixoInstaller CurrentInstallerInstance = null;
 
     public PixoInstaller(Handler handler) {
         super(handler);
@@ -31,7 +33,12 @@ public class PixoInstaller extends ResultReceiver {
         InstallerInstance.APKPackage = InAPKPackage;
         InstallerInstance.HeadsetType = InHeadsetType;
         InstallerInstance.EventNotifier = PixoEventNotifier.getInstance();
+        CurrentInstallerInstance = InstallerInstance;
         return InstallerInstance;
+    }
+
+    public static PixoInstaller GetCurrentInstallerInstance() {
+        return CurrentInstallerInstance;
     }
 
     public void startInstallPackage() {
@@ -42,7 +49,7 @@ public class PixoInstaller extends ResultReceiver {
         ServiceIntent.putExtra(PixoInstallerService.INSTALL_NAME, APKName);
         ServiceIntent.putExtra(PixoInstallerService.INSTALL_PACKAGE, APKPackage);
         ServiceIntent.putExtra(PixoInstallerService.INSTALL_RECEIVER, this);
-        Log.d(TAG, "Starting install service intent.");
+        Log.d(TAG, "Starting install service intent with context " + AppContext);
         AppContext.startService(ServiceIntent);
     }
 

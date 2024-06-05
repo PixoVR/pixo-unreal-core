@@ -70,7 +70,8 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
         InstallActionType = IntentBundle.getByte(INSTALL_ACTION, (byte)0);
 		PackageName = IntentBundle.getString(INSTALL_NAME);
         APKPackage = IntentBundle.getParcelable(INSTALL_PACKAGE);
-        AppContext = IntentBundle.getParcelable(INSTALL_APPCONTEXT);
+        PixoInstaller InstallReceiver = PixoInstaller.GetCurrentInstallerInstance();
+        AppContext = InstallReceiver.AppContext;
 
         Setup();
     }

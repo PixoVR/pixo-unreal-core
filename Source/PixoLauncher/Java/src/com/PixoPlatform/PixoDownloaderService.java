@@ -43,6 +43,7 @@ public class PixoDownloaderService extends IntentService {
 	public static final String DOWNLOAD_NAME = "download_name";
 	public static final String DOWNLOADER_RECEIVER = "download_receiver";
 	public static final String DOWNLOAD_SIZE = "download_size";
+	public static final String DOWNLOAD_CONTEXT = "download_context";
 
 	// Status strings
 	public static final String DOWNLOAD_STARTED = "download_started";
@@ -157,7 +158,7 @@ public class PixoDownloaderService extends IntentService {
 			
 			Log.e(TAG, "Getting ready to start extracting.");
 
-			PixoAsyncExtractor ExtractorTask = new PixoAsyncExtractor(getApplicationContext(), DownloadManagerService, this, DownloadResultReceiver, DestinationDirectory, OutputFilePath);
+			PixoAsyncExtractor ExtractorTask = new PixoAsyncExtractor(this, DownloadManagerService, this, DownloadResultReceiver, DestinationDirectory, OutputFilePath);
 
 			Log.e(TAG, "Extractor task created.");
 
@@ -236,7 +237,10 @@ public class PixoDownloaderService extends IntentService {
 						final long DownloadedAmount = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
 						int DownloadProgress = (int) ((DownloadedAmount * 100L) / TotalDownloadSize);
 						Log.e(TAG, "Download progress is " + DownloadedAmount + "!");
-						sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
+						if(DownloadProgress % 5 == 0)
+						{
+							sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
+						}
 					}
 					break;
 				}
@@ -375,6 +379,7 @@ public class PixoDownloaderService extends IntentService {
 			ShouldWrite = true;
 		}
 
+		int PreviousProgress = 0;
 		if(ShouldWrite == true) {
 			int ReadBytes;
 			byte [] Buffer = new byte[8192];
@@ -386,7 +391,11 @@ public class PixoDownloaderService extends IntentService {
 
 						if ((null != DownloadResultReceiver) && (0 != (CurrentReadAmount % PROGRESS_EVENT_SIZE))) {
 							int Progress = (int) ((CurrentReadAmount * 100) / UncompressedSize);
-							sendExtractionProgress(Progress, DownloadResultReceiver, Item.PackageName);
+							if(Progress >= PreviousProgress+10)
+							{
+								sendExtractionProgress(Progress, DownloadResultReceiver, Item.PackageName);
+								PreviousProgress = Progress;
+							}
 						}
 
 					}

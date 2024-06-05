@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageInstaller;
 import android.os.Bundle;
+import android.net.Uri;
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
@@ -72,7 +73,6 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             
             Log.d(TAG, "Creating package install intent.");
             // Create an install status receiver.
-            Context context = this;
             Intent intent = new Intent(PACKAGE_INSTALLED_ACTION);
             Log.d(TAG, "Creating output file.");
             File outputFile = new File(apkPackage.ApkFile);
@@ -80,8 +80,9 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             intent.setData(Uri.fromFile(outputFile));
             Log.d(TAG, "Setting grant read uri permission flag.");
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Log.d(TAG, "Starting activity with intent.");
-            startActivity(intent);
+            AppContext.startActivity(intent);
             Log.d(TAG, "Activity started.");
             //intent.setAction(PACKAGE_INSTALLED_ACTION);
             
@@ -93,10 +94,10 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             // Commit the session (this will start the installation workflow).
             //Log.d(TAG, "Committing status receiver.");
             //InstallerSession.commit(statusReceiver);
-        } catch (IOException e) {
-            bHasFailed = true;
-            PixoEventNotifier.getInstance().InstallationFailed(PackageName);
-            Log.e(TAG, "Failed to add APK to install session. " + e.toString());
+        //} catch (IOException e) {
+        //    bHasFailed = true;
+        //    PixoEventNotifier.getInstance().InstallationFailed(PackageName);
+        //    Log.e(TAG, "Failed to add APK to install session. " + e.toString());
         } catch (RuntimeException e) {
             bHasFailed = true;
             PixoEventNotifier.getInstance().InstallationFailed(PackageName);
