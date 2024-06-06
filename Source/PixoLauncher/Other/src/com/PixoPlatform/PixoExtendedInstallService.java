@@ -39,8 +39,18 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
 	@Override
 	protected void onHandleIntent(Intent InIntent) {
+        Log.e("TAG", "PixoExtendedInstallService - Other device - Handling install service intent.");
         super.onHandleIntent(InIntent);
-        Log.d(TAG, "Generic installer does nothing currently.");
+            
+                switch(InstallActionType)
+                {
+                    case 0:
+                        Install(PackageName, APKPackage);
+                        break;
+                    case 1:
+                        Uninstall(PackageName);
+                        break;
+                }
     }
 
     @Override
