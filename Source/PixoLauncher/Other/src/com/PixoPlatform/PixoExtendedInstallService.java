@@ -42,15 +42,15 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         Log.e("TAG", "PixoExtendedInstallService - Other device - Handling install service intent.");
         super.onHandleIntent(InIntent);
             
-                switch(InstallActionType)
-                {
-                    case 0:
-                        Install(PackageName, APKPackage);
-                        break;
-                    case 1:
-                        Uninstall(PackageName);
-                        break;
-                }
+        switch(InstallActionType)
+        {
+            case 0:
+                Install(PackageName, APKPackage);
+                break;
+            case 1:
+                Uninstall(PackageName);
+                break;
+        }
     }
 
     @Override
