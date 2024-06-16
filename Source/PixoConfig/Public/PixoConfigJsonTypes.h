@@ -129,8 +129,24 @@ public:
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
 	{
-		ID = JObject->GetIntegerField("ID");
-		OrgId = JObject->GetIntegerField("OrgId");
+		if (JObject->HasField("token"))
+		{
+			FirstName = JObject->GetStringField("first");
+			LastName = JObject->GetStringField("last");
+			Username = JObject->GetStringField("username");
+			Email = JObject->GetStringField("email");
+			ID = JObject->GetIntegerField("ID");
+			OrgId = JObject->GetIntegerField("OrgId");
+		}
+		else
+		{
+			ID = JObject->GetIntegerField("ID");
+			OrgId = JObject->GetIntegerField("OrgId");
+			FirstName = JObject->GetStringField("firstname");
+			LastName = JObject->GetStringField("lastname");
+			Username = JObject->GetStringField("username");
+			Email = JObject->GetStringField("email");
+		}
 		if (JObject->HasField("OrgUnit"))
 		{
 			OrgUnit = JObject->GetIntegerField("OrgUnit");
@@ -139,10 +155,6 @@ public:
 		{
 			OrgUnit = -1;
 		}
-		FirstName = JObject->GetStringField("firstname");
-		LastName = JObject->GetStringField("lastname");
-		Username = JObject->GetStringField("username");
-		Email = JObject->GetStringField("email");
 		Organization.FromJsonObject(JObject->GetObjectField("Org"));
 	}
 
@@ -189,7 +201,15 @@ struct PIXOCONFIG_API FPLoginData : public FJsonable
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
 	{
-		Token = JObject->GetStringField("token");
-		User.FromJsonObject(JObject->GetObjectField("user"));
+		if (JObject->HasField("token"))
+		{
+			Token = JObject->GetStringField("token");
+			User.FromJsonObject(JObject->GetObjectField("user"));
+		}
+		else
+		{
+			User.FromJsonObject(JObject->GetObjectField("user"));
+			Token = JObject->GetObjectField("user")->GetStringField("token");
+		}
 	}
 };
