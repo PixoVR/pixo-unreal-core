@@ -192,4 +192,26 @@ struct PIXOCONFIG_API FPLoginData : public FJsonable
 		Token = JObject->GetStringField("token");
 		User.FromJsonObject(JObject->GetObjectField("user"));
 	}
+
+	// TEMPORARY FIX FOR TOKEN LOGIN
+	virtual void FromJsonObjectToken(const TSharedPtr<FJsonObject>& JObject)
+	{
+		Token = JObject->GetStringField("Token");
+		
+		User.ID = JObject->GetIntegerField("ID");
+		User.OrgId = JObject->GetIntegerField("OrgId");
+		if (JObject->HasField("OrgUnit"))
+		{
+			User.OrgUnit = JObject->GetIntegerField("OrgUnit");
+		}
+		else
+		{
+			User.OrgUnit = -1;
+		}
+		User.FirstName = JObject->GetStringField("First");
+		User.LastName = JObject->GetStringField("Last");
+		User.Username = JObject->GetStringField("Username");
+		User.Email = JObject->GetStringField("Email");
+		User.Organization.FromJsonObject(JObject->GetObjectField("Org"));
+	}
 };
