@@ -37,6 +37,16 @@ import java.util.zip.ZipInputStream;
 public class PixoDownloaderService extends IntentService {
     protected static final String TAG = "PPlatform";
 
+	public class DownloadProgress {
+		public boolean DownloadFinished;
+		public int Progress;
+
+		public DownloadProgress() {
+			DownloadFinished = false;
+			Progress = 0;
+		}
+	}
+
 	// Bundle parcelables
 	public static final String DOWNLOAD_INFO = "download_info";
 	public static final String DOWNLOAD_URL = "download_url";
@@ -144,11 +154,11 @@ public class PixoDownloaderService extends IntentService {
 			}
 			
 			Log.e(TAG, "Request enqueued for ID " + DownloadID + ".");
-			boolean FinishedDownload = false;
+			DownloadProgress DownloadProgressTracker = new DownloadProgress();
 			downloadStarted(DownloadResultReceiver, ApkName, 0);
 			StringBuilder OutputFilePathBuilder = new StringBuilder("");
-			while (!FinishedDownload) {
-				FinishedDownload = processDownload(DownloadManagerService, DownloadResultReceiver, DownloadID, OutputFilePathBuilder, ApkName);
+			while (!DownloadProgressTracker.DownloadFinished) {
+				DownloadProgressTracker = processDownload(DownloadManagerService, DownloadResultReceiver, DownloadID, OutputFilePathBuilder, ApkName, DownloadProgressTracker);
 			}
 
 			Log.e(TAG, "Download successful to file path " + OutputFilePathBuilder.toString());
@@ -195,9 +205,8 @@ public class PixoDownloaderService extends IntentService {
 			return File.createTempFile("tmp", "." + FileExtension, new File(DestinationDirectory));
 	}
 
-	protected boolean processDownload(DownloadManager Downloader, ResultReceiver DownloadResultReceiver, long DownloadId, StringBuilder OutputPathBuilder, String ApkName)
+	protected DownloadProgress processDownload(DownloadManager Downloader, ResultReceiver DownloadResultReceiver, long DownloadId, StringBuilder OutputPathBuilder, String ApkName, DownloadProgress CurrentDownloadProgress)
 	{
-		boolean FinishedDownload = false;
 		Log.e(TAG, "Processing download.");
 		Cursor DownloadCursor = Downloader.query(new DownloadManager.Query().setFilterById(DownloadId));
 		if (DownloadCursor.moveToFirst()) {
@@ -206,8 +215,8 @@ public class PixoDownloaderService extends IntentService {
 				case DownloadManager.STATUS_FAILED: {
 					int DownloadFailedReason = DownloadCursor.getInt(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_REASON));
 					Log.e(TAG, "Failed to download with reason code " + DownloadFailedReason);
-					FinishedDownload = true;
 					downloadCanceled(DownloadResultReceiver, ApkName);
+					CurrentDownloadProgress.DownloadFinished = true;
 					break;
 				}
 				case DownloadManager.STATUS_PAUSED:
@@ -216,6 +225,8 @@ public class PixoDownloaderService extends IntentService {
 				case DownloadManager.STATUS_PENDING: {
 					Log.e(TAG, "Download pending!");
 					sendProgress(0, DownloadResultReceiver, ApkName);
+					CurrentDownloadProgress.DownloadFinished = false;
+					CurrentDownloadProgress.Progress = 0;
 					break;
 				}
 				case DownloadManager.STATUS_RUNNING: {
@@ -237,9 +248,10 @@ public class PixoDownloaderService extends IntentService {
 						final long DownloadedAmount = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
 						int DownloadProgress = (int) ((DownloadedAmount * 100L) / TotalDownloadSize);
 						Log.e(TAG, "Download progress is " + DownloadedAmount + "!");
-						if(DownloadProgress % 5 == 0)
+						if(DownloadProgress - CurrentDownloadProgress.Progress >= 10)
 						{
 							sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
+							CurrentDownloadProgress.Progress = DownloadProgress;
 						}
 					}
 					break;
@@ -251,13 +263,15 @@ public class PixoDownloaderService extends IntentService {
 					OutputPathBuilder.append(OutputFilePath);
 					int DownloadProgress = 100;
 					sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
-					FinishedDownload = true;
+					CurrentDownloadProgress.Progress = DownloadProgress;
+					CurrentDownloadProgress.DownloadFinished = true;
+
 					break;
 				}
 			}
 		}
 		DownloadCursor.close();
-		return FinishedDownload;
+		return CurrentDownloadProgress;
 	}
 
 	public void downloadStarted(ResultReceiver DownloadResultReceiver, String DownloadName, int DownloadSize) {

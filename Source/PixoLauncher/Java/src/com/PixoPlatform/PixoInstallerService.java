@@ -66,13 +66,28 @@ public class PixoInstallerService extends IntentService implements PixoInstaller
 			Log.w(TAG, "Intent bundle is missing install apk package.");
 		}
 
+        Log.d(TAG, "Getting parcelable receiver.");
 		InstallResultReceiver = IntentBundle.getParcelable(INSTALL_RECEIVER);
+        Log.d(TAG, "Getting Install Action Type");
         InstallActionType = IntentBundle.getByte(INSTALL_ACTION, (byte)0);
+        Log.d(TAG, "Getting package name.");
 		PackageName = IntentBundle.getString(INSTALL_NAME);
+        Log.d(TAG, "Getting install package.");
         APKPackage = IntentBundle.getParcelable(INSTALL_PACKAGE);
+        Log.d(TAG, "Getting current installer instance.");
         PixoInstaller InstallReceiver = PixoInstaller.GetCurrentInstallerInstance();
-        AppContext = InstallReceiver.AppContext;
+        if(InstallReceiver != null)
+        {
+            Log.d(TAG, "Installer receiver was valid, getting app context.");
+            AppContext = InstallReceiver.AppContext;
+        }
+        else
+        {
+            Log.d(TAG, "Installer receiver was invalid, falling back to getApplicationContext.");
+            AppContext = getApplicationContext();
+        }
 
+        Log.d(TAG, "Calling setup!");
         Setup();
     }
 

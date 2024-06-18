@@ -36,8 +36,14 @@
     </prebuildCopies>
 
     <proguardAdditions>
-        <insert>
-        </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    -keep class com.htc.customizedlib.** { *; }
+                    -keep class com.htc.protos.** { *; }
+                </insert>
+            </true>
+        </if>
     </proguardAdditions>
 
     <resourceCopies>

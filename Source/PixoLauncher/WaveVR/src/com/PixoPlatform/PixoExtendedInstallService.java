@@ -18,13 +18,22 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         @Override
         public void onSuccess(String appPath) {
             Log.e(TAG, "onSuccess, appPath:" + appPath);
-            //PixoEventNotifier.getInstance().InstallationCompleted(appPath);
+
+            Log.e(TAG, "Checking member file count with " + APKPackage.ItemFiles.size() + " files.");
+            if((APKPackage.ObbFile != null && !APKPackage.ObbFile.trim().isEmpty()) || 
+                APKPackage.ItemFiles.size() >= 2) {
+                PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(AppContext);
+                MoveFileTask.execute(APKPackage);
+            }
+            else {
+                PixoEventNotifier.getInstance().InstallationCompleted(appPath);
+            }
         }
     
         @Override
         public void onFail(String appPath, int errorCode, String errorMessage) {
             Log.e(TAG, "onFail, appPath:" + appPath + ", errorCode = " + errorCode + ", errorMessage = " + errorMessage);
-            //PixoEventNotifier.getInstance().InstallationFailed(appPath);
+            PixoEventNotifier.getInstance().InstallationFailed(appPath);
         }
     };
 
@@ -75,9 +84,19 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 	protected void onHandleIntent(Intent InIntent) {
         super.onHandleIntent(InIntent);
         Log.d(TAG, "Handling HTC PPlatform install service intent.");
-        Log.d(TAG, "OnHandleIntent PixoIntallerService - Installing " + PackageName + " from path " + APKPackage.ApkFile);
 
-        Install(PackageName, APKPackage);
+
+        switch(InstallActionType)
+        {
+            case 0:
+                Log.d(TAG, "OnHandleIntent PixoIntallerService - Installing " + PackageName + " from path " + APKPackage.ApkFile);
+                Install(PackageName, APKPackage);
+                break;
+            case 1:
+                Log.d(TAG, "OnHandleIntent PixoIntallerService - Uninstalling " + PackageName);
+                Uninstall(PackageName);
+                break;
+        }
     }
 
     @Override
@@ -88,8 +107,9 @@ public class PixoExtendedInstallService extends PixoInstallerService {
         {
             Log.d(TAG, "Getting app context.");
             AppContext = getApplicationContext();
-            IsSetup = true;
         }
+
+        IsSetup = true;
     }
 
     @Override
