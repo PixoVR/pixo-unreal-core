@@ -82,10 +82,12 @@
     </resourceCopies>
 
     <androidManifestUpdates>
+        <addAttribute tag="application" name="android:requestLegacyExternalStorage" value="true" />
         <addPermission android:name="com.htc.companionservice.permission.ACCESS_COMPANION_SERVICE" />
         <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
         <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+        <addPermission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
         <if condition="bIsOther">
             <true>
                 <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>        

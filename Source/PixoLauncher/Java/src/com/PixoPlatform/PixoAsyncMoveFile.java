@@ -13,7 +13,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integer> {
-    protected static final String TAG = "PVRM";
+    protected static final String TAG = "PixoAsyncMoveFile";
     Context AppContext = null;
 	PixoItemPackage TargetItemPackage = null;
 
@@ -29,7 +29,7 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
 		this.TargetItemPackage = InItemPackages[0];
         try {
             if(TargetItemPackage.ItemFiles.size() >= 2) {
-
+                Log.e(TAG, "More than 1 file, moving files.");
                 int ItemIndex = 0;
                 for(String ItemFile : TargetItemPackage.ItemFiles) {
                     if(ItemFile == null) {
@@ -37,12 +37,16 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
                         continue;
                     }
 
+                    Log.e(TAG, "File is not null.");
+
                     if(ItemIndex < 1) {
+                        Log.e(TAG, "First file is skipped.");
                         ItemIndex += 1;
                         continue;
                     }
 
                     try {
+                        Log.e(TAG, "Moving item file " + ItemFile + " for package " + TargetItemPackage.PackageName);
                         moveTargetFile(TargetItemPackage.PackageName, ItemFile);
                     }
                     catch(Exception e) {
@@ -85,13 +89,16 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
             File TargetFile = new File(InTargetFile);
             File DestinationFile = new File(Environment.getExternalStorageDirectory() + "/Android/obb/" + InPackageName + "/" + TargetFile.getName());
 
+            Log.e(TAG, "Attempting to Move target file: " + InTargetFile + " to new destination: " + DestinationFile.getParent());
+
             File DestinationFileParent = new File(DestinationFile.getParent());
             boolean DestinationDirectoryCreated = true;
             if(!DestinationFileParent.exists()) {
-                DestinationDirectoryCreated = DestinationFileParent.mkdir();
+                DestinationDirectoryCreated = DestinationFileParent.mkdirs();
             }
 
             if(!DestinationDirectoryCreated) {
+                Log.e(TAG, "Failed to create directory.");
                 return false;
             }
 
@@ -104,6 +111,7 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
             }
         }
         catch(Exception e) {
+            Log.e(TAG, e.toString());
             throw new Exception(e);
         }
 

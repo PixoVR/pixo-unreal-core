@@ -22,6 +22,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             Log.e(TAG, "Checking member file count with " + APKPackage.ItemFiles.size() + " files.");
             if((APKPackage.ObbFile != null && !APKPackage.ObbFile.trim().isEmpty()) || 
                 APKPackage.ItemFiles.size() >= 2) {
+                Log.e(TAG, "Attempting to move obb file.");
                 PixoAsyncMoveFile MoveFileTask = new PixoAsyncMoveFile(AppContext);
                 MoveFileTask.execute(APKPackage);
             }
