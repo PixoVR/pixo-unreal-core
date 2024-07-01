@@ -79,6 +79,8 @@ struct PIXOCONFIG_API FPOrganization : public FJsonable
 	FString Name;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
 	FString Status;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString HubLogoLink;
 
 public:
 	virtual ~FPOrganization() { }
@@ -88,6 +90,7 @@ public:
 		ID = JObject->GetIntegerField("ID");
 		Name = JObject->GetStringField("Name");
 		Status = JObject->GetStringField("Status");
+		HubLogoLink = JObject->GetStringField("hubLogoLink");
 	}
 
 	virtual TSharedPtr<FJsonObject> ToJsonObject() const override
@@ -97,6 +100,7 @@ public:
 		Result->SetNumberField("ID", ID);
 		Result->SetStringField("Name", Name);
 		Result->SetStringField("Status", Status);
+		Result->SetStringField("HubLogoLink", HubLogoLink);
 
 		return Result;
 	}
