@@ -26,7 +26,7 @@ public:
 	void AddJsonToPackage();
 	void LoadFromConfigJson();
 
-	bool GetSettingsFromRegion(const FString& Region);
+	UPixoConfigSettings* GetSettingsFromRegion(const FString& Region);
 
 private:
 

@@ -247,9 +247,11 @@ public class PixoDownloaderService extends IntentService {
 						}
 						final long DownloadedAmount = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
 						int DownloadProgress = (int) ((DownloadedAmount * 100L) / TotalDownloadSize);
-						Log.e(TAG, "Download progress is " + DownloadedAmount + "!");
+						Log.e(TAG, "Download progress is " + DownloadProgress + "!");
 						if(DownloadProgress - CurrentDownloadProgress.Progress >= 10)
 						{
+							TotalDownloadSize = DownloadCursor.getLong(DownloadCursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+							Log.e(TAG, "Download amount is " + DownloadedAmount + " out of total " + TotalDownloadSize);
 							sendProgress(DownloadProgress, DownloadResultReceiver, ApkName);
 							CurrentDownloadProgress.Progress = DownloadProgress;
 						}

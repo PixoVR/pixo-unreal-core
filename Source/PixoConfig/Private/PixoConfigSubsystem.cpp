@@ -112,23 +112,26 @@ void UPixoConfigSubsystem::PopulateSettings()
 
 bool UPixoConfigSubsystem::SetActiveConfiguration(const FString& Configuration)
 {
-	return GetSettingsFromRegion(Configuration);
+	return GetSettingsFromRegion(Configuration) != nullptr;
 }
 
 UPixoConfigSettings* UPixoConfigSubsystem::GetCurrentConfiguration()
 {
-	return GetMutableDefault<UPixoConfigSettings>();
+	UPixoConfigSettings* DefaultSettings = GetMutableDefault<UPixoConfigSettings>();
+	return DefaultSettings;
 }
 
-bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
+UPixoConfigSettings* UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 {
+	UPixoConfigSettings* Settings = nullptr;
 	if (!ConfigurationJsonObject.IsValid())
 	{
 		Warn("No JSON loaded.");
-		return false;
+		return nullptr;
 	}
 
-	if (UPixoConfigSettings* Settings = GetMutableDefault<UPixoConfigSettings>())
+	Settings = GetMutableDefault<UPixoConfigSettings>();
+	if (Settings != nullptr)
 	{
 		const TSharedPtr<FJsonObject>* RegionSettings;
 		if (ConfigurationJsonObject->TryGetObjectField(Region, RegionSettings))
@@ -191,11 +194,11 @@ bool UPixoConfigSubsystem::GetSettingsFromRegion(const FString& Region)
 			Settings->OnStaticSettingsChanged.Broadcast(Settings);
 		}
 
-		return true;
+		return Settings;
 	}
 
 	Log("Failed to find region %s.", *Region);
-	return false;
+	return Settings;
 }
 
 void UPixoConfigSubsystem::AddJsonToPackage()
