@@ -8,6 +8,7 @@
         <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="Other"/>
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HtcFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
+        <setBoolIsEqual result="bIsHTCBusiness" arg1="$S(HeadsetType)" arg2="HtcBusiness"/>
         <log text="$S(HeadsetType)"/>
         <log text="$S(HostString)"/>
     </init>
@@ -538,6 +539,34 @@
                     catch(Exception e) {
                         android.util.Log.e(NEW_PLATFORM_TAG, "Failed to initialize customized service.");
                         android.util.Log.e(NEW_PLATFORM_TAG, e.toString());
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsHTCBusiness">
+            <true>
+                <insert>
+                    mDevicePolicyManager = (DevicePolicyManager)getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    if(mDevicePolicyManager != null)
+                    {
+                    	Log.debug(TAG + "Got a valid policy manager.");
+                    }
+                    else
+                    {
+                        Log.debug(TAG + "No valid policy manager found.");
+                    }
+                    ComponentName admin = new ComponentName(getApplicationContext(), com.PIXOVR.PixoPlatform.DeviceOwnerReceiver.class);
+                    
+                    checkDeviceOwnerPermission();
+                    checkDeviceAdminEnabled(admin);
+                    
+                    if(mDevicePolicyManager.setPermissionGrantState(admin, "com.PIXOVR.PixoPlatform", permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
+                    {
+                        Log.debug(TAG + "Added install permissions.");
+                    }
+                    else
+                    {
+                        Log.debug(TAG + "Failed to add install permissions.");
                     }
                 </insert>
             </true>
