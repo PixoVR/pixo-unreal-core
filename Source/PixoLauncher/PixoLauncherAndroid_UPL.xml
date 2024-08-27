@@ -102,12 +102,16 @@
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
-            <receiver android:name="com.Pixo.PixoPlatform.PackageInstallerStatusReceiver" android:exported="true">
-                <intent-filter>
-                    <action android:name="PACKAGE_INSTALLED_ACTION" />
-                </intent-filter>
-            </receiver>
             <meta-data android:name="pico_advance_interface" android:value="0"/>
+            <provider
+                    android:name="androidx.core.content.FileProvider"
+                    android:authorities="${applicationId}.fileprovider"
+                    android:exported="false"
+                    android:grantUriPermissions="true">
+                <meta-data
+                        android:name="android.support.FILE_PROVIDER_PATHS"
+                        android:resource="@xml/provider_paths" />
+            </provider>
         </addElements>
         <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
         <loopElements tag="activity">
