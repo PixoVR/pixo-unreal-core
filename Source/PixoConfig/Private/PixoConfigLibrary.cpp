@@ -86,6 +86,10 @@ FString UPConfigLibrary::GetCurrentPlatform()
 	{
 		return "oculusquest";
 	}
+	else if (DeviceModel.Contains("Quest"))
+	{
+		return "oculusquest2";
+	}
 	else if (DeviceName.Equals("SteamVR"))
 	{
 		return "htcvive";
