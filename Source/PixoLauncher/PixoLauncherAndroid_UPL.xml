@@ -9,6 +9,7 @@
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HtcFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
         <setBoolIsEqual result="bIsHTCBusiness" arg1="$S(HeadsetType)" arg2="HtcBusiness"/>
+        <setBoolOr result="bIsHTC" arg1="$B(bIsHTCBusiness)" arg2="$B(bIsWaveVR)"/>
         <log text="$S(HeadsetType)"/>
         <log text="$S(HostString)"/>
     </init>
@@ -22,7 +23,7 @@
                 <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
             </true>
         </if>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <log text="Copying files for WaveVR headsets."/>
             <true>
                 <copyDir src="$S(PluginDir)/WaveVR" dst="$S(BuildDir)" />
@@ -37,7 +38,7 @@
     </prebuildCopies>
 
     <proguardAdditions>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     -keep class com.htc.customizedlib.** { *; }
@@ -48,7 +49,7 @@
     </proguardAdditions>
 
     <resourceCopies>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <log text="Copying jars for WaveVR headsets."/>
                 <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
@@ -153,7 +154,7 @@
             import android.content.ComponentName;
             import android.Manifest.permission;
         </insert>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     import com.htc.customizedlib.ConfigPackManager;
@@ -172,7 +173,7 @@
     </gameActivityImportAdditions>
 
     <buildGradleAdditions>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     repositories {
@@ -210,7 +211,7 @@
                 </insert>
             </true>
         </if>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     private static int HeadsetType = 1;
@@ -453,7 +454,7 @@
                 return PixoUtilities.getSerialNumber();
             }
         </insert>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
@@ -526,7 +527,7 @@
             
             
         </insert>
-        <if condition="bIsWaveVR">
+        <if condition="bIsHTC">
             <true>
                 <insert>
                     android.util.Log.i(NEW_PLATFORM_TAG, "Trying to init customized service.");
