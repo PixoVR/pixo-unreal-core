@@ -274,74 +274,77 @@
                 return VersionName;
             }
 
-            public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
-            {
-                Log.debug(NEW_PLATFORM_TAG + " AndroidThunkJava_Launch");
-                Intent intent;
-                String intentAction = "";
-                String intentComponent = "";
+            public boolean AndroidThunkJava_Launch(String packageName, String[] extraKey, String[] extraValue)
+			{
+				Log.debug(TAG + " AndroidThunkJava_Launch");
+				Intent intent;
+				String intentAction = "";
+				String intentComponent = "";
 
-                int intentActionIndex = packageName.indexOf(":");
-                if (intentActionIndex >= 0)
-                {
-                    intentAction = packageName.substring(intentActionIndex + 1);
-                    packageName = packageName.substring(0, intentActionIndex);
+				int intentActionIndex = packageName.indexOf(":");
+				if (intentActionIndex >= 0)
+				{
+					intentAction = packageName.substring(intentActionIndex + 1);
+					packageName = packageName.substring(0, intentActionIndex);
 
-                    intentActionIndex = intentAction.indexOf(":");
-                    if (intentActionIndex >= 0)
+					intentActionIndex = intentAction.indexOf(":");
+					if (intentActionIndex >= 0)
+					{
+						intentComponent = intentAction.substring(intentActionIndex + 1);
+						intentAction = intentAction.substring(0, intentActionIndex);
+					}
+				}
+
+				if (!AndroidThunkJava_IsPackageInstalled(packageName))
+				{
+					return false;
+				}
+
+				if (intentAction.equals(""))
+				{
+					Log.debug(TAG + "Does not have intent!");
+                
+					intent = getPackageManager().getLaunchIntentForPackage(packageName);
+					if (intent == null)
+					{
+						return false;
+					}
+				}
+				else
+				{
+					Log.debug(TAG + "Has intent!");
+					intent = new Intent(intentAction);
+					if (intent == null)
+					{
+						return false;
+					}
+					intent.setPackage(packageName);
+					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				}
+
+				if (extraKey.length > 0)
+				{                
+                    for(int extraIndex = 0; extraKey.length > extraIndex; extraIndex++)
                     {
-                        intentComponent = intentAction.substring(intentActionIndex + 1);
-                        intentAction = intentAction.substring(0, intentActionIndex);
+						Log.debug(TAG + extraKey[extraIndex] + " - " + extraValue[extraIndex]);
+						intent.putExtra(extraKey[extraIndex], extraValue[extraIndex]);
                     }
-                }
+				}
 
-                if (!AndroidThunkJava_IsPackageInstalled(packageName))
-                {
-                    return false;
-                }
+				if (!intentComponent.equals(""))
+				{
+					intent.setComponent(new android.content.ComponentName(packageName, intentComponent));
+				}
 
-                if (intentAction.equals(""))
-                {
-                    Log.debug(NEW_PLATFORM_TAG + "Does not have intent!");
+				if (intent.resolveActivity(getPackageManager()) != null)
+				{
+					startActivity(intent);
+					AndroidThunkJava_ForceQuit();
+					return true;
+				}
 
-                    intent = getPackageManager().getLaunchIntentForPackage(packageName);
-                    if (intent == null)
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    Log.debug(NEW_PLATFORM_TAG + "Has intent!");
-                    intent = new Intent(intentAction);
-                    if (intent == null)
-                    {
-                        return false;
-                    }
-                    intent.setPackage(packageName);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
-
-                if (!extraKey.equals(""))
-                {
-                    Log.debug(NEW_PLATFORM_TAG + extraKey + " - " + extraValue);
-                    intent.putExtra(extraKey, extraValue);
-                }
-
-                if (!intentComponent.equals(""))
-                {
-                    intent.setComponent(new android.content.ComponentName(packageName, intentComponent));
-                }
-
-                if (intent.resolveActivity(getPackageManager()) != null)
-                {
-                    startActivity(intent);
-                    AndroidThunkJava_ForceQuit();
-                    return true;
-                }
-
-                return false;
-            }
+				return false;
+			}
             
             public void AndroidThunkJava_OpenURL(String URL)
             {

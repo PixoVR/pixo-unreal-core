@@ -71,7 +71,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationFailed, const F
 		specific version of that class to call against.
  */
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Launcher")
-class UPixoLauncherSubsystem : public UEngineSubsystem
+class PIXOLAUNCHER_API UPixoLauncherSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
 
@@ -86,7 +86,7 @@ public:
 	bool IsApplicationInstalled(const FString& ApplicationName);
 	
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	bool LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue);
+	bool LaunchApplication(const FString& ApplicationName, const TArray<FString>& ExtraKey, const TArray<FString>& ExtraValue);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	void LaunchURL(const FString& URL);

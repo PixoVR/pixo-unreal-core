@@ -7,9 +7,10 @@ public class PixoLauncher : ModuleRules
 {
 	public PixoLauncher(ReadOnlyTargetRules Target) : base(Target)
 	{
-		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
-		
-		PublicIncludePaths.AddRange(
+        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        PrecompileForTargets = PrecompileTargetsType.Any;
+
+        PublicIncludePaths.AddRange(
 			new string[] {
 				// ... add public include paths required here ...
 			});
@@ -24,6 +25,10 @@ public class PixoLauncher : ModuleRules
 			new string[]
 			{
 				"Core",
+                "CoreUObject",
+                "Engine",
+                "Slate",
+                "SlateCore"
 				// ... add other public dependencies that you statically link with here ...
 			});
 			
@@ -31,10 +36,6 @@ public class PixoLauncher : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"CoreUObject",
-				"Engine",
-				"Slate",
-				"SlateCore"
 				// ... add private dependencies that you statically link with here ...	
 			});
 		
