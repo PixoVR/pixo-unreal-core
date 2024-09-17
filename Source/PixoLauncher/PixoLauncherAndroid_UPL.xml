@@ -23,6 +23,12 @@
                 <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
             </true>
         </if>
+        <if condition="bIsHTCBusiness">
+            <log text="Copying default for HTC Business files."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
+            </true>
+        </if>
         <if condition="bIsHTC">
             <log text="Copying files for WaveVR headsets."/>
             <true>
@@ -90,7 +96,8 @@
         <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
-        <if condition="bIsOther">
+        <setBoolOr result="bIsReqInstall" arg1="$B(bIsOther)" arg2="$B(bIsHTCBusiness)"/>
+        <if condition="bIsReqInstall">
             <true>
                 <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>        
                 <addPermission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
@@ -232,14 +239,14 @@
 
             private void checkDeviceOwnerPermission()
             {
-                Log.verbose(NEW_PLATFORM_TAG + "Package name is " + getPackageName());
+                android.util.Log.v(NEW_PLATFORM_TAG, "Package name is " + getPackageName());
                 if (HubDevicePolicyManager.isDeviceOwnerApp(getPackageName()))
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "This app is the device owner.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "This app is the device owner.");
                 }
                 else
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "This app is NOT the device owner.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "This app is NOT the device owner.");
                 }
             }
 
@@ -247,11 +254,11 @@
             {
                 if(HubDevicePolicyManager.isAdminActive(admin))
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Administration is active.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Administration is active.");
                 }
                 else
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Administration is not active.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Administration is not active.");
                 }
             }
             
@@ -268,7 +275,7 @@
                     VersionName = PackageInformation.versionName;
                 }
                 catch(Exception e) {
-                    Log.debug(NEW_PLATFORM_TAG + e.toString());
+                    android.util.Log.d(NEW_PLATFORM_TAG, e.toString());
                 }
                 
                 return VersionName;
@@ -276,7 +283,7 @@
 
             public boolean AndroidThunkJava_Launch(String packageName, String[] extraKey, String[] extraValue)
 			{
-				Log.debug(TAG + " AndroidThunkJava_Launch");
+				android.util.Log.d(NEW_PLATFORM_TAG, " AndroidThunkJava_Launch");
 				Intent intent;
 				String intentAction = "";
 				String intentComponent = "";
@@ -302,7 +309,7 @@
 
 				if (intentAction.equals(""))
 				{
-					Log.debug(TAG + "Does not have intent!");
+					android.util.Log.d(NEW_PLATFORM_TAG, "Does not have intent!");
                 
 					intent = getPackageManager().getLaunchIntentForPackage(packageName);
 					if (intent == null)
@@ -312,7 +319,7 @@
 				}
 				else
 				{
-					Log.debug(TAG + "Has intent!");
+					android.util.Log.d(NEW_PLATFORM_TAG, "Has intent!");
 					intent = new Intent(intentAction);
 					if (intent == null)
 					{
@@ -326,7 +333,7 @@
 				{                
                     for(int extraIndex = 0; extraKey.length > extraIndex; extraIndex++)
                     {
-						Log.debug(TAG + extraKey[extraIndex] + " - " + extraValue[extraIndex]);
+						android.util.Log.d(NEW_PLATFORM_TAG, extraKey[extraIndex] + " - " + extraValue[extraIndex]);
 						intent.putExtra(extraKey[extraIndex], extraValue[extraIndex]);
                     }
 				}
@@ -348,14 +355,14 @@
             
             public void AndroidThunkJava_OpenURL(String URL)
             {
-                Log.debug("[JAVA] AndroidThunkJava_LaunchURL: URL = " + URL);
+                android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: URL = " + URL);
                 if (!URL.contains("://"))
                 {
                     // add http:// if there isn't a scheme before a colon
                     if (!(URL.indexOf(":") >= 1))
                     {
                         URL = "http://" + URL;
-                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: corrected URL = " + URL);
+                        android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: corrected URL = " + URL);
                     }
                 }
                 try
@@ -370,24 +377,24 @@
                     // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
                     if (BrowserIntent.resolveActivity(getPackageManager()) != null)
                     {
-                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Starting activity");
+                        android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Starting activity");
                         startActivity(BrowserIntent);
                         AndroidThunkJava_ForceQuit();
                     }
                     else
                     {
-                        Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
+                        android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
                     }
                 }
                 catch (Exception e)
                 {
-                    Log.debug("[JAVA] AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
+                    android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
                 }
             }
             
             public String AndroidThunkJava_GetIntentData()
             {
-                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetIntentData");
+                android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_GetIntentData");
                 Intent intent = getIntent();
                 String action = intent.getAction();
                 Uri data = intent.getData();
@@ -396,15 +403,15 @@
                 {
                     dataString = data.toString();
                 }
-                Log.debug(NEW_PLATFORM_TAG + "Data: " + dataString);
-                Log.debug(NEW_PLATFORM_TAG + "Action: " + action);
+                android.util.Log.d(NEW_PLATFORM_TAG, "Data: " + dataString);
+                android.util.Log.d(NEW_PLATFORM_TAG, "Action: " + action);
                 
                 return dataString;
             }
 
             public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
             {
-                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
+                android.util.Log.d(NEW_PLATFORM_TAG, "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
                 Intent AppIntent = getIntent();
                 Bundle AppExtras = AppIntent.getExtras();
 
@@ -412,9 +419,9 @@
 
                 if (AppExtras != null)
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Getting extras.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Getting extras.");
                     ExtraString = AppExtras.getString(InExtraName);
-                    Log.debug(NEW_PLATFORM_TAG + "Got extra as: " + ExtraString);
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Got extra as: " + ExtraString);
                 }
 
                 return ExtraString;
@@ -422,7 +429,7 @@
 
             public void AndroidThunkJava_Log(String Message)
             {
-                Log.debug(NEW_PLATFORM_TAG + Message);
+                android.util.Log.d(NEW_PLATFORM_TAG, Message);
             }
             
             public boolean AndroidThunkJava_InstallApplication(String PackageName, String URL)
@@ -457,7 +464,7 @@
                 return PixoUtilities.getSerialNumber();
             }
         </insert>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <insert>
                     protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
@@ -468,7 +475,7 @@
 
                         @Override
                         public void onFail(int errorCode, String errorMessage) {
-                            android.util.Log.d(NEW_PLATFORM_TAG, " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+                            android.util.Log.d(NEW_PLATFORM_TAG, "ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
                         }
                     };
             
@@ -526,14 +533,43 @@
 
     <gameActivityOnCreateAdditions>
         <insert>
-            DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.SA_TrainingAcademy");
-            
-            
+            DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.PixoHub");
         </insert>
-        <if condition="bIsHTC">
+        <if condition="bIsHTCBusiness">
             <true>
                 <insert>
-                    android.util.Log.i(NEW_PLATFORM_TAG, "Trying to init customized service.");
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Setting up policy manage.");
+                    HubDevicePolicyManager = (DevicePolicyManager)getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    if(HubDevicePolicyManager != null)
+                    {
+                        android.util.Log.d(NEW_PLATFORM_TAG, "Got a valid policy manager.");
+                    }
+                    else
+                    {
+                        android.util.Log.d(NEW_PLATFORM_TAG, "No valid policy manager found.");
+                    }
+                    ComponentName admin = new ComponentName(getApplicationContext(), com.Pixo.PixoPlatform.DeviceOwnerReceiver.class);
+
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Checking device owner permission.");
+                    checkDeviceOwnerPermission();
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Checking device admin enabled.");
+                    checkDeviceAdminEnabled(admin);
+
+                    if(HubDevicePolicyManager.setPermissionGrantState(admin, "com.Pixo.PixoPlatform", permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
+                    {
+                        android.util.Log.d(NEW_PLATFORM_TAG, "Added install permissions.");
+                    }
+                    else
+                    {
+                        android.util.Log.d(NEW_PLATFORM_TAG, "Failed to add install permissions.");
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Trying to init customized service.");
                     try {
                         CustomizedService.init(getApplicationContext(), new CustomizedService.InitListener() {
                             @Override
@@ -556,34 +592,6 @@
                     catch(Exception e) {
                         android.util.Log.e(NEW_PLATFORM_TAG, "Failed to initialize customized service.");
                         android.util.Log.e(NEW_PLATFORM_TAG, e.toString());
-                    }
-                </insert>
-            </true>
-        </if>
-        <if condition="bIsHTCBusiness">
-            <true>
-                <insert>
-                    mDevicePolicyManager = (DevicePolicyManager)getSystemService(Context.DEVICE_POLICY_SERVICE);
-                    if(mDevicePolicyManager != null)
-                    {
-                    	Log.debug(TAG + "Got a valid policy manager.");
-                    }
-                    else
-                    {
-                        Log.debug(TAG + "No valid policy manager found.");
-                    }
-                    ComponentName admin = new ComponentName(getApplicationContext(), com.PIXOVR.PixoPlatform.DeviceOwnerReceiver.class);
-                    
-                    checkDeviceOwnerPermission();
-                    checkDeviceAdminEnabled(admin);
-                    
-                    if(mDevicePolicyManager.setPermissionGrantState(admin, "com.PIXOVR.PixoPlatform", permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
-                    {
-                        Log.debug(TAG + "Added install permissions.");
-                    }
-                    else
-                    {
-                        Log.debug(TAG + "Failed to add install permissions.");
                     }
                 </insert>
             </true>
