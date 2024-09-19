@@ -29,7 +29,7 @@
                 <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
             </true>
         </if>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <log text="Copying files for WaveVR headsets."/>
             <true>
                 <copyDir src="$S(PluginDir)/WaveVR" dst="$S(BuildDir)" />
@@ -44,7 +44,7 @@
     </prebuildCopies>
 
     <proguardAdditions>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <insert>
                     -keep class com.htc.customizedlib.** { *; }
@@ -55,7 +55,7 @@
     </proguardAdditions>
 
     <resourceCopies>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <log text="Copying jars for WaveVR headsets."/>
                 <copyFile src="$S(PluginDir)/../../Libs/customizedlib-0.0.23.jar"
@@ -117,7 +117,7 @@
                 </intent-filter>
             </receiver>
             <receiver
-                    android:name=".DeviceOwnerReceiver"
+                    android:name="com.Pixo.PixoPlatform.DeviceOwnerReceiver"
                     android:description="@string/app_name"
                     android:label="@string/app_name"
                     android:permission="android.permission.BIND_DEVICE_ADMIN"
@@ -161,7 +161,7 @@
             import android.content.ComponentName;
             import android.Manifest.permission;
         </insert>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <insert>
                     import com.htc.customizedlib.ConfigPackManager;
@@ -180,7 +180,7 @@
     </gameActivityImportAdditions>
 
     <buildGradleAdditions>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <insert>
                     repositories {
@@ -218,7 +218,7 @@
                 </insert>
             </true>
         </if>
-        <if condition="bIsHTC">
+        <if condition="bIsWaveVR">
             <true>
                 <insert>
                     private static int HeadsetType = 1;
@@ -229,6 +229,13 @@
             <true>
                 <insert>
                     private static int HeadsetType = 2;
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsHTCBusiness">
+            <true>
+                <insert>
+                    private static int HeadsetType = 1;
                 </insert>
             </true>
         </if>
@@ -372,7 +379,7 @@
 
                     // open browser on its own task
                     BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 
                     // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
                     if (BrowserIntent.resolveActivity(getPackageManager()) != null)
@@ -563,6 +570,7 @@
                     {
                         android.util.Log.d(NEW_PLATFORM_TAG, "Failed to add install permissions.");
                     }
+                    android.util.Log.d(NEW_PLATFORM_TAG, "Admin setup complete.");
                 </insert>
             </true>
         </if>
