@@ -9,13 +9,20 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageInfo;
+import androidx.core.content.FileProvider;
 import android.os.Bundle;
 import android.net.Uri;
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.lang.RuntimeException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PixoExtendedInstallService extends PixoInstallerService {
     private static final String PACKAGE_INSTALLED_ACTION = "com.example.android.apis.content.SESSION_API_PACKAGE_INSTALLED";
@@ -61,64 +68,31 @@ public class PixoExtendedInstallService extends PixoInstallerService {
     public void Install(String packageName, PixoItemPackage apkPackage) {
         Log.d(TAG, "PixoExtendedInstallService - Other device - Installing " + packageName + " from path " + apkPackage.ApkFile);
 
-        boolean bHasFailed = false;
         PackageName = packageName;
 
         PixoEventNotifier.getInstance().InstallationStarted(PackageName);
-        try {
-            Log.d(TAG, "Getting package installer.");
-            PackageInstaller packageInstaller = getPackageManager().getPackageInstaller();
-            //Log.d(TAG, "Setting session params.");
-            //PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-            //        PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-            
-            //Log.d(TAG, "Creating session with params.");
-            //int sessionId = packageInstaller.createSession(params);
-            
-            //Log.d(TAG, "Opening session " + sessionId);
-            //InstallerSession = packageInstaller.openSession(sessionId);
-            
-            //Log.d(TAG, "Adding APK to install session.");
-            //addApkToInstallSession(apkPackage.ApkFile, InstallerSession);
-            
-            Log.d(TAG, "Creating package install intent.");
-            // Create an install status receiver.
-            Intent intent = new Intent(PACKAGE_INSTALLED_ACTION);
-            Log.d(TAG, "Creating output file.");
-            File outputFile = new File(apkPackage.ApkFile);
-            Log.d(TAG, "Setting data on intent.");
-            intent.setData(Uri.fromFile(outputFile));
-            Log.d(TAG, "Setting grant read uri permission flag.");
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            //intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            Log.d(TAG, "Starting activity with intent.");
-            AppContext.startActivity(intent);
-            Log.d(TAG, "Activity started.");
-            //intent.setAction(PACKAGE_INSTALLED_ACTION);
-            
-            //Log.d(TAG, "Creating pending intent.");
-            //PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
-            
-            //Log.d(TAG, "Getting status receiver.");
-            //IntentSender statusReceiver = pendingIntent.getIntentSender();
-            // Commit the session (this will start the installation workflow).
-            //Log.d(TAG, "Committing status receiver.");
-            //InstallerSession.commit(statusReceiver);
-        //} catch (IOException e) {
-        //    bHasFailed = true;
-        //    PixoEventNotifier.getInstance().InstallationFailed(PackageName);
-        //    Log.e(TAG, "Failed to add APK to install session. " + e.toString());
-        } catch (RuntimeException e) {
-            bHasFailed = true;
-            PixoEventNotifier.getInstance().InstallationFailed(PackageName);
-            if (InstallerSession != null) {
-                InstallerSession.abandon();
-            }
-            Log.e(TAG, "Failed to install APK. " + e.toString());
-        }
 
-        if(bHasFailed == false) {
-            PixoEventNotifier.getInstance().InstallationCompleted(PackageName);
+        File apkFile = new File(apkPackage.ApkFile);
+        if (apkFile.exists()) {
+            Log.d(TAG, "install app");
+            Uri apkUri = FileProvider.getUriForFile(AppContext, AppContext.getPackageName() + ".fileprovider", apkFile);
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            AppContext.grantUriPermission(AppContext.getPackageName(), apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            try {
+                AppContext.startActivity(intent);
+                Log.d(TAG, "Activity started for APK installation");
+                PixoEventNotifier.getInstance().InstallationCompleted(PackageName);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to start activity for APK installation. " + e.toString());
+                PixoEventNotifier.getInstance().InstallationFailed(PackageName);
+            }
+        } else {
+            Log.d(TAG, "file don't exist: " + apkFile.getAbsolutePath());
+            PixoEventNotifier.getInstance().InstallationFailed(PackageName);
         }
     }
 
@@ -134,6 +108,59 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                 packageInSession.write(buffer, 0, n);
             }
         }
+    }
+
+    public boolean AndroidThunkJava_IsPackageInstalled(String packagename)
+	{
+        List<String> packages = getInstalledPackages(AppContext);
+        return packages.contains(packagename);
+    }
+
+    public static List<String> getInstalledPackages(final Context context)
+    {
+        List<String> result = new ArrayList<>();
+        final PackageManager pm = context.getPackageManager();
+        try
+		{
+            List<PackageInfo> apps = pm.getInstalledPackages(0);
+            for (PackageInfo packageInfo : apps) {
+                result.add(packageInfo.packageName);
+            }
+            return result;
+        }
+		catch (Exception ignored)
+		{
+            // could have failed depending on bugs in Android version
+        }
+
+        // use fallback
+        BufferedReader bufferedReader = null;
+        try
+		{
+            Process process = Runtime.getRuntime().exec("pm list packages");
+            bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                final String packageName = line.substring(line.indexOf(':') + 1);
+                result.add(packageName);
+            }
+            bufferedReader.close();
+            process.waitFor();
+        }
+		catch (Exception e)
+		{
+            e.printStackTrace();
+        }
+        if (bufferedReader != null)
+        {
+            try
+			{
+                bufferedReader.close();
+            }
+            catch (Exception e) {
+            }
+        }
+        return result;
     }
 
     @Override
