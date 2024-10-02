@@ -66,8 +66,8 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
         PixoEventNotifier.getInstance().InstallationStarted(PackageName);
         try {
-            Log.d(TAG, "Getting package installer.");
-            PackageInstaller packageInstaller = getPackageManager().getPackageInstaller();
+            //Log.d(TAG, "Getting package installer.");
+            //PackageInstaller packageInstaller = getPackageManager().getPackageInstaller();
             //Log.d(TAG, "Setting session params.");
             //PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
             //        PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -90,20 +90,20 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             intent.setData(Uri.fromFile(outputFile));
             Log.d(TAG, "Setting grant read uri permission flag.");
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            //intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Log.d(TAG, "Starting activity with intent.");
             AppContext.startActivity(intent);
             Log.d(TAG, "Activity started.");
-            //intent.setAction(PACKAGE_INSTALLED_ACTION);
+            intent.setAction(PACKAGE_INSTALLED_ACTION);
             
-            //Log.d(TAG, "Creating pending intent.");
-            //PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
+            Log.d(TAG, "Creating pending intent.");
+            PendingIntent pendingIntent = PendingIntent.getActivity(AppContext, 0, intent, 0);
             
-            //Log.d(TAG, "Getting status receiver.");
-            //IntentSender statusReceiver = pendingIntent.getIntentSender();
+            Log.d(TAG, "Getting status receiver.");
+            IntentSender statusReceiver = pendingIntent.getIntentSender();
             // Commit the session (this will start the installation workflow).
-            //Log.d(TAG, "Committing status receiver.");
-            //InstallerSession.commit(statusReceiver);
+            Log.d(TAG, "Committing status receiver.");
+            InstallerSession.commit(statusReceiver);
         //} catch (IOException e) {
         //    bHasFailed = true;
         //    PixoEventNotifier.getInstance().InstallationFailed(PackageName);
@@ -114,7 +114,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             if (InstallerSession != null) {
                 InstallerSession.abandon();
             }
-            Log.e(TAG, "Failed to install APK. " + e.toString());
+        Log.e(TAG, "Failed to install APK. " + e.toString());
         }
 
         if(bHasFailed == false) {
