@@ -90,7 +90,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
     @Override
     public void Uninstall(String packageName) {
-        Log.i(TAG, "PVRWaveVRInstallListener - Uninstall " + packageName);
+        Log.i(TAG, "PixoExtendedInstallService - Uninstall " + packageName);
     
         PackageName = packageName;
         
@@ -100,14 +100,14 @@ public class PixoExtendedInstallService extends PixoInstallerService {
                 PBS_PackageControlEnum.PACKAGE_SILENCE_UNINSTALL, PackageName, 0, new IIntCallback.Stub() {
                     @Override
                     public void callback(int result) throws RemoteException {
-                        Log.d(TAG, "ToBServiceHelper - Uninstall Callback: "+result);
+                        Log.e(TAG, "ToBServiceHelper - Uninstall Callback: "+result);
         
                         if(result == 0) {
-                            Log.d(TAG, "Uninstall completed.");
+                            Log.e(TAG, "Uninstall completed.");
                             PixoEventNotifier.getInstance().UninstallationCompleted(PackageName);
                         }
                         else {
-                            Log.d(TAG, "Uninstall failed.");
+                            Log.e(TAG, "Uninstall failed.");
                             PixoEventNotifier.getInstance().UninstallationFailed(PackageName);
                         }
                     }

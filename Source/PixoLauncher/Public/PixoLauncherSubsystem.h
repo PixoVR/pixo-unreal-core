@@ -106,12 +106,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool UninstallApplication(UObject* WorldContextObject, const FString& ApkName);
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
-	void SetMockDownloader(UClass* MockClass);
-
 	UFUNCTION(BlueprintPure, Category = "PixoVR|Launcher|Debug")
 	bool UsesMocker();
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool DoesSharedFileExist(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString WriteSharedFile(const FString& FileName, const FString& FileContent);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString ReadSharedFile(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool DeleteSharedFileExist(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
+	void SetMockDownloader(UClass* MockClass);
 
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
@@ -123,6 +134,10 @@ public:
 	jmethodID UninstallApplicationFunction;
 	jmethodID LaunchURLFunction;
 	jmethodID GetApplicationVersionNameFunction;
+	jmethodID DoesSharedFileExistsFunction;
+	jmethodID WriteSharedFileFunction;
+	jmethodID ReadSharedFileFunction;
+	jmethodID DeleteSharedFileFunction;
 #elif PLATFORM_WINDOWS
 	UClass* MockDownloaderClass;
 #endif

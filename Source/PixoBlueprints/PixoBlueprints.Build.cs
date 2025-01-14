@@ -23,7 +23,8 @@ namespace UnrealBuildTool.Rules
 					"Core",
 					"CoreUObject",
 					"Engine",
-					"Json"
+					"Json",
+					"PixoLauncher"
 				});
 		}
 	}

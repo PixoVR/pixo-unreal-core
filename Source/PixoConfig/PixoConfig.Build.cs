@@ -35,7 +35,8 @@ namespace UnrealBuildTool.Rules
 				new string[]
 				{
 					"Projects",
-				}
+                    "PixoBlueprints"
+                }
 			);
 
 			if (Target.Version.MajorVersion >= 5)

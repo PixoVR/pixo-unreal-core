@@ -25,7 +25,7 @@ public:
 	 *
 	 * @return Returns singleton instance, loading the module on demand if needed
 	 */
-	static inline FPixoConfigModule& Get()
+	static inline FPixoConfigModule& Get(bool bIsShutdown = false)
 	{
 		return FModuleManager::LoadModuleChecked<FPixoConfigModule>("PixoConfig");
 	}

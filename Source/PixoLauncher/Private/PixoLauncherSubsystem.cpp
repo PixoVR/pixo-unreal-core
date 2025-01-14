@@ -32,7 +32,12 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
 		UninstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_UninstallApplication", "(Ljava/lang/String;)Z", false);
 		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
-}
+	
+		DoesSharedFileExistsFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_FileExists", "(Ljava/lang/String;)Z", false);
+		WriteSharedFileFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_WriteFileToSharedStorage", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false);
+		ReadSharedFileFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_ReadFileFromSharedStorage", "(Ljava/lang/String;)Ljava/lang/String;", false);
+		DeleteSharedFileFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_DeleteFileFromSharedStorage", "(Ljava/lang/String;)Z", false);
+	}
 #endif
 }
 
@@ -185,6 +190,70 @@ void UPixoLauncherSubsystem::LaunchURL(const FString& URL)
 		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LaunchURLFunction, *Argument);
 	}
 #endif
+}
+
+bool UPixoLauncherSubsystem::DoesSharedFileExist(const FString& FileName)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaFileName = Env->NewStringUTF(TCHAR_TO_UTF8(*FileName));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, DoesSharedFileExistsFunction, JavaFileName);
+		Env->DeleteLocalRef(JavaFileName);
+}
+	Log("Android UPixoLauncherSubsystem::DoesSharedFileExist: %s", *FileName);
+#endif
+	return Result;
+}
+
+FString UPixoLauncherSubsystem::WriteSharedFile(const FString& FileName, const FString& FileContent)
+{
+	FString FileUri = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaFileName = Env->NewStringUTF(TCHAR_TO_UTF8(*FileName));
+		jstring JavaFileContent = Env->NewStringUTF(TCHAR_TO_UTF8(*FileContent));
+		auto JavaFileUri = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, WriteSharedFileFunction, JavaFileName, JavaFileContent);
+		Env->DeleteLocalRef(JavaFileName);
+		Env->DeleteLocalRef(JavaFileContent);
+		FileUri = FJavaHelper::FStringFromLocalRef(Env, JavaFileUri);
+	}
+	Log("Android UPixoLauncherSubsystem::WriteSharedFile: %s", *FileName);
+#endif
+	return FileUri;
+}
+
+FString UPixoLauncherSubsystem::ReadSharedFile(const FString& FileName)
+{
+	FString FileContent = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaFileName = Env->NewStringUTF(TCHAR_TO_UTF8(*FileName));
+		auto JavaFileContent = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, ReadSharedFileFunction, JavaFileName);
+		Env->DeleteLocalRef(JavaFileName);
+		FileContent = FJavaHelper::FStringFromLocalRef(Env, JavaFileContent);
+	}
+	Log("Android UPixoLauncherSubsystem::ReadSharedFile: %s", *FileName);
+#endif
+	return FileContent;
+}
+
+bool UPixoLauncherSubsystem::DeleteSharedFileExist(const FString& FileName)
+{
+	bool Result = false;
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jstring JavaFileName = Env->NewStringUTF(TCHAR_TO_UTF8(*FileName));
+		Result = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, DeleteSharedFileFunction, JavaFileName);
+		Env->DeleteLocalRef(JavaFileName);
+}
+	Log("Android UPixoLauncherSubsystem::DeleteSharedFileExist: %s", *FileName);
+#endif
+	return Result;
 }
 
 void UPixoLauncherSubsystem::SetMockDownloader(UClass* MockClass)

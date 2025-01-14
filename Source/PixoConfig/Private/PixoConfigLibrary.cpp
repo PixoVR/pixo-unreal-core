@@ -4,8 +4,10 @@
 #include "Interfaces/IPluginManager.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
 
-#define PicoNeo3 "Pico Neo 3"
-#define ViveFocus3 "Vive Focus 3"
+#define PicoNeo3Model "Pico Neo 3"
+#define ViveFocus3Model "Vive Focus 3"
+#define ViveFocusVisionModel "Vive Focus Vision"
+#define MetaQuest2Model "Quest"
 
 const TArray<FString> PicoNeo4Models =
 {
@@ -21,8 +23,17 @@ const TArray<FString> PicoNeo4Models =
 	"A8150",
 };
 
+const TArray<FString> PicoNeo4UltraModels =
+{
+	"A94Y0"
+};
+
+#define PicoNeo4Model PicoNeo4Models[0]
+#define PicoNeo4UltraModel PicoNeo4UltraModels[0]
+
 #if !PLATFORM_ANDROID
-#define CurrentModel PicoNeo4Models[0]
+#define CurrentModel PicoNeo4UltraModel
+#define CurrentDevice "Pico 4 Ultra"
 #endif
 
 bool UPConfigLibrary::SetActiveConfiguration(const FString& Configuration)
@@ -52,9 +63,13 @@ FString UPConfigLibrary::GetCurrentPlatform()
 			return InModel.Equals(DeviceModel, ESearchCase::IgnoreCase);
 		};
 
-	if (DeviceName.Contains("Pico"))
+	if (DeviceName.Contains("Pico") || DeviceName.Contains("None"))
 	{
-		if (PicoNeo4Models.ContainsByPredicate(CheckExistingModels))
+		if (DeviceName.Contains("Pico 4 Ultra"))
+		{
+			return "pico4ultra";
+		}
+		else if (DeviceName.Contains("Pico 4"))
 		{
 			return "pico4";
 		}
@@ -73,6 +88,10 @@ FString UPConfigLibrary::GetCurrentPlatform()
 		{
 			return "htcfocus3";
 		}
+		else if (DeviceModel.Equals("VIVE Focus Vision", ESearchCase::IgnoreCase))
+		{
+			return "htcfocusvision";
+		}
 		else
 		{
 			return "htcfocusplus";
@@ -88,7 +107,14 @@ FString UPConfigLibrary::GetCurrentPlatform()
 	}
 	else if (DeviceModel.Contains("Quest"))
 	{
-		return "oculusquest2";
+		if (DeviceName.Contains("Quest 3"))
+		{
+			return "oculusquest3";
+		}
+		else
+		{
+			return "oculusquest2";
+		}
 	}
 	else if (DeviceName.Equals("SteamVR"))
 	{

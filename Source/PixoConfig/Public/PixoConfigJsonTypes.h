@@ -3,7 +3,7 @@
 
 #include "CoreMinimal.h"
 
-#include "PixoConfigJSON.h"
+#include "PixoJsonable.h"
 #include "PixoConfigJsonTypes.generated.h"
 
 USTRUCT(BlueprintType)
@@ -126,6 +126,8 @@ struct PIXOCONFIG_API FUserSessionData : public FJsonable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString Email;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
+	FString Role;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FPOrganization Organization;
 
 public:
@@ -133,24 +135,23 @@ public:
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
 	{
+		ID = JObject->GetIntegerField("ID");
+		OrgId = JObject->GetIntegerField("OrgId");
+		Username = JObject->GetStringField("username");
+		Email = JObject->GetStringField("email");
+		Role = JObject->GetStringField("role");
+
 		if (JObject->HasField("token"))
 		{
 			FirstName = JObject->GetStringField("first");
 			LastName = JObject->GetStringField("last");
-			Username = JObject->GetStringField("username");
-			Email = JObject->GetStringField("email");
-			ID = JObject->GetIntegerField("ID");
-			OrgId = JObject->GetIntegerField("OrgId");
 		}
 		else
 		{
-			ID = JObject->GetIntegerField("ID");
-			OrgId = JObject->GetIntegerField("OrgId");
 			FirstName = JObject->GetStringField("firstname");
 			LastName = JObject->GetStringField("lastname");
-			Username = JObject->GetStringField("username");
-			Email = JObject->GetStringField("email");
 		}
+
 		if (JObject->HasField("OrgUnit"))
 		{
 			OrgUnit = JObject->GetIntegerField("OrgUnit");

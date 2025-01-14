@@ -3,7 +3,38 @@
 #pragma once
 
 #include "Kismet/BlueprintFunctionLibrary.h"
+
+#include "PixoJsonable.h"
+
 #include "PixoBlueprintLibrary.generated.h"
+
+USTRUCT(BlueprintType)
+struct FPixoLogin : public FJsonable
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly)
+	FString Username = "";
+
+	UPROPERTY(BlueprintReadOnly)
+	FString Password = "";
+
+	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
+	{
+		Username = JObject->GetStringField("username");
+		Password = JObject->GetStringField("password");
+	}
+
+	virtual TSharedPtr<FJsonObject> ToJsonObject() const override
+	{
+		TSharedPtr<FJsonObject> Result(new FJsonObject);
+
+		Result->SetStringField("username", Username);
+		Result->SetStringField("password", Password);
+
+		return Result;
+	}
+};
 
 /* 
 *	Function library class.
@@ -22,7 +53,7 @@
 *	For more info on custom blueprint nodes visit documentation:
 *	https://wiki.unrealengine.com/Custom_Blueprint_Node_Creation
 */
-UCLASS()
+UCLASS(BlueprintType)
 class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_UCLASS_BODY()
@@ -38,4 +69,14 @@ class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintPure, meta = (DisplayName = "Compare Version Strings"), Category = "PixoVR")
 	static bool CompareVersionStrings(const FString& VersionStringA, const FString& VersionStringB);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Extra", meta = (WorldContext = "WorldContextObject"))
+	static bool SaveLogin(UObject* WorldContextObject, const FString& LoginFileName, const FString& Username, const FString& Password);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Extra", meta = (WorldContext = "WorldContextObject"))
+	static FPixoLogin LoadLogin(UObject* WorldContextObject, const FString& LoginFileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Extra", meta = (WorldContext = "WorldContextObject"))
+	static FString GetFileContent(UObject* WorldContextObject, const FString& FileName);
+
 };

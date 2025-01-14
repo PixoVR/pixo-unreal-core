@@ -15,29 +15,34 @@ public class DeviceOwnerReceiver extends DeviceAdminReceiver {
     private static String ApplicationName = "";
 
     public static void setTargetApplicationName(String InApplicationName) {
-        Log.d(TAG, "Setting application to " + InApplicationName);
+        Log.e(TAG, "Device Admin Receiver - Setting application to " + InApplicationName);
         ApplicationName = InApplicationName;
     }
 
     @Override
     public void onEnabled(Context context, Intent intent) {
-        Log.d(TAG, "onEnabled");
+        Log.e(TAG, "Device Admin Receiver - onEnabled");
+    }
+
+    @Override
+    public void onDisabled(Context context, Intent intent) {
+        Log.e(TAG, "Device Admin Receiver - onDisabled");
     }
 
     @Override
     public void onProfileProvisioningComplete(@NonNull Context context, @NonNull Intent intent) {
-        Log.d(TAG, "onProfileProvisioningComplete");
+        Log.e(TAG, "Device Admin Receiver - onProfileProvisioningComplete");
         DevicePolicyManager dpm = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName admin = new ComponentName(context, DeviceOwnerReceiver.class);
         dpm.setProfileName(admin, "PixoVR Hub");
 
         if(dpm.setPermissionGrantState(admin, ApplicationName, permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
         {
-            Log.d(TAG, "Added install permissions.");
+            Log.e(TAG, "Added install permissions.");
         }
         else
         {
-            Log.d(TAG, "Failed to add install permissions.");
+            Log.e(TAG, "Failed to add install permissions.");
         }
     }
 }
