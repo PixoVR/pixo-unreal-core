@@ -81,6 +81,10 @@ struct PIXOCONFIG_API FPOrganization : public FJsonable
 	FString Status;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
 	FString HubLogoLink;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString PrimaryColor;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString SecondaryColor;
 
 public:
 	virtual ~FPOrganization() { }
@@ -91,6 +95,8 @@ public:
 		Name = JObject->GetStringField("Name");
 		Status = JObject->GetStringField("Status");
 		HubLogoLink = JObject->GetStringField("hubLogoLink");
+		PrimaryColor = JObject->GetStringField("PrimaryColor");
+		SecondaryColor = JObject->GetStringField("SecondaryColor");
 	}
 
 	virtual TSharedPtr<FJsonObject> ToJsonObject() const override
@@ -101,6 +107,8 @@ public:
 		Result->SetStringField("Name", Name);
 		Result->SetStringField("Status", Status);
 		Result->SetStringField("HubLogoLink", HubLogoLink);
+		Result->SetStringField("PrimaryColor", PrimaryColor);
+		Result->SetStringField("SecondaryColor", SecondaryColor);
 
 		return Result;
 	}
