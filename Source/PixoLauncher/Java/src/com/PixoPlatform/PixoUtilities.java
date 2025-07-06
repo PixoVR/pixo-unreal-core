@@ -2,6 +2,8 @@ package com.Pixo.PixoPlatform;
 
 import android.os.Build;
 import java.lang.reflect.Method;
+import android.provider.Settings;
+import android.content.Context;
 
 public class PixoUtilities {
     public static String getSerialNumber() 
@@ -32,4 +34,7 @@ public class PixoUtilities {
 
         return serialNumber;
     }
+    public static String getAndroidID(android.content.Context context) {
+            return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        }
 }

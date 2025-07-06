@@ -124,6 +124,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
 	void SetMockDownloader(UClass* MockClass);
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString GetDeviceSerialNumber();
+
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
 	jmethodID LaunchApplicationFunction;
@@ -138,6 +141,7 @@ public:
 	jmethodID WriteSharedFileFunction;
 	jmethodID ReadSharedFileFunction;
 	jmethodID DeleteSharedFileFunction;
+	jmethodID GetDeviceSerialNumberFunction;
 #elif PLATFORM_WINDOWS
 	UClass* MockDownloaderClass;
 #endif

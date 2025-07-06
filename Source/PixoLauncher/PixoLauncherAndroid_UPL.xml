@@ -187,6 +187,7 @@
 
     <gameActivityImportAdditions>
         <insert>
+            import com.managexr.getserialsample.*;
             import com.Pixo.PixoPlatform.*;
             import android.app.admin.DevicePolicyManager;
             import android.content.ComponentName;
@@ -216,6 +217,12 @@
     </gameActivityImportAdditions>
 
     <buildGradleAdditions>
+        <insert>
+            dependencies {
+            implementation 'org.apache.commons:commons-lang3:3.0'
+            implementation 'androidx.annotation:annotation:1.6.0' // Make sure this version is up to date
+            }
+        </insert>
         <if condition="bIsWaveVR">
             <true>
                 <insert>
@@ -287,6 +294,7 @@
         <insert>
             private final static String NEW_PLATFORM_TAG = "Pixo Launcher Android: ";
             private DevicePolicyManager HubDevicePolicyManager;
+            private String SerialNumber = "";
 
             private void checkDeviceOwnerPermission()
             {
@@ -677,6 +685,12 @@
             {
                 return PixoUtilities.getSerialNumber();
             }
+            
+            public String AndroidThunkJava_GetDeviceSerialNumber()
+            {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_GetDeviceSerialNumber Getting device serial number.");
+                return SerialNumber;
+            }
         </insert>
         <if condition="bIsWaveVR">
             <true>
@@ -748,6 +762,23 @@
     <gameActivityOnCreateAdditions>
         <insert>
             DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.PixoHub");
+            if (PermissionHelper.checkPermission("android.permission.QUERY_ALL_PACKAGES") == false) {
+            String[] permissions = {"android.permission.QUERY_ALL_PACKAGES"};
+            PermissionHelper.acquirePermissions(permissions);
+            Log.debug("GAOCA: Acquired query all packages permission.");
+            }
+
+            if (PermissionHelper.checkPermission("android.permission.ACCESS_WIFI_STATE") == false) {
+            String[] permissions = {"android.permission.ACCESS_WIFI_STATE"};
+            PermissionHelper.acquirePermissions(permissions);
+            Log.debug("GAOCA: Acquired access wifi state permission.");
+            }
+
+            MXRAdminAppMessenger mxrAdminAppMessenger = new MXRAdminAppMessenger(this);
+            mxrAdminAppMessenger.onSerialUpdated((serial)->{
+            Log.error("GAOCA: SN# - " + serial);
+            SerialNumber = serial;
+            });
         </insert>
         <if condition="bIsHTCBusiness">
             <true>
