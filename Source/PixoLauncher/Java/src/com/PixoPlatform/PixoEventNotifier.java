@@ -77,29 +77,29 @@ public class PixoEventNotifier {
     public native void nativePInstallationProgressedCallback(String PackageName, float ProgressPercentage);
 
     public void InstallationStarted(String PackageName) {
-        Log.d(TAG, "Installation started.");
+        Log.e(TAG, "Installation started.");
         nativePInstallationStartedCallback(PackageName);
     }
 
     public void InstallationCompleted(String PackageName) {
-        Log.d(TAG, "Installation completed.");
+        Log.e(TAG, "Installation completed.");
         nativePInstallationCompletedCallback(PackageName);
     }
 
     public void InstallationCanceled(String PackageName) {
-        Log.d(TAG, "Installation canceled.");
+        Log.e(TAG, "Installation canceled.");
         nativePInstallationCanceledCallback(PackageName);
     }
 
     public void InstallationFailed(String PackageName) {
-        Log.d(TAG, "Installation failed.");
+        Log.e(TAG, "Installation failed.");
         nativePInstallationFailedCallback(PackageName);
     }
 
 	public void InstallationProgressed(String PackageName, float ProgressPercentage)
     {
         nativePInstallationProgressedCallback(PackageName, ProgressPercentage);
-        Log.d(TAG, "Install for " + PackageName + " at " + ProgressPercentage + " percent completed.");
+        Log.e(TAG, "Install for " + PackageName + " at " + ProgressPercentage + " percent completed.");
     }
 
 

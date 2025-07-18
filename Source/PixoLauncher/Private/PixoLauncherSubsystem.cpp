@@ -79,6 +79,7 @@ bool UPixoLauncherSubsystem::LaunchApplication(const FString& ApplicationName, c
 		auto ExtraValueArg = NewScopedJavaObject(Env, (jobjectArray)Env->NewObjectArray(ExtraKey.Num(), FJavaWrapper::JavaStringClass, nullptr));
 		for (uint32 Param = 0; Param < ExtraKey.Num(); Param++)
 		{
+			Log("UPixoLauncherSubsystem::LaunchApplication: %s - %s", *ExtraKey[Param], *ExtraValue[Param]);
 			auto KeyStringValue = FJavaHelper::ToJavaString(Env, ExtraKey[Param]);
 			Env->SetObjectArrayElement(*ExtraKeyArg, Param, *KeyStringValue);
 

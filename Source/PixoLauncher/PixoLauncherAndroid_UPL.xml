@@ -247,39 +247,53 @@
     </buildGradleAdditions>
 
     <gameActivityClassAdditions>
+        <insert>
+            private static int HeadsetType = -1;
+            
+        </insert>
         <if condition="bIsOther">
             <true>
                 <insert>
-                    private static int HeadsetType = 0;
+                    static {
+                        HeadsetType = 0;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsWaveVR">
             <true>
                 <insert>
-                    private static int HeadsetType = 1;
+                    static {
+                        HeadsetType = 1;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsPico">
             <true>
                 <insert>
-                    private static int HeadsetType = 2;
+                    static {
+                        HeadsetType = 2;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsHTCBusiness">
             <true>
                 <insert>
-                    private static int HeadsetType = 1;
+                    static {
+                        HeadsetType = 3;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsQuest">
             <true>
                 <insert>
-                    private static int HeadsetType = 3;
                     private static final int ADMIN_REQUEST_CODE = 1;
+                    static {
+                        HeadsetType = 4;
+                    }
                 </insert>
             </true>
         </if>
@@ -584,6 +598,7 @@
 
                 if(fileUri == null)
                 {
+                    android.util.Log.e(NEW_PLATFORM_TAG, "No valid file uri found, creating a new one.");
                     ContentValues contentValues = new ContentValues();
                     contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
                     contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
@@ -596,6 +611,8 @@
                     fileUri = resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), contentValues);
                     android.util.Log.e(NEW_PLATFORM_TAG, "Looking to write file at " + fileUri);
                 }
+                
+                android.util.Log.e(NEW_PLATFORM_TAG, "Writing to file " + fileUri.toString() + " at file name - " + fileName);
 
                 if (fileUri != null) {
                     try (OutputStream os = resolver.openOutputStream(fileUri)) {
