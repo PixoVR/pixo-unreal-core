@@ -32,6 +32,7 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
 		UninstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_UninstallApplication", "(Ljava/lang/String;)Z", false);
 		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
+		GetDeviceSerialNumberFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetDeviceSerialNumber", "()Ljava/lang/String;", false);
 	
 		DoesSharedFileExistsFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_FileExists", "(Ljava/lang/String;)Z", false);
 		WriteSharedFileFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_WriteFileToSharedStorage", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false);
@@ -262,6 +263,22 @@ void UPixoLauncherSubsystem::SetMockDownloader(UClass* MockClass)
 #if PLATFORM_WINDOWS
 	MockDownloaderClass = MockClass;
 #endif
+}
+
+FString UPixoLauncherSubsystem::GetDeviceSerialNumber()
+{
+	FString ReturnedExtraValue = FString("");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto JavaKeyValue = (jstring)FJavaWrapper::CallObjectMethod(Env, FJavaWrapper::GameActivityThis, GetDeviceSerialNumberFunction);
+		ReturnedExtraValue = FJavaHelper::FStringFromLocalRef(Env, JavaKeyValue);
+	}
+	Log("Android UPixoLauncherSubsystem::GetDeviceSerialNumber: %s", *ReturnedExtraValue);
+#else
+       ReturnedExtraValue = TEXT("");
+#endif
+	return ReturnedExtraValue;
 }
 
 bool UPixoLauncherSubsystem::UsesMocker()
