@@ -219,8 +219,8 @@
     <buildGradleAdditions>
         <insert>
             dependencies {
-            implementation 'org.apache.commons:commons-lang3:3.0'
-            implementation 'androidx.annotation:annotation:1.6.0' // Make sure this version is up to date
+                implementation 'org.apache.commons:commons-lang3:3.0'
+                implementation 'androidx.annotation:annotation:1.6.0' // Make sure this version is up to date
             }
         </insert>
         <if condition="bIsWaveVR">
@@ -616,7 +616,12 @@
                     } else {
                         contentValues.put(MediaStore.MediaColumns.DATA, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).getPath() + "/" + fileName);
                     }
-                    fileUri = resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), contentValues);
+                    try {
+                       fileUri = resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), contentValues);
+                    } catch (Exception e) {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to insert file into MediaStore", e);
+                        return null;
+                    }
                     android.util.Log.e(NEW_PLATFORM_TAG, "Looking to write file at " + fileUri);
                 }
                 
@@ -626,6 +631,7 @@
                     try (OutputStream os = resolver.openOutputStream(fileUri)) {
                         if (os != null) {
                             os.write(content.getBytes());
+                            os.close();
                             return fileUri.toString();
                         }
                     } catch (IOException e) {
@@ -645,8 +651,8 @@
                 if (fileUri != null) {
                     android.util.Log.e(NEW_PLATFORM_TAG, "Found the file.");
                     try (InputStream is = resolver.openInputStream(fileUri);
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
-                
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+                        
                         StringBuilder stringBuilder = new StringBuilder();
                         String line;
                         while ((line = reader.readLine()) != null) {
@@ -657,7 +663,9 @@
                         if (stringBuilder.length() > 0) {
                             stringBuilder.setLength(stringBuilder.length() - 1);
                         }
-                
+                        
+                        reader.close();
+                        is.close();
                         return stringBuilder.toString();
                     } catch (IOException e) {
                         android.util.Log.e(NEW_PLATFORM_TAG, "Failed to read file.");
