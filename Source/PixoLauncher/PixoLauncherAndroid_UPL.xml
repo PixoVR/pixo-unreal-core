@@ -187,16 +187,17 @@
 
     <gameActivityImportAdditions>
         <insert>
-            import com.managexr.getserialsample.*;
-            import com.Pixo.PixoPlatform.*;
-            import android.app.admin.DevicePolicyManager;
-            import android.content.ComponentName;
-            import android.Manifest.permission;
-            import android.content.ContentResolver;
-            import android.provider.MediaStore;
-            import android.database.Cursor;
-            import android.content.ContentValues;
-            import android.os.Environment;
+          import com.managexr.getserialsample.*;
+          import com.Pixo.PixoPlatform.*;
+          import android.app.admin.DevicePolicyManager;
+          import android.content.ComponentName;
+          import android.Manifest.permission;
+          import android.content.ContentResolver;
+          import android.provider.MediaStore;
+          import android.database.Cursor;
+          import android.content.ContentValues;
+          import android.os.Environment;
+          import android.content.ContentUris;
         </insert>
         <if condition="bIsWaveVR">
             <true>
@@ -558,86 +559,78 @@
             public boolean AndroidThunkJava_FileExists(String fileName) {
                 Context ApplicationContext = getApplicationContext();
                 ContentResolver resolver = ApplicationContext.getContentResolver();
-                Uri contentUri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                Uri contentUri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+
                 String[] projection = {MediaStore.MediaColumns._ID};
-                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=?";
-                String[] selectionArgs = {fileName};
+                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
+                String[] selectionArgs = { fileName, Environment.DIRECTORY_DOWNLOADS + "/" };
 
                 try (Cursor cursor = resolver.query(contentUri, projection, selection, selectionArgs, null)) {
-                    if(cursor != null) {
-                        return cursor.moveToFirst();
+                        if (cursor != null) 
+                        {
+                            return cursor.moveToFirst();
+                        }
                     }
-                }
-                return false;
+                    return false;
             }
 
-            public Uri getFileUri(String fileName) {
-                fileName = fileName + ".txt";
-                android.util.Log.e(NEW_PLATFORM_TAG, "getFileUri " + fileName);
-                Context ApplicationContext = getApplicationContext();
-                ContentResolver resolver = ApplicationContext.getContentResolver();
-                Uri contentUri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-                String[] projection = {MediaStore.MediaColumns._ID};
-                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=?";
-                String[] selectionArgs = {fileName};
+            private Uri getFileUri(String fileName) {
+                ContentResolver resolver = getApplicationContext().getContentResolver();
+                String fullFileName = fileName.endsWith(".txt") ? fileName : fileName + ".txt";
 
-                android.util.Log.e(NEW_PLATFORM_TAG, "Looking at directory " + contentUri.toString());
-                try (Cursor cursor = resolver.query(contentUri, projection, selection, selectionArgs, null)) {
-                    android.util.Log.e(NEW_PLATFORM_TAG, "Resolved the query.");
-                    if (cursor != null) {
-                        android.util.Log.e(NEW_PLATFORM_TAG, "Cursor is valid.");
-                        if(cursor.moveToFirst()) {
-                            android.util.Log.e(NEW_PLATFORM_TAG, "Moved to first in cursor.");
-                            int idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID);
-                            long id = cursor.getLong(idColumn);
-                            android.util.Log.e(NEW_PLATFORM_TAG, "Here is the uri: " + Uri.withAppendedPath(contentUri, String.valueOf(id)));
-                            return Uri.withAppendedPath(contentUri, String.valueOf(id));
-                        }
+                Uri collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
+                String[] selectionArgs = {fullFileName, Environment.DIRECTORY_DOWNLOADS + "/" };
+
+                try (Cursor cursor = resolver.query(collection, new String[]{MediaStore.MediaColumns._ID}, selection, selectionArgs, null)) {
+                    if (cursor != null &amp;&amp; cursor.moveToFirst()) 
+                    {
+                        int id = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID));
+                        return ContentUris.withAppendedId(collection, id);
                     }
                 }
                 return null;
             }
 
             public String AndroidThunkJava_WriteFileToSharedStorage(String fileName, String content) {
-                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunJava_WriteFileToSharedStorage " + fileName);
-                Context ApplicationContext = getApplicationContext();
-                ContentResolver resolver = ApplicationContext.getContentResolver();
-                Uri fileUri = getFileUri(fileName);
+                android.util.Log.e("UESharedStorage", "WriteFileToSharedStorage: " + fileName);
+                Context context = getApplicationContext();
+                ContentResolver resolver = context.getContentResolver();
+                String fullFileName = fileName.endsWith(".txt") ? fileName : fileName + ".txt";
+                Uri collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
 
-                if(fileUri == null)
+                // Deleting old file
+                Uri existingUri = getFileUri(fileName);
+                if (existingUri != null) 
                 {
-                    android.util.Log.e(NEW_PLATFORM_TAG, "No valid file uri found, creating a new one.");
-                    ContentValues contentValues = new ContentValues();
-                    contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
-                    contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS);
-                    } else {
-                        contentValues.put(MediaStore.MediaColumns.DATA, Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).getPath() + "/" + fileName);
-                    }
                     try {
-                       fileUri = resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), contentValues);
-                    } catch (Exception e) {
-                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to insert file into MediaStore", e);
-                        return null;
-                    }
-                    android.util.Log.e(NEW_PLATFORM_TAG, "Looking to write file at " + fileUri);
+                            resolver.delete(existingUri, null, null);
+                            android.util.Log.e("UESharedStorage", "Deleted existing file URI: " + existingUri);
+                        } catch (Exception e) {
+                            android.util.Log.e("UESharedStorage", "Failed to delete existing file", e);
+                            }
                 }
-                
-                android.util.Log.e(NEW_PLATFORM_TAG, "Writing to file " + fileUri.toString() + " at file name - " + fileName);
 
-                if (fileUri != null) {
-                    try (OutputStream os = resolver.openOutputStream(fileUri)) {
-                        if (os != null) {
-                            os.write(content.getBytes());
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fullFileName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+                Uri newUri = resolver.insert(collection, values);
+                if (newUri != null) 
+                {
+                    try (OutputStream os = resolver.openOutputStream(newUri, "w")) {
+                        if (os != null) 
+                        {
+                            os.write(content.getBytes(StandardCharsets.UTF_8));
+                            os.flush();
                             os.close();
-                            return fileUri.toString();
+                            android.util.Log.e("UESharedStorage", "Written file successfully: " + newUri.toString());
+                            return newUri.toString();
                         }
                     } catch (IOException e) {
-                        android.util.Log.d("PixoUtils", "Failed to write to file.");
-                        e.printStackTrace();
-                    }
+                        android.util.Log.e("UESharedStorage", "Error writing file", e);
+                        }
                 }
                 return null;
             }
@@ -648,25 +641,24 @@
                 ContentResolver resolver = ApplicationContext.getContentResolver();
                 Uri fileUri = getFileUri(fileName);
 
-                if (fileUri != null) {
+                if (fileUri != null) 
+                {
                     android.util.Log.e(NEW_PLATFORM_TAG, "Found the file.");
-                    try (InputStream is = resolver.openInputStream(fileUri);
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
-                        
+                    try (InputStream is = resolver.openInputStream(fileUri); BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
                         StringBuilder stringBuilder = new StringBuilder();
                         String line;
                         while ((line = reader.readLine()) != null) {
-                            stringBuilder.append(line).append("\n");
+                        stringBuilder.append(line).append("\n");
                         }
-                
-                        // Remove the last newline if it exists
-                        if (stringBuilder.length() > 0) {
-                            stringBuilder.setLength(stringBuilder.length() - 1);
-                        }
-                        
-                        reader.close();
-                        is.close();
-                        return stringBuilder.toString();
+
+                    // Remove the last newline if it exists
+                    if (stringBuilder.length() > 0) 
+                    {
+                        stringBuilder.setLength(stringBuilder.length() - 1);
+                    }
+                    is.close();
+                    reader.close();
+                    return stringBuilder.toString();
                     } catch (IOException e) {
                         android.util.Log.e(NEW_PLATFORM_TAG, "Failed to read file.");
                         e.printStackTrace();
@@ -681,29 +673,27 @@
                 ContentResolver resolver = ApplicationContext.getContentResolver();
                 Uri fileUri = getFileUri(fileName);
 
-                if (fileUri != null) {
+                if (fileUri != null) 
+                {
                     android.util.Log.e(NEW_PLATFORM_TAG, "Found the file.");
                     try {
-                        // For Android 10 (API 29) and above
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            // Delete the file using the file's content URI
+                        return resolver.delete(fileUri, null, null) > 0;
+                    } else {
+                        if (ApplicationContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) 
+                        {
                             return resolver.delete(fileUri, null, null) > 0;
                         } else {
-                            // For Android 9 (Pie) and below
-                            // Check if we have permission to delete the file
-                            if (ApplicationContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                    == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                                return resolver.delete(fileUri, null, null) > 0;
-                            } else {
-                                throw new SecurityException("Permission WRITE_EXTERNAL_STORAGE is required to delete files on Android 9 and below.");
-                            }
+                            throw new SecurityException("WRITE_EXTERNAL_STORAGE permission required for Android 9 and below.");
                         }
+                    }
                     } catch (SecurityException e) {
                         e.printStackTrace();
                         return false;
                     }
                 }
-                return false; // File not found
+                return false;
             }
             
             public String getSerialNumber() 
