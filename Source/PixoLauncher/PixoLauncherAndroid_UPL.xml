@@ -624,6 +624,7 @@
                         {
                             os.write(content.getBytes(StandardCharsets.UTF_8));
                             os.flush();
+                            os.close();
                             android.util.Log.e("UESharedStorage", "Written file successfully: " + newUri.toString());
                             return newUri.toString();
                         }
@@ -655,7 +656,8 @@
                     {
                         stringBuilder.setLength(stringBuilder.length() - 1);
                     }
-
+                    is.close();
+                    reader.close();
                     return stringBuilder.toString();
                     } catch (IOException e) {
                         android.util.Log.e(NEW_PLATFORM_TAG, "Failed to read file.");
