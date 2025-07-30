@@ -777,16 +777,16 @@
     <gameActivityOnCreateAdditions>
         <insert>
             DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.PixoHub");
-            if (PermissionHelper.checkPermission("android.permission.QUERY_ALL_PACKAGES") == false) {
-            String[] permissions = {"android.permission.QUERY_ALL_PACKAGES"};
-            PermissionHelper.acquirePermissions(permissions);
-            Log.debug("GAOCA: Acquired query all packages permission.");
-            }
+            //if (PermissionHelper.checkPermission("android.permission.QUERY_ALL_PACKAGES") == false) {
+            //  String[] permissions = {"android.permission.QUERY_ALL_PACKAGES"};
+            //  PermissionHelper.acquirePermissions(permissions);
+            //  Log.debug("GAOCA: Acquired query all packages permission.");
+            //}
 
             if (PermissionHelper.checkPermission("android.permission.ACCESS_WIFI_STATE") == false) {
-            String[] permissions = {"android.permission.ACCESS_WIFI_STATE"};
-            PermissionHelper.acquirePermissions(permissions);
-            Log.debug("GAOCA: Acquired access wifi state permission.");
+                String[] permissions = {"android.permission.ACCESS_WIFI_STATE"};
+                PermissionHelper.acquirePermissions(permissions);
+                Log.debug("GAOCA: Acquired access wifi state permission.");
             }
 
             MXRAdminAppMessenger mxrAdminAppMessenger = new MXRAdminAppMessenger(this);
