@@ -252,6 +252,21 @@
                 </insert>
             </true>
         </if>
+        <if condition="bIsOther">
+            <true>
+                <insert>
+                    <![CDATA[
+                        configurations.all {
+                            resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+                                if (details.requested.group == 'org.jetbrains.kotlin') {
+                                    details.useVersion '1.8.0'
+                                }
+                            }
+                        }
+                    ]]>
+                </insert>
+            </true>
+        </if>
     </buildGradleAdditions>
 
     <gameActivityClassAdditions>
