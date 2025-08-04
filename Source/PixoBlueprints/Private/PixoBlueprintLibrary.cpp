@@ -15,27 +15,32 @@ float UPixoBlueprintLibrary::PixoPlatformSampleFunction(float Param)
 	return Param;
 }
 
-bool UPixoBlueprintLibrary::CompareVersionStrings(const FString& VersionStringA, const FString& VersionStringB)
+bool UPixoBlueprintLibrary::CompareVersionStrings(const FString& TargetVersion, const FString& CompareVersion)
 {
 	TArray<FString> VersionA;
 	TArray<FString> VersionB;
 
-	VersionStringA.ParseIntoArray(VersionA, TEXT("."));
-	VersionStringB.ParseIntoArray(VersionB, TEXT("."));
+	TargetVersion.ParseIntoArray(VersionA, TEXT("."));
+	CompareVersion.ParseIntoArray(VersionB, TEXT("."));
 
-	for (int i = 0; i < VersionA.Num() && i < VersionB.Num(); ++i)
+	int MaxLength = FMath::Max(VersionA.Num(), VersionB.Num());
+
+	for (int i = 0; i < MaxLength; ++i)
 	{
-		int NumberA = FCString::Atoi(*VersionA[i]);
-		int NumberB = FCString::Atoi(*VersionB[i]);
+		int NumberA = (i < VersionA.Num()) ? FCString::Atoi(*VersionA[i]) : 0;
+		int NumberB = (i < VersionB.Num()) ? FCString::Atoi(*VersionB[i]) : 0;
 
-		if (NumberA != NumberB)
+		if (NumberA < NumberB)
 		{
-			return NumberA > NumberB;
+			return true;  // update required
+		}
+		else if (NumberA > NumberB)
+		{
+			return false; // target is newer, no update needed
 		}
 	}
 
-	// If all parts are equal, return based on the number of parts
-	return VersionA.Num() >= VersionB.Num();
+	return false; // versions are equal
 }
 
 bool UPixoBlueprintLibrary::SaveLogin(UObject* WorldContextObject, const FString& LoginFileName, const FString& Username, const FString& Password)
