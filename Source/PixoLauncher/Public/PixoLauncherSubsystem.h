@@ -82,6 +82,12 @@ public:
 
 	virtual void Deinitialize() override;
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
+	void OutputAllInstalledPackages();
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	void AndroidLog(const FString& Log);
+
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool IsApplicationInstalled(const FString& ApplicationName);
 	
@@ -129,6 +135,8 @@ public:
 
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
+	jmethodID LogAllPackagesFunction;
+	jmethodID AndroidLogFunction;
 	jmethodID LaunchApplicationFunction;
 	jmethodID IsApplicationInstalledFunction;
 	jmethodID GetIntentDataFunction;

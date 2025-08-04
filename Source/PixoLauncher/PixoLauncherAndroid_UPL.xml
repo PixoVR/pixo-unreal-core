@@ -372,6 +372,26 @@
                 
                 return VersionName;
             }
+            
+            public boolean AndroidThunkJava_PixoIsPackageInstalled(String packagename)
+	        {
+                android.util.Log.e(NEW_PLATFORM_TAG, "PixoIsPackageInstalled");
+                boolean isPackageInstalled = PixoUtilities.isPackageInstalled(getApplicationContext(), packagename);
+                if(isPackageInstalled) {
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Package was installed.");
+                }
+                else {
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Package was NOT installed.");
+                }
+                
+                return isPackageInstalled;
+            }
+            
+            public void AndroidThunkJava_LogAllPackages()
+            {
+                android.util.Log.e(NEW_PLATFORM_TAG, "LogAllPackages");
+                PixoUtilities.logAllPackages(getApplicationContext());
+            }
 
             public boolean AndroidThunkJava_Launch(String packageName, String[] extraKey, String[] extraValue)
 			{

@@ -24,9 +24,11 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
-		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsPackageInstalled", "(Ljava/lang/String;)Z", false);
+		LogAllPackagesFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_LogAllPackages", "()V", false);
+		IsApplicationInstalledFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_PixoIsPackageInstalled", "(Ljava/lang/String;)Z", false);
 		LaunchApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_Launch", "(Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)Z", false);
 		LaunchURLFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_OpenURL", "(Ljava/lang/String;)V", false);
+		AndroidLogFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_Log", "(Ljava/lang/String;)V", false);
 		GetIntentDataFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetIntentData", "()Ljava/lang/String;", false);
 		GetApplicationExtraFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationExtra", "(Ljava/lang/String;)Ljava/lang/String;", false);
 		InstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_InstallApplication", "(Ljava/lang/String;Ljava/lang/String;)Z", false);
@@ -52,16 +54,45 @@ UPixoLauncherSubsystem* UPixoLauncherSubsystem::GetInstance()
 	return SubsystemInstance;
 }
 
-bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationName)
+void UPixoLauncherSubsystem::OutputAllInstalledPackages()
 {
-	bool bResult = false;
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
 	{
-		auto PackageNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
-		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, FJavaWrapper::AndroidThunkJava_IsPackageInstalled, *PackageNameArg);
+		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LogAllPackagesFunction);
 	}
 
+	Log("UPixoLauncherSubsystem::OutputAllInstalledPackages");
+#endif
+}
+
+void UPixoLauncherSubsystem::AndroidLog(const FString& Log)
+{
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto LogArg = FJavaHelper::ToJavaString(Env, Log);
+		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, AndroidLogFunction, *LogArg);
+	}
+
+	Log("UPixoLauncherSubsystem::AndroidLog: %s", *Log);
+#endif
+}
+
+bool UPixoLauncherSubsystem::IsApplicationInstalled(const FString& ApplicationName)
+{
+	bool bResult = false;
+	AndroidLog("Checking if application is installed.");
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		AndroidLog("Found a valid environment.");
+		auto PackageNameArg = FJavaHelper::ToJavaString(Env, ApplicationName);
+		bResult = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, IsApplicationInstalledFunction, *PackageNameArg);
+		//FJavaWrapper::AndroidThunkJava_IsPackageInstalled
+	}
+
+	AndroidLog("UPixoLauncherSubsystem::IsApplicationInstalledFunction");
 	Log("UPixoLauncherSubsystem::IsApplicationInstalledFunction: %d", bResult);
 #endif
 	return bResult;
