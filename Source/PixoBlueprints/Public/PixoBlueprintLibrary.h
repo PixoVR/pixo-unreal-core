@@ -67,8 +67,8 @@ class UPixoBlueprintLibrary : public UBlueprintFunctionLibrary
 	 * @param VersionStringB Second version
 	 * @return True if first version is bigger or equal
 	 */
-	UFUNCTION(BlueprintCallable, BlueprintPure, meta = (DisplayName = "Compare Version Strings"), Category = "PixoVR")
-	static bool CompareVersionStrings(const FString& VersionStringA, const FString& VersionStringB);
+	UFUNCTION(BlueprintCallable, BlueprintPure, meta = (DisplayName = "IsVersionUpdateRequired"), Category = "PixoVR")
+	static bool CompareVersionStrings(const FString& TargetVersion, const FString& CompareVersion);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Extra", meta = (WorldContext = "WorldContextObject"))
 	static bool SaveLogin(UObject* WorldContextObject, const FString& LoginFileName, const FString& Username, const FString& Password);
