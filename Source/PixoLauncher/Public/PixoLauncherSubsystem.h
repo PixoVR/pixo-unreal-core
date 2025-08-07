@@ -134,7 +134,7 @@ public:
 	FString GetDeviceSerialNumber();
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	bool IsDeviceOwnedByManageXR();
+	bool HasInstalledDeviceOwner();
 
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;

@@ -313,7 +313,7 @@ FString UPixoLauncherSubsystem::GetDeviceSerialNumber()
 	return ReturnedExtraValue;
 }
 
-bool UPixoLauncherSubsystem::IsDeviceOwnedByManageXR()
+bool UPixoLauncherSubsystem::HasInstalledDeviceOwner()
 {
 #if PLATFORM_ANDROID
 	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
