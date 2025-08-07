@@ -133,6 +133,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	FString GetDeviceSerialNumber();
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool HasInstalledDeviceOwner();
+
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
 	jmethodID LogAllPackagesFunction;
@@ -150,6 +153,7 @@ public:
 	jmethodID ReadSharedFileFunction;
 	jmethodID DeleteSharedFileFunction;
 	jmethodID GetDeviceSerialNumberFunction;
+	jmethodID GetIsDeviceManagedByManageXRFunction;
 #elif PLATFORM_WINDOWS
 	UClass* MockDownloaderClass;
 #endif

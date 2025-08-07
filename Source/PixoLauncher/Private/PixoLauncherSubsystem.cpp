@@ -35,6 +35,7 @@ void UPixoLauncherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		UninstallApplicationFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_UninstallApplication", "(Ljava/lang/String;)Z", false);
 		GetApplicationVersionNameFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetApplicationVersionName", "(Ljava/lang/String;)Ljava/lang/String;", false);
 		GetDeviceSerialNumberFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_GetDeviceSerialNumber", "()Ljava/lang/String;", false);
+		GetIsDeviceManagedByManageXRFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_IsDeviceOwner", "()Z", false);
 	
 		DoesSharedFileExistsFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_FileExists", "(Ljava/lang/String;)Z", false);
 		WriteSharedFileFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_WriteFileToSharedStorage", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false);
@@ -310,6 +311,18 @@ FString UPixoLauncherSubsystem::GetDeviceSerialNumber()
        ReturnedExtraValue = TEXT("");
 #endif
 	return ReturnedExtraValue;
+}
+
+bool UPixoLauncherSubsystem::HasInstalledDeviceOwner()
+{
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		jboolean bIsDeviceOwned = FJavaWrapper::CallBooleanMethod(Env, FJavaWrapper::GameActivityThis, GetIsDeviceManagedByManageXRFunction);
+		return bIsDeviceOwned == JNI_TRUE;
+	}
+#endif
+	return false;
 }
 
 bool UPixoLauncherSubsystem::UsesMocker()
