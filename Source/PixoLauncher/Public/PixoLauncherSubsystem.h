@@ -133,7 +133,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	FString GetDeviceSerialNumber();
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	UFUNCTION(BlueprintPure, Category = "PixoVR|Launcher")
 	bool HasInstalledDeviceOwner();
 
 #if PLATFORM_ANDROID
