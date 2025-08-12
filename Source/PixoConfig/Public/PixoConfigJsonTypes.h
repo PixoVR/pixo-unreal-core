@@ -226,3 +226,15 @@ struct PIXOCONFIG_API FPLoginData : public FJsonable
 		}
 	}
 };
+
+USTRUCT(BlueprintType)
+struct PIXOCONFIG_API FPOneTimePasscode
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|One Time Passcode")
+	FString Code;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|One Time Passcode")
+	FDateTime ExpirationTime;
+};
