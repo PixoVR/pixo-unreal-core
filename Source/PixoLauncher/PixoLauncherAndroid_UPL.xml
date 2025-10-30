@@ -919,7 +919,7 @@
                                 String configPackCode = CustomizedService.getConfigPackRecognitionCode();
                                 android.util.Log.e(NEW_PLATFORM_TAG, "Recognition code: " + configPackCode);
                                 if(configPackCode == null || configPackCode.isEmpty()) {
-                                    android.util.Log.e(NEW_PLATFORM_TAG, "Importing config pack.");
+                                    android.util.Log.e(NEW_PLATFORM_TAG, "aaaaImporting config pack.");
                                     ImportConfigurationPackages();
                                 }
                             }

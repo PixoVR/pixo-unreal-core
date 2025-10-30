@@ -48,13 +48,8 @@ UPixoConfigSettings* UPConfigLibrary::GetCurrentConfiguration()
 
 FString UPConfigLibrary::GetCurrentPlatform()
 {
-	const FString DeviceName = UHeadMountedDisplayFunctionLibrary::GetHMDDeviceName().ToString();
-
-#if PLATFORM_ANDROID
-	const FString DeviceModel = FAndroidMisc::GetDeviceModel();
-#else
-	const FString DeviceModel = CurrentModel;
-#endif
+	const FString DeviceName = GetHMDDeviceName();
+	const FString DeviceModel = GetHMDDeviceModel();
 
 	UE_LOG(LogTemp, Log, TEXT("UPConfigLibrary::GetCurrentPlatform: DeviceName: %s, DeviceModel: %s"), *DeviceName, *DeviceModel);
 
@@ -135,5 +130,9 @@ FString UPConfigLibrary::GetHMDDeviceModel()
 
 FString UPConfigLibrary::GetHMDDeviceName()
 {
+#if PLATFORM_ANDROID
 	return UHeadMountedDisplayFunctionLibrary::GetHMDDeviceName().ToString();
+#else
+	return CurrentDevice;
+#endif
 }
