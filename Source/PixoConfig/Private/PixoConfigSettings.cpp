@@ -140,7 +140,7 @@ void UPixoConfigSettings::PostEditChangeProperty(FPropertyChangedEvent& Property
 				{
 					if (!PixoConfigSubsystem->GetSettingsFromRegion(ConfigSection))
 					{
-						Error("\"%s\" is an invalid configuration section.");
+						Error("\"%s\" is an invalid configuration section.", *ConfigSection);
 					}
 				}
 			}

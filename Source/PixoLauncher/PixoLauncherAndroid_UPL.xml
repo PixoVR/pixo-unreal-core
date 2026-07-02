@@ -162,12 +162,19 @@
                 </addElements>
             </false>
         </if>
-        <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
-        <loopElements tag="activity">
+		<if condition="bIsPico">
+			<false>
+				<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+			</false>
+		</if>
+		<loopElements tag="activity">
 			<setStringFromAttribute result="activityName" tag="$" name="android:name"/>
             <setBoolIsEqual result="bGameActivity" arg1="$S(activityName)" arg2="com.epicgames.unreal.GameActivity"/>
 		    <if condition="bGameActivity">
 			    <true>
+					<addElements tag="intent-filter" once="true">
+						<category android:name="pvr.intent.category.VR" />
+					</addElements>
                     <setElement result="DataElement" value="data" />
 				    <addAttribute tag="$DataElement" name="android:scheme" value="pixovr" />
 				    <addAttribute tag="$DataElement" name="android:host" value="$S(HostString)" />
@@ -247,7 +254,7 @@
                     }
                     
                     dependencies {
-                        api'com.picoxr.tobservice:tobservicelib:4.3.18'
+                        implementation "com.picoxr.tobservice:tobservicelib:4.3.18"
                     }
                 </insert>
             </true>
@@ -376,13 +383,13 @@
             
             public boolean AndroidThunkJava_PixoIsPackageInstalled(String packagename)
 	        {
-                android.util.Log.e(NEW_PLATFORM_TAG, "PixoIsPackageInstalled");
+                android.util.Log.e(NEW_PLATFORM_TAG, String.format("PixoIsPackageInstalled %s", packagename));
                 boolean isPackageInstalled = PixoUtilities.isPackageInstalled(getApplicationContext(), packagename);
                 if(isPackageInstalled) {
-                    android.util.Log.e(NEW_PLATFORM_TAG, "Package was installed.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, String.format("Package %s was installed.", packagename));
                 }
                 else {
-                    android.util.Log.e(NEW_PLATFORM_TAG, "Package was NOT installed.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, String.format("Package %s was NOT installed.", packagename));
                 }
                 
                 return isPackageInstalled;

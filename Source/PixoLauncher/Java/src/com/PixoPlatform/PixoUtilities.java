@@ -50,7 +50,7 @@ public class PixoUtilities {
 
     public static boolean isPackageInstalled(final Context context, String packagename)
 	{
-        Log.e(TAG, "Checking if " + packagename + " is installed.");
+        Log.e(TAG, "IsPackageInstalled - Checking if " + packagename + " is installed.");
 
         try
         {
