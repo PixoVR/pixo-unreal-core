@@ -13,7 +13,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integer> {
-    protected static final String TAG = "PVRM";
+    protected static final String TAG = "PixoAsyncMoveFile";
     Context AppContext = null;
 	PixoItemPackage TargetItemPackage = null;
 
@@ -29,21 +29,35 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
 		this.TargetItemPackage = InItemPackages[0];
         try {
             if(TargetItemPackage.ItemFiles.size() >= 2) {
-
+                Log.e(TAG, "More than 1 file, moving files.");
                 int ItemIndex = 0;
                 for(String ItemFile : TargetItemPackage.ItemFiles) {
-                    
-                    if(ItemIndex < 1) {
+                    if(ItemFile == null) {
                         ItemIndex += 1;
                         continue;
                     }
 
-                    moveTargetFile(TargetItemPackage.PackageName, ItemFile);
+                    Log.e(TAG, "File is not null.");
+
+                    if(ItemIndex < 1) {
+                        Log.e(TAG, "First file is skipped.");
+                        ItemIndex += 1;
+                        continue;
+                    }
+
+                    try {
+                        Log.e(TAG, "Moving item file " + ItemFile + " for package " + TargetItemPackage.PackageName);
+                        moveTargetFile(TargetItemPackage.PackageName, ItemFile);
+                    }
+                    catch(Exception e) {
+                        Log.e(TAG, "File error occurred, ignoring file " + ItemFile);
+                        e.printStackTrace();
+                    }
                     ItemIndex += 1;
                 }
             }
             return 0;
-        } catch (IOException e) {
+        } catch (Exception e) {
             PixoEventNotifier.getInstance().InstallationFailed(TargetItemPackage.PackageName);
             e.printStackTrace();
         }
@@ -69,26 +83,36 @@ public class PixoAsyncMoveFile extends AsyncTask<PixoItemPackage, Integer, Integ
         // Will be fired when publishProgress() is called.
     }
 
-    public boolean moveTargetFile(String InPackageName, String InTargetFile) throws IOException {
-        File TargetFile = new File(InTargetFile);
-        File DestinationFile = new File(Environment.getExternalStorageDirectory() + "/Android/obb/" + InPackageName + "/" + TargetFile.getName());
+    public boolean moveTargetFile(String InPackageName, String InTargetFile) throws Exception {
 
-        File DestinationFileParent = new File(DestinationFile.getParent());
-        boolean DestinationDirectoryCreated = true;
-        if(!DestinationFileParent.exists()) {
-            DestinationDirectoryCreated = DestinationFileParent.mkdir();
-        }
+        try {
+            File TargetFile = new File(InTargetFile);
+            File DestinationFile = new File(Environment.getExternalStorageDirectory() + "/Android/obb/" + InPackageName + "/" + TargetFile.getName());
 
-        if(!DestinationDirectoryCreated) {
-            return false;
-        }
+            Log.e(TAG, "Attempting to Move target file: " + InTargetFile + " to new destination: " + DestinationFile.getParent());
 
-        Log.e(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
-        if(!TargetFile.renameTo(DestinationFile)) {
-            if(!moveFile(TargetFile, DestinationFile)) {
-                Log.d(TAG, "Failed to move OBB file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+            File DestinationFileParent = new File(DestinationFile.getParent());
+            boolean DestinationDirectoryCreated = true;
+            if(!DestinationFileParent.exists()) {
+                DestinationDirectoryCreated = DestinationFileParent.mkdirs();
+            }
+
+            if(!DestinationDirectoryCreated) {
+                Log.e(TAG, "Failed to create directory.");
                 return false;
             }
+
+            Log.e(TAG, "Moving target file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+            if(!TargetFile.renameTo(DestinationFile)) {
+                if(!moveFile(TargetFile, DestinationFile)) {
+                    Log.d(TAG, "Failed to move OBB file: " + InTargetFile + " to new destination: " + DestinationFile.getAbsolutePath());
+                    return false;
+                }
+            }
+        }
+        catch(Exception e) {
+            Log.e(TAG, e.toString());
+            throw new Exception(e);
         }
 
         return true;

@@ -32,10 +32,10 @@ struct FDownloadPackageData
 	FString DisplayName;
 
 	UPROPERTY(BlueprintReadWrite)
-	EInstallState State;
+	EInstallState State = EInstallState::Waiting;
 
 	UPROPERTY(BlueprintReadWrite)
-	float Progress;
+	float Progress = 0.0f;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FDownloadManagerInstallUpdate, const FString&, Name, const FString&, DisplayName, EInstallState, State, float, Progress);

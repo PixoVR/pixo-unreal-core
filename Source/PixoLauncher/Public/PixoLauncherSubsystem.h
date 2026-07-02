@@ -71,7 +71,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FStaticLauncherUninstallationFailed, const F
 		specific version of that class to call against.
  */
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Launcher")
-class UPixoLauncherSubsystem : public UEngineSubsystem
+class PIXOLAUNCHER_API UPixoLauncherSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
 
@@ -82,11 +82,17 @@ public:
 
 	virtual void Deinitialize() override;
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
+	void OutputAllInstalledPackages();
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	void AndroidLog(const FString& Log);
+
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool IsApplicationInstalled(const FString& ApplicationName);
 	
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
-	bool LaunchApplication(const FString& ApplicationName, const FString& ExtraKey, const FString& ExtraValue);
+	bool LaunchApplication(const FString& ApplicationName, const TArray<FString>& ExtraKey, const TArray<FString>& ExtraValue);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	void LaunchURL(const FString& URL);
@@ -106,15 +112,34 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
 	bool UninstallApplication(UObject* WorldContextObject, const FString& ApkName);
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
-	void SetMockDownloader(UClass* MockClass);
-
 	UFUNCTION(BlueprintPure, Category = "PixoVR|Launcher|Debug")
 	bool UsesMocker();
 
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool DoesSharedFileExist(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString WriteSharedFile(const FString& FileName, const FString& FileContent);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString ReadSharedFile(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	bool DeleteSharedFileExist(const FString& FileName);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher|Debug")
+	void SetMockDownloader(UClass* MockClass);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Launcher")
+	FString GetDeviceSerialNumber();
+
+	UFUNCTION(BlueprintPure, Category = "PixoVR|Launcher")
+	bool HasInstalledDeviceOwner();
 
 #if PLATFORM_ANDROID
 	jclass PlatformClassID;
+	jmethodID LogAllPackagesFunction;
+	jmethodID AndroidLogFunction;
 	jmethodID LaunchApplicationFunction;
 	jmethodID IsApplicationInstalledFunction;
 	jmethodID GetIntentDataFunction;
@@ -123,6 +148,12 @@ public:
 	jmethodID UninstallApplicationFunction;
 	jmethodID LaunchURLFunction;
 	jmethodID GetApplicationVersionNameFunction;
+	jmethodID DoesSharedFileExistsFunction;
+	jmethodID WriteSharedFileFunction;
+	jmethodID ReadSharedFileFunction;
+	jmethodID DeleteSharedFileFunction;
+	jmethodID GetDeviceSerialNumberFunction;
+	jmethodID GetIsDeviceManagedByManageXRFunction;
 #elif PLATFORM_WINDOWS
 	UClass* MockDownloaderClass;
 #endif

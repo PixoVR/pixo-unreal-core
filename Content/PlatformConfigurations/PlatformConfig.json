@@ -10,7 +10,7 @@
         "platform_url": "https://modules.apex.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/modules?platform={platform}"
+        "module_list_url": "{platform_url}/modules?model={model}&name={name}&platform={platform}"
       },
       "multiplayer": {
         "matchmaker_url": "wss://apex.pixovr.com/matchmaking/matchmake"
@@ -33,7 +33,7 @@
         "platform_url": "https://modules.apex.stage.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/modules?platform={platform}"
+        "module_list_url": "{platform_url}/modules?model={model}&name={name}&platform={platform}"
       },
       "multiplayer": {
         "matchmaker_url": "wss://apex.stage.pixovr.com/matchmaking/matchmake"
@@ -56,7 +56,7 @@
         "platform_url": "https://modules.apex.dev.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/modules?platform={platform}"
+        "module_list_url": "{platform_url}/modules?model={model}&name={name}&platform={platform}"
       },
       "multiplayer": {
         "matchmaker_url": "wss://apex.dev.pixovr.com/matchmaking/matchmake"
@@ -79,7 +79,7 @@
         "platform_url": "https://saudi.modules.apex.pixovr.com"
       },
       "extended_platform": {
-        "module_list_url": "{platform_url}/modules?platform={platform}"
+        "module_list_url": "{platform_url}/modules?model={model}&name={name}&platform={platform}"
       },
       "multiplayer": {
         "matchmaker_url": "wss://saudi.apex.pixovr.com/matchmaking/matchmake"

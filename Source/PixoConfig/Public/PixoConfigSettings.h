@@ -18,6 +18,8 @@ namespace ETargetHeadset
 		Other,
 		HtcFocus UMETA(DisplayName = "HTC Focus 3"),
 		Pico UMETA(DisplayName = "Pico Neo 3/4"),
+		HtcBusiness UMETA(DisplayName = "HTC Focus 3 - Business+"),
+		Quest UMETA(DisplayName = "Meta Quest"),
 	};
 }
 

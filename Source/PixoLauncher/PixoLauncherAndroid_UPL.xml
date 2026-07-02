@@ -6,8 +6,11 @@
         <setStringFromProperty result="HeadsetType" ini="Game" section="/Script/PixoConfig.PixoConfigSettings" property="HeadsetType" default="Other"/>
         <setStringFromProperty result="HostString" ini="Engine" section="/Script/AndroidRuntimeSettings.AndroidRuntimeSettings" property="PackageName" default="com.pixovr.blank"/>
         <setBoolIsEqual result="bIsOther" arg1="$S(HeadsetType)" arg2="Other"/>
+        <setBoolIsEqual result="bIsQuest" arg1="$S(HeadsetType)" arg2="Quest"/>
         <setBoolIsEqual result="bIsWaveVR" arg1="$S(HeadsetType)" arg2="HtcFocus"/>
         <setBoolIsEqual result="bIsPico" arg1="$S(HeadsetType)" arg2="Pico"/>
+        <setBoolIsEqual result="bIsHTCBusiness" arg1="$S(HeadsetType)" arg2="HtcBusiness"/>
+        <setBoolOr result="bIsHTC" arg1="$B(bIsHTCBusiness)" arg2="$B(bIsWaveVR)"/>
         <log text="$S(HeadsetType)"/>
         <log text="$S(HostString)"/>
     </init>
@@ -17,6 +20,18 @@
         <copyDir src="$S(PluginDir)/Java" dst="$S(BuildDir)" />
         <if condition="bIsOther">
             <log text="Copying default files."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsQuest">
+            <log text="Copying default files."/>
+            <true>
+                <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
+            </true>
+        </if>
+        <if condition="bIsHTCBusiness">
+            <log text="Copying default for HTC Business files."/>
             <true>
                 <copyDir src="$S(PluginDir)/Other" dst="$S(BuildDir)" />
             </true>
@@ -36,8 +51,14 @@
     </prebuildCopies>
 
     <proguardAdditions>
-        <insert>
-        </insert>
+        <if condition="bIsWaveVR">
+            <true>
+                <insert>
+                    -keep class com.htc.customizedlib.** { *; }
+                    -keep class com.htc.protos.** { *; }
+                </insert>
+            </true>
+        </if>
     </proguardAdditions>
 
     <resourceCopies>
@@ -67,20 +88,24 @@
         <if condition="bIsPico">
             <true>
                 <log text="Copying aars for Pico headsets."/>
-                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.18.aar"
 			        dst="$S(BuildDir)/libs/tobservicelib.aar" />
-                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.2.aar"
+                <copyFile src="$S(PluginDir)/../../Libs/tobservicelib-release-4.3.18.aar"
 			        dst="$S(BuildDir)/libs/arm64-v8a/tobservicelib.aar" />
             </true>
         </if>
     </resourceCopies>
 
     <androidManifestUpdates>
+        <addAttribute tag="application" name="android:requestLegacyExternalStorage" value="true" />
         <addPermission android:name="com.htc.companionservice.permission.ACCESS_COMPANION_SERVICE" />
         <addPermission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
         <addPermission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <addPermission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-        <if condition="bIsOther">
+        <addPermission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+        <setBoolOr result="bIsReqInstall" arg1="$B(bIsOther)" arg2="$B(bIsHTCBusiness)"/>
+        <setBoolOr result="bIsReqInstall" arg1="$B(bIsReqInstall)" arg2="$B(bIsQuest)"/>
+        <if condition="bIsReqInstall">
             <true>
                 <addPermission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>        
                 <addPermission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
@@ -94,15 +119,62 @@
             <service android:name="com.Pixo.PixoPlatform.PixoDownloaderService" />
             <service android:name="com.Pixo.PixoPlatform.PixoInstallerService" />
             <service android:name="com.Pixo.PixoPlatform.PixoExtendedInstallService" />
-            <service android:name=".PackageInstallerStatusReceiver" android:exported="false" />
+            <receiver android:name="com.Pixo.PixoPlatform.PackageInstallerStatusReceiver" android:exported="true">
+                <intent-filter>
+                    <action android:name="PACKAGE_INSTALLED_ACTION" />
+                </intent-filter>
+            </receiver>
             <meta-data android:name="pico_advance_interface" android:value="0"/>
         </addElements>
-        <addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
-        <loopElements tag="activity">
+        <if condition="bIsQuest">
+            <true>
+                <addElements tag="application">
+                    <receiver
+                        android:name="com.Pixo.PixoPlatform.DeviceOwnerReceiver"
+                        android:description="@string/app_name"
+                        android:label="@string/app_name"
+                        android:permission="android.permission.BIND_DEVICE_ADMIN"
+                        android:exported="true">
+                        <meta-data
+                            android:name="android.app.device_admin"
+                            android:resource="@xml/device_owner_receiver" />
+                        <intent-filter>
+                            <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                        </intent-filter>
+                    </receiver>
+                </addElements>
+            </true>
+            <false>
+                <addElements tag="application">
+                    <receiver
+                        android:name="com.Pixo.PixoPlatform.DeviceOwnerReceiver"
+                        android:description="@string/app_name"
+                        android:label="@string/app_name"
+                        android:permission="android.permission.BIND_DEVICE_ADMIN"
+                        android:exported="true">
+                        <meta-data
+                                android:name="android.app.device_admin"
+                                android:resource="@xml/device_owner_receiver"/>
+                        <intent-filter>
+                            <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE"/>
+                        </intent-filter>
+                    </receiver>
+                </addElements>
+            </false>
+        </if>
+		<if condition="bIsPico">
+			<false>
+				<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+			</false>
+		</if>
+		<loopElements tag="activity">
 			<setStringFromAttribute result="activityName" tag="$" name="android:name"/>
             <setBoolIsEqual result="bGameActivity" arg1="$S(activityName)" arg2="com.epicgames.unreal.GameActivity"/>
 		    <if condition="bGameActivity">
 			    <true>
+					<addElements tag="intent-filter" once="true">
+						<category android:name="pvr.intent.category.VR" />
+					</addElements>
                     <setElement result="DataElement" value="data" />
 				    <addAttribute tag="$DataElement" name="android:scheme" value="pixovr" />
 				    <addAttribute tag="$DataElement" name="android:host" value="$S(HostString)" />
@@ -122,10 +194,17 @@
 
     <gameActivityImportAdditions>
         <insert>
-            import com.Pixo.PixoPlatform.*;
-            import android.app.admin.DevicePolicyManager;
-            import android.content.ComponentName;
-            import android.Manifest.permission;
+          import com.managexr.getserialsample.*;
+          import com.Pixo.PixoPlatform.*;
+          import android.app.admin.DevicePolicyManager;
+          import android.content.ComponentName;
+          import android.Manifest.permission;
+          import android.content.ContentResolver;
+          import android.provider.MediaStore;
+          import android.database.Cursor;
+          import android.content.ContentValues;
+          import android.os.Environment;
+          import android.content.ContentUris;
         </insert>
         <if condition="bIsWaveVR">
             <true>
@@ -146,6 +225,12 @@
     </gameActivityImportAdditions>
 
     <buildGradleAdditions>
+        <insert>
+            dependencies {
+                implementation 'org.apache.commons:commons-lang3:3.0'
+                implementation 'androidx.annotation:annotation:1.6.0' // Make sure this version is up to date
+            }
+        </insert>
         <if condition="bIsWaveVR">
             <true>
                 <insert>
@@ -169,32 +254,76 @@
                     }
                     
                     dependencies {
-                        api'com.picoxr.tobservice:tobservicelib:4.3.10'
+                        implementation "com.picoxr.tobservice:tobservicelib:4.3.18"
                     }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsOther">
+            <true>
+                <insert>
+                    <![CDATA[
+                        configurations.all {
+                            resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+                                if (details.requested.group == 'org.jetbrains.kotlin') {
+                                    details.useVersion '1.8.0'
+                                }
+                            }
+                        }
+                    ]]>
                 </insert>
             </true>
         </if>
     </buildGradleAdditions>
 
     <gameActivityClassAdditions>
+        <insert>
+            private static int HeadsetType = -1;
+            
+        </insert>
         <if condition="bIsOther">
             <true>
                 <insert>
-                    private static int HeadsetType = 0;
+                    static {
+                        HeadsetType = 0;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsWaveVR">
             <true>
                 <insert>
-                    private static int HeadsetType = 1;
+                    static {
+                        HeadsetType = 1;
+                    }
                 </insert>
             </true>
         </if>
         <if condition="bIsPico">
             <true>
                 <insert>
-                    private static int HeadsetType = 2;
+                    static {
+                        HeadsetType = 2;
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsHTCBusiness">
+            <true>
+                <insert>
+                    static {
+                        HeadsetType = 3;
+                    }
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsQuest">
+            <true>
+                <insert>
+                    private static final int ADMIN_REQUEST_CODE = 1;
+                    static {
+                        HeadsetType = 4;
+                    }
                 </insert>
             </true>
         </if>
@@ -202,30 +331,35 @@
         <insert>
             private final static String NEW_PLATFORM_TAG = "Pixo Launcher Android: ";
             private DevicePolicyManager HubDevicePolicyManager;
+            private String SerialNumber = "";
+            private boolean bIsDeviceOwner = false;
 
             private void checkDeviceOwnerPermission()
             {
-                Log.verbose(NEW_PLATFORM_TAG + "Package name is " + getPackageName());
+                android.util.Log.v(NEW_PLATFORM_TAG, "Package name is " + getPackageName());
                 if (HubDevicePolicyManager.isDeviceOwnerApp(getPackageName()))
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "This app is the device owner.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, "This app is the device owner.");
                 }
                 else
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "This app is NOT the device owner.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, "This app is NOT the device owner.");
                 }
             }
 
-            private void checkDeviceAdminEnabled(ComponentName admin)
+            private boolean checkDeviceAdminEnabled(ComponentName admin)
             {
                 if(HubDevicePolicyManager.isAdminActive(admin))
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Administration is active.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Administration is active.");
+                    return true;
                 }
                 else
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Administration is not active.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Administration is not active.");
                 }
+                
+                return false;
             }
             
             public String AndroidThunkJava_GetApplicationVersionName(String packageName)
@@ -241,91 +375,114 @@
                     VersionName = PackageInformation.versionName;
                 }
                 catch(Exception e) {
-                    Log.debug(NEW_PLATFORM_TAG + e.toString());
+                    android.util.Log.e(NEW_PLATFORM_TAG, e.toString());
                 }
                 
                 return VersionName;
             }
-
-            public boolean AndroidThunkJava_Launch(String packageName, String extraKey, String extraValue)
-            {
-                Log.debug(NEW_PLATFORM_TAG + " AndroidThunkJava_Launch");
-                Intent intent;
-                String intentAction = "";
-                String intentComponent = "";
-
-                int intentActionIndex = packageName.indexOf(":");
-                if (intentActionIndex >= 0)
-                {
-                    intentAction = packageName.substring(intentActionIndex + 1);
-                    packageName = packageName.substring(0, intentActionIndex);
-
-                    intentActionIndex = intentAction.indexOf(":");
-                    if (intentActionIndex >= 0)
-                    {
-                        intentComponent = intentAction.substring(intentActionIndex + 1);
-                        intentAction = intentAction.substring(0, intentActionIndex);
-                    }
+            
+            public boolean AndroidThunkJava_PixoIsPackageInstalled(String packagename)
+	        {
+                android.util.Log.e(NEW_PLATFORM_TAG, String.format("PixoIsPackageInstalled %s", packagename));
+                boolean isPackageInstalled = PixoUtilities.isPackageInstalled(getApplicationContext(), packagename);
+                if(isPackageInstalled) {
+                    android.util.Log.e(NEW_PLATFORM_TAG, String.format("Package %s was installed.", packagename));
                 }
-
-                if (!AndroidThunkJava_IsPackageInstalled(packageName))
-                {
-                    return false;
+                else {
+                    android.util.Log.e(NEW_PLATFORM_TAG, String.format("Package %s was NOT installed.", packagename));
                 }
-
-                if (intentAction.equals(""))
-                {
-                    Log.debug(NEW_PLATFORM_TAG + "Does not have intent!");
-
-                    intent = getPackageManager().getLaunchIntentForPackage(packageName);
-                    if (intent == null)
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    Log.debug(NEW_PLATFORM_TAG + "Has intent!");
-                    intent = new Intent(intentAction);
-                    if (intent == null)
-                    {
-                        return false;
-                    }
-                    intent.setPackage(packageName);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                }
-
-                if (!extraKey.equals(""))
-                {
-                    Log.debug(NEW_PLATFORM_TAG + extraKey + " - " + extraValue);
-                    intent.putExtra(extraKey, extraValue);
-                }
-
-                if (!intentComponent.equals(""))
-                {
-                    intent.setComponent(new android.content.ComponentName(packageName, intentComponent));
-                }
-
-                if (intent.resolveActivity(getPackageManager()) != null)
-                {
-                    startActivity(intent);
-                    AndroidThunkJava_ForceQuit();
-                    return true;
-                }
-
-                return false;
+                
+                return isPackageInstalled;
             }
+            
+            public void AndroidThunkJava_LogAllPackages()
+            {
+                android.util.Log.e(NEW_PLATFORM_TAG, "LogAllPackages");
+                PixoUtilities.logAllPackages(getApplicationContext());
+            }
+
+            public boolean AndroidThunkJava_Launch(String packageName, String[] extraKey, String[] extraValue)
+			{
+				android.util.Log.e(NEW_PLATFORM_TAG, " AndroidThunkJava_Launch");
+				Intent intent;
+				String intentAction = "";
+				String intentComponent = "";
+
+				int intentActionIndex = packageName.indexOf(":");
+				if (intentActionIndex >= 0)
+				{
+					intentAction = packageName.substring(intentActionIndex + 1);
+					packageName = packageName.substring(0, intentActionIndex);
+
+					intentActionIndex = intentAction.indexOf(":");
+					if (intentActionIndex >= 0)
+					{
+						intentComponent = intentAction.substring(intentActionIndex + 1);
+						intentAction = intentAction.substring(0, intentActionIndex);
+					}
+				}
+
+				if (!AndroidThunkJava_IsPackageInstalled(packageName))
+				{
+					return false;
+				}
+
+				if (intentAction.equals(""))
+				{
+					android.util.Log.e(NEW_PLATFORM_TAG, "Does not have intent!");
+                
+					intent = getPackageManager().getLaunchIntentForPackage(packageName);
+					if (intent == null)
+					{
+						return false;
+					}
+				}
+				else
+				{
+					android.util.Log.e(NEW_PLATFORM_TAG, "Has intent!");
+					intent = new Intent(intentAction);
+					if (intent == null)
+					{
+						return false;
+					}
+					intent.setPackage(packageName);
+					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				}
+
+				if (extraKey.length > 0)
+				{                
+                    for(int extraIndex = 0; extraKey.length > extraIndex; extraIndex++)
+                    {
+						android.util.Log.e(NEW_PLATFORM_TAG, extraKey[extraIndex] + " - " + extraValue[extraIndex]);
+						intent.putExtra(extraKey[extraIndex], extraValue[extraIndex]);
+                    }
+				}
+
+				if (!intentComponent.equals(""))
+				{
+					intent.setComponent(new android.content.ComponentName(packageName, intentComponent));
+				}
+
+				if (intent.resolveActivity(getPackageManager()) != null)
+				{
+					startActivity(intent);
+					AndroidThunkJava_ForceQuit();
+					return true;
+				}
+
+				return false;
+			}
             
             public void AndroidThunkJava_OpenURL(String URL)
             {
-                Log.debug("[JAVA} AndroidThunkJava_LaunchURL: URL = " + URL);
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: URL = " + URL);
                 if (!URL.contains("://"))
                 {
                     // add http:// if there isn't a scheme before a colon
                     if (!(URL.indexOf(":") >= 1))
                     {
                         URL = "http://" + URL;
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: corrected URL = " + URL);
+                        android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: corrected URL = " + URL);
                     }
                 }
                 try
@@ -334,30 +491,36 @@
                     BrowserIntent.addCategory(Intent.CATEGORY_BROWSABLE);
 
                     // open browser on its own task
-                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                    //BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
+                    BrowserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 
                     // make sure there is a web browser to handle the URL before trying to start activity (or may crash!)
                     if (BrowserIntent.resolveActivity(getPackageManager()) != null)
                     {
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Starting activity");
+                        android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Starting activity");
                         startActivity(BrowserIntent);
-                        AndroidThunkJava_ForceQuit();
+                        AndroidThunkJava_QuitApp();
                     }
                     else
                     {
-                        Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
+                        android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Could not find an application to receive the URL intent");
                     }
                 }
                 catch (Exception e)
                 {
-                    Log.debug("[JAVA} AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
+                    android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_LaunchURL: Failed with exception " + e.getMessage());
                 }
+            }
+            
+            public void AndroidThunkJava_QuitApp()
+            {
+                AndroidThunkJava_ForceQuit();
+                finishAndRemoveTask();
             }
             
             public String AndroidThunkJava_GetIntentData()
             {
-                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetIntentData");
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_GetIntentData");
                 Intent intent = getIntent();
                 String action = intent.getAction();
                 Uri data = intent.getData();
@@ -366,15 +529,15 @@
                 {
                     dataString = data.toString();
                 }
-                Log.debug(NEW_PLATFORM_TAG + "Data: " + dataString);
-                Log.debug(NEW_PLATFORM_TAG + "Action: " + action);
+                android.util.Log.e(NEW_PLATFORM_TAG, "Data: " + dataString);
+                android.util.Log.e(NEW_PLATFORM_TAG, "Action: " + action);
                 
                 return dataString;
             }
 
             public String AndroidThunkJava_GetApplicationExtra(String InExtraName)
             {
-                Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_GetApplicationExtra: " + InExtraName);
                 Intent AppIntent = getIntent();
                 Bundle AppExtras = AppIntent.getExtras();
 
@@ -382,9 +545,9 @@
 
                 if (AppExtras != null)
                 {
-                    Log.debug(NEW_PLATFORM_TAG + "Getting extras.");
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Getting extras.");
                     ExtraString = AppExtras.getString(InExtraName);
-                    Log.debug(NEW_PLATFORM_TAG + "Got extra as: " + ExtraString);
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Got extra as: " + ExtraString);
                 }
 
                 return ExtraString;
@@ -392,35 +555,206 @@
 
             public void AndroidThunkJava_Log(String Message)
             {
-                Log.debug(NEW_PLATFORM_TAG + Message);
+                android.util.Log.e(NEW_PLATFORM_TAG, Message);
             }
             
             public boolean AndroidThunkJava_InstallApplication(String PackageName, String URL)
             {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_InstallApplication " + PackageName);
                 Context ApplicationContext = getApplicationContext();
-				Log.debug(NEW_PLATFORM_TAG + "AndroidThunkJava_InstallApplication " + PackageName);
                 String outputDir;
                 if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     outputDir = ApplicationContext.getCacheDir().getAbsolutePath();
                 } else {
                     outputDir = ApplicationContext.getExternalCacheDir().getAbsolutePath();
                 }
-                Log.debug(NEW_PLATFORM_TAG + "Outputting to directory: " + outputDir);
-                Log.debug(NEW_PLATFORM_TAG + "Got download request");
+                android.util.Log.e(NEW_PLATFORM_TAG, "Outputting to directory: " + outputDir);
+                android.util.Log.e(NEW_PLATFORM_TAG, "Got download request");
                 PixoDownloader PackageDownloader = PixoDownloader.createDownloader(ApplicationContext, URL, PackageName, HeadsetType);
-                Log.debug(NEW_PLATFORM_TAG + "Starting download");
+                android.util.Log.e(NEW_PLATFORM_TAG, "Starting download");
                 PackageDownloader.startDownloadPackage();
                 return true;
             }
             
             public boolean AndroidThunkJava_UninstallApplication(String PackageName)
             {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_UninstallApplication " + PackageName);
                 Context ApplicationContext = getApplicationContext();
                 PixoInstaller APKInstaller = PixoInstaller.createInstaller(ApplicationContext, PackageName, null, HeadsetType);
                 APKInstaller.startUninstallPackage();
                 
                 return true;
             }
+            
+            public String AndroidThunkJava_GetAppFileLocation(String packageName) {
+                Context ApplicationContext = getApplicationContext();
+                try {
+                    PackageManager packageManager = ApplicationContext.getPackageManager();
+                    ApplicationInfo applicationInfo = packageManager.getApplicationInfo(packageName, 0);
+                    return applicationInfo.sourceDir;
+                } catch (PackageManager.NameNotFoundException e) {
+                    android.util.Log.d("PixoUtils", "Failed to get package location.");
+                    e.printStackTrace();
+                    return null;
+                }
+            }
+
+            public boolean AndroidThunkJava_FileExists(String fileName) {
+                Context ApplicationContext = getApplicationContext();
+                ContentResolver resolver = ApplicationContext.getContentResolver();
+                Uri contentUri = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+
+                String[] projection = {MediaStore.MediaColumns._ID};
+                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
+                String[] selectionArgs = { fileName, Environment.DIRECTORY_DOWNLOADS + "/" };
+
+                try (Cursor cursor = resolver.query(contentUri, projection, selection, selectionArgs, null)) {
+                        if (cursor != null) 
+                        {
+                            return cursor.moveToFirst();
+                        }
+                    }
+                    return false;
+            }
+
+            private Uri getFileUri(String fileName) {
+                ContentResolver resolver = getApplicationContext().getContentResolver();
+                String fullFileName = fileName.endsWith(".txt") ? fileName : fileName + ".txt";
+
+                Uri collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
+                String[] selectionArgs = {fullFileName, Environment.DIRECTORY_DOWNLOADS + "/" };
+
+                try (Cursor cursor = resolver.query(collection, new String[]{MediaStore.MediaColumns._ID}, selection, selectionArgs, null)) {
+                    if (cursor != null &amp;&amp; cursor.moveToFirst()) 
+                    {
+                        int id = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID));
+                        return ContentUris.withAppendedId(collection, id);
+                    }
+                }
+                return null;
+            }
+
+            public String AndroidThunkJava_WriteFileToSharedStorage(String fileName, String content) {
+                android.util.Log.e("UESharedStorage", "WriteFileToSharedStorage: " + fileName);
+                Context context = getApplicationContext();
+                ContentResolver resolver = context.getContentResolver();
+                String fullFileName = fileName.endsWith(".txt") ? fileName : fileName + ".txt";
+                Uri collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+
+                // Deleting old file
+                Uri existingUri = getFileUri(fileName);
+                if (existingUri != null) 
+                {
+                    try {
+                            resolver.delete(existingUri, null, null);
+                            android.util.Log.e("UESharedStorage", "Deleted existing file URI: " + existingUri);
+                        } catch (Exception e) {
+                            android.util.Log.e("UESharedStorage", "Failed to delete existing file", e);
+                            }
+                }
+
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fullFileName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+                Uri newUri = resolver.insert(collection, values);
+                if (newUri != null) 
+                {
+                    try (OutputStream os = resolver.openOutputStream(newUri, "w")) {
+                        if (os != null) 
+                        {
+                            os.write(content.getBytes(StandardCharsets.UTF_8));
+                            os.flush();
+                            os.close();
+                            android.util.Log.e("UESharedStorage", "Written file successfully: " + newUri.toString());
+                            return newUri.toString();
+                        }
+                    } catch (IOException e) {
+                        android.util.Log.e("UESharedStorage", "Error writing file", e);
+                        }
+                }
+                return null;
+            }
+
+            public String AndroidThunkJava_ReadFileFromSharedStorage(String fileName) {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunJava_ReadFileFromSharedStorage " + fileName);
+                Context ApplicationContext = getApplicationContext();
+                ContentResolver resolver = ApplicationContext.getContentResolver();
+                Uri fileUri = getFileUri(fileName);
+
+                if (fileUri != null) 
+                {
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Found the file.");
+                    try (InputStream is = resolver.openInputStream(fileUri); BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+                        StringBuilder stringBuilder = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                        stringBuilder.append(line).append("\n");
+                        }
+
+                    // Remove the last newline if it exists
+                    if (stringBuilder.length() > 0) 
+                    {
+                        stringBuilder.setLength(stringBuilder.length() - 1);
+                    }
+                    is.close();
+                    reader.close();
+                    return stringBuilder.toString();
+                    } catch (IOException e) {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to read file.");
+                        e.printStackTrace();
+                    }
+                }
+                return null;
+            }
+
+            public boolean AndroidThunkJava_DeleteFileFromSharedStorage(String fileName) {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunJava_DeleteFileFromSharedStorage " + fileName);
+                Context ApplicationContext = getApplicationContext();
+                ContentResolver resolver = ApplicationContext.getContentResolver();
+                Uri fileUri = getFileUri(fileName);
+
+                if (fileUri != null) 
+                {
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Found the file.");
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        return resolver.delete(fileUri, null, null) > 0;
+                    } else {
+                        if (ApplicationContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) 
+                        {
+                            return resolver.delete(fileUri, null, null) > 0;
+                        } else {
+                            throw new SecurityException("WRITE_EXTERNAL_STORAGE permission required for Android 9 and below.");
+                        }
+                    }
+                    } catch (SecurityException e) {
+                        e.printStackTrace();
+                        return false;
+                    }
+                }
+                return false;
+            }
+            
+            public String getSerialNumber() 
+            {
+                return PixoUtilities.getSerialNumber();
+            }
+            
+            public String AndroidThunkJava_GetDeviceSerialNumber()
+            {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_GetDeviceSerialNumber Getting device serial number.");
+                return SerialNumber;
+            }
+            public boolean AndroidThunkJava_IsDeviceOwner() 
+            {
+                android.util.Log.e(NEW_PLATFORM_TAG, "AndroidThunkJava_IsDeviceOwner Getting device owner status.");
+                return bIsDeviceOwner;
+            }
+
         </insert>
         <if condition="bIsWaveVR">
             <true>
@@ -428,12 +762,12 @@
                     protected final ConfigPackManager.ConfigPackListener mConfigPackListener = new ConfigPackManager.ConfigPackListener() {
                         @Override
                         public void onSuccess() {
-                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onSuccess");
+                            android.util.Log.e(NEW_PLATFORM_TAG, "ConfigPack onSuccess");
                         }
 
                         @Override
                         public void onFail(int errorCode, String errorMessage) {
-                            Log.debug(NEW_PLATFORM_TAG + " ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
+                            android.util.Log.e(NEW_PLATFORM_TAG, "ConfigPack onFail, errorCode = " + errorCode + ", errorMessage = " + errorMessage);
                         }
                     };
             
@@ -445,7 +779,7 @@
                             File externalFile = null;
                             if(AppContext != null)
                             {
-                                Log.debug(NEW_PLATFORM_TAG + "Getting external files directory.");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Getting external files directory.");
                                 externalFile = AppContext.getExternalFilesDir(null);
                             }
 
@@ -453,25 +787,25 @@
                             File imageFile = new File(externalFile, "PIXOConfigImage.zip");
 
                             String packListener = mConfigPackListener.toString();
-                            Log.debug(NEW_PLATFORM_TAG + " " + packListener);
+                            android.util.Log.e(NEW_PLATFORM_TAG, packListener);
 
                             if(!keyFile.exists()) {
-                                Log.error(NEW_PLATFORM_TAG + " Key file " + keyFile.getAbsolutePath() + " does not exist.");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Key file " + keyFile.getAbsolutePath() + " does not exist.");
                                 return;
                             }
 
                             if(!imageFile.exists()) {
-                                Log.error(NEW_PLATFORM_TAG + " Image file " + imageFile.getAbsolutePath() + " does not exist.");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Image file " + imageFile.getAbsolutePath() + " does not exist.");
                                 return;
                             }
 
-                            Log.debug(NEW_PLATFORM_TAG + " Found the image and key file.");
+                            android.util.Log.e(NEW_PLATFORM_TAG, "Found the image and key file.");
 
                             CustomizedService.importConfigPackThirdParty(imageFile.getAbsolutePath(), keyFile.getAbsolutePath(), mConfigPackListener);
                         }
                         catch(Exception e)
                         {
-                            Log.error(NEW_PLATFORM_TAG + " Exception trying to setup install service with error " + e);
+                            android.util.Log.e(NEW_PLATFORM_TAG, "Exception trying to setup install service with error " + e);
                         }
                     }
                 </insert>
@@ -491,34 +825,121 @@
 
     <gameActivityOnCreateAdditions>
         <insert>
-            DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.SA_TrainingAcademy");
-            
-            
+          DeviceOwnerReceiver.setTargetApplicationName("com.PixoVR.PixoHub");
+          //if (PermissionHelper.checkPermission("android.permission.QUERY_ALL_PACKAGES") == false) {
+          //  String[] permissions = {"android.permission.QUERY_ALL_PACKAGES"};
+          //  PermissionHelper.acquirePermissions(permissions);
+          //  Log.debug("GAOCA: Acquired query all packages permission.");
+          //}
+
+          if (PermissionHelper.checkPermission("android.permission.ACCESS_WIFI_STATE") == false) {
+          String[] permissions = {"android.permission.ACCESS_WIFI_STATE"};
+          PermissionHelper.acquirePermissions(permissions);
+          Log.debug("GAOCA: Acquired access wifi state permission.");
+          }
+
+          MXRAdminAppMessenger mxrAdminAppMessenger = new MXRAdminAppMessenger(this);
+          mxrAdminAppMessenger.onSerialUpdated((serial)->{
+          Log.error("GAOCA: SN# - " + serial);
+          SerialNumber = serial;
+          });
+          bIsDeviceOwner = mxrAdminAppMessenger.isManaged();
         </insert>
+        <if condition="bIsHTCBusiness">
+            <true>
+                <insert>
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Setting up policy manage.");
+                    HubDevicePolicyManager = (DevicePolicyManager)getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    if(HubDevicePolicyManager != null)
+                    {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Got a valid policy manager.");
+                    }
+                    else
+                    {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "No valid policy manager found.");
+                    }
+                    ComponentName admin = new ComponentName(getApplicationContext(), com.Pixo.PixoPlatform.DeviceOwnerReceiver.class);
+
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Checking device owner permission.");
+                    checkDeviceOwnerPermission();
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Checking device admin enabled.");
+                    checkDeviceAdminEnabled(admin);
+
+                    if(HubDevicePolicyManager.setPermissionGrantState(admin, "com.Pixo.PixoPlatform", permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
+                    {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Added install permissions.");
+                    }
+                    else
+                    {
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to add install permissions.");
+                    }
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Admin setup complete.");
+                </insert>
+            </true>
+        </if>
+        <if condition="bIsQuest">
+            <true>
+                <insert>
+                    //android.util.Log.e(NEW_PLATFORM_TAG, "Setting up policy manage.");
+                    //HubDevicePolicyManager = (DevicePolicyManager)getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    //if(HubDevicePolicyManager != null)
+                    //{
+                    //    android.util.Log.e(NEW_PLATFORM_TAG, "Got a valid policy manager.");
+                    //}
+                    //else
+                    //{
+                    //    android.util.Log.e(NEW_PLATFORM_TAG, "No valid policy manager found.");
+                    //}
+                    //ComponentName admin = new ComponentName(getApplicationContext(), com.Pixo.PixoPlatform.DeviceOwnerReceiver.class);
+                    //
+                    //android.util.Log.e(NEW_PLATFORM_TAG, "Checking device admin enabled.");
+                    //if(!checkDeviceAdminEnabled(admin))
+                    //{
+                    //    android.util.Log.e(NEW_PLATFORM_TAG, "Asking for admin permission because admin isn't enabled.");
+                    //    Intent addDeviceAdminintent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                    //    addDeviceAdminintent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin);
+                    //    addDeviceAdminintent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Additional permissions required");
+                    //    startActivityForResult(addDeviceAdminintent, ADMIN_REQUEST_CODE);
+                    //}
+                    //
+                    //if(HubDevicePolicyManager.setPermissionGrantState(admin, "com.Pixo.PixoPlatform", permission.INSTALL_PACKAGES, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED))
+                    //{
+                    //    android.util.Log.e(NEW_PLATFORM_TAG, "Added install permissions.");
+                    //}
+                    //else
+                    //{
+                    //    android.util.Log.e(NEW_PLATFORM_TAG, "Failed to add install permissions.");
+                    //}
+                    //android.util.Log.e(NEW_PLATFORM_TAG, "Admin setup complete.");
+                </insert>
+            </true>
+        </if>
         <if condition="bIsWaveVR">
             <true>
                 <insert>
+                    android.util.Log.e(NEW_PLATFORM_TAG, "Trying to init customized service.");
                     try {
                         CustomizedService.init(getApplicationContext(), new CustomizedService.InitListener() {
                             @Override
                             public void onConnected() {
-                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService connected");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "CustomizedService connected");
                                 String configPackCode = CustomizedService.getConfigPackRecognitionCode();
-                                Log.debug(NEW_PLATFORM_TAG + "Recognition code: " + configPackCode);
+                                android.util.Log.e(NEW_PLATFORM_TAG, "Recognition code: " + configPackCode);
                                 if(configPackCode == null || configPackCode.isEmpty()) {
-                                    Log.debug(NEW_PLATFORM_TAG + "Importing config pack.");
+                                    android.util.Log.e(NEW_PLATFORM_TAG, "aaaaImporting config pack.");
                                     ImportConfigurationPackages();
                                 }
                             }
             
                             @Override
                             public void onDisconnected() {
-                                Log.debug(NEW_PLATFORM_TAG + "CustomizedService disconnected");
+                                android.util.Log.e(NEW_PLATFORM_TAG, "CustomizedService disconnected");
                             }
                         });
                     }
                     catch(Exception e) {
-                        Log.debug(NEW_PLATFORM_TAG + e.toString());
+                        android.util.Log.e(NEW_PLATFORM_TAG, "Failed to initialize customized service.");
+                        android.util.Log.e(NEW_PLATFORM_TAG, e.toString());
                     }
                 </insert>
             </true>
@@ -529,7 +950,7 @@
                     ToBServiceHelper.getInstance().bindTobService(getApplicationContext(), new ToBServiceHelper.BindCallBack() {
                         @Override
                         public void bindCallBack(Boolean status) {
-                            Log.debug(NEW_PLATFORM_TAG + "ToBService bindCallBack : " + status);
+                            android.util.Log.e(NEW_PLATFORM_TAG, "ToBService bindCallBack : " + status);
                         }
                     });
                 </insert>

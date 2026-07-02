@@ -3,7 +3,7 @@
 
 #include "CoreMinimal.h"
 
-#include "PixoConfigJSON.h"
+#include "PixoJsonable.h"
 #include "PixoConfigJsonTypes.generated.h"
 
 USTRUCT(BlueprintType)
@@ -79,6 +79,12 @@ struct PIXOCONFIG_API FPOrganization : public FJsonable
 	FString Name;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
 	FString Status;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString HubLogoLink;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString PrimaryColor;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|Org")
+	FString SecondaryColor;
 
 public:
 	virtual ~FPOrganization() { }
@@ -88,6 +94,9 @@ public:
 		ID = JObject->GetIntegerField("ID");
 		Name = JObject->GetStringField("Name");
 		Status = JObject->GetStringField("Status");
+		HubLogoLink = JObject->GetStringField("hubLogoLink");
+		PrimaryColor = JObject->GetStringField("PrimaryColor");
+		SecondaryColor = JObject->GetStringField("SecondaryColor");
 	}
 
 	virtual TSharedPtr<FJsonObject> ToJsonObject() const override
@@ -97,6 +106,9 @@ public:
 		Result->SetNumberField("ID", ID);
 		Result->SetStringField("Name", Name);
 		Result->SetStringField("Status", Status);
+		Result->SetStringField("HubLogoLink", HubLogoLink);
+		Result->SetStringField("PrimaryColor", PrimaryColor);
+		Result->SetStringField("SecondaryColor", SecondaryColor);
 
 		return Result;
 	}
@@ -122,6 +134,8 @@ struct PIXOCONFIG_API FUserSessionData : public FJsonable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FString Email;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
+	FString Role;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|User Session Data")
 	FPOrganization Organization;
 
 public:
@@ -131,6 +145,21 @@ public:
 	{
 		ID = JObject->GetIntegerField("ID");
 		OrgId = JObject->GetIntegerField("OrgId");
+		Username = JObject->GetStringField("username");
+		Email = JObject->GetStringField("email");
+		Role = JObject->GetStringField("role");
+
+		if (JObject->HasField("token"))
+		{
+			FirstName = JObject->GetStringField("first");
+			LastName = JObject->GetStringField("last");
+		}
+		else
+		{
+			FirstName = JObject->GetStringField("firstname");
+			LastName = JObject->GetStringField("lastname");
+		}
+
 		if (JObject->HasField("OrgUnit"))
 		{
 			OrgUnit = JObject->GetIntegerField("OrgUnit");
@@ -139,10 +168,6 @@ public:
 		{
 			OrgUnit = -1;
 		}
-		FirstName = JObject->GetStringField("firstname");
-		LastName = JObject->GetStringField("lastname");
-		Username = JObject->GetStringField("username");
-		Email = JObject->GetStringField("email");
 		Organization.FromJsonObject(JObject->GetObjectField("Org"));
 	}
 
@@ -189,7 +214,27 @@ struct PIXOCONFIG_API FPLoginData : public FJsonable
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject) override
 	{
-		Token = JObject->GetStringField("token");
-		User.FromJsonObject(JObject->GetObjectField("user"));
+		if (JObject->HasField("token"))
+		{
+			Token = JObject->GetStringField("token");
+			User.FromJsonObject(JObject->GetObjectField("user"));
+		}
+		else
+		{
+			User.FromJsonObject(JObject->GetObjectField("user"));
+			Token = JObject->GetObjectField("user")->GetStringField("token");
+		}
 	}
+};
+
+USTRUCT(BlueprintType)
+struct PIXOCONFIG_API FPOneTimePasscode
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|One Time Passcode")
+	FString Code;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PixoVR|Platform|One Time Passcode")
+	FDateTime ExpirationTime;
 };

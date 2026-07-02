@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageInstaller;
 import android.os.Bundle;
+import android.net.Uri;
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
@@ -38,8 +39,18 @@ public class PixoExtendedInstallService extends PixoInstallerService {
 
 	@Override
 	protected void onHandleIntent(Intent InIntent) {
+        Log.e("TAG", "PixoExtendedInstallService - Other device - Handling install service intent.");
         super.onHandleIntent(InIntent);
-        Log.d(TAG, "Generic installer does nothing currently.");
+            
+        switch(InstallActionType)
+        {
+            case 0:
+                Install(PackageName, APKPackage);
+                break;
+            case 1:
+                Uninstall(PackageName);
+                break;
+        }
     }
 
     @Override
@@ -72,13 +83,21 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             
             Log.d(TAG, "Creating package install intent.");
             // Create an install status receiver.
-            Context context = this;
-            Intent intent = new Intent(context, PixoExtendedInstallService.class);
-            
+            Intent intent = new Intent(PACKAGE_INSTALLED_ACTION);
+            Log.d(TAG, "Creating output file.");
+            File outputFile = new File(apkPackage.ApkFile);
+            Log.d(TAG, "Setting data on intent.");
+            intent.setData(Uri.fromFile(outputFile));
+            Log.d(TAG, "Setting grant read uri permission flag.");
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Log.d(TAG, "Starting activity with intent.");
+            AppContext.startActivity(intent);
+            Log.d(TAG, "Activity started.");
             intent.setAction(PACKAGE_INSTALLED_ACTION);
             
             Log.d(TAG, "Creating pending intent.");
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
+            PendingIntent pendingIntent = PendingIntent.getActivity(AppContext, 0, intent, 0);
             
             Log.d(TAG, "Getting status receiver.");
             IntentSender statusReceiver = pendingIntent.getIntentSender();
@@ -95,7 +114,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             if (InstallerSession != null) {
                 InstallerSession.abandon();
             }
-            Log.e(TAG, "Failed to install APK. " + e.toString());
+        Log.e(TAG, "Failed to install APK. " + e.toString());
         }
 
         if(bHasFailed == false) {
@@ -108,7 +127,7 @@ public class PixoExtendedInstallService extends PixoInstallerService {
             // It's recommended to pass the file size to openWrite(). Otherwise installation may fail
             // if the disk is almost full.
             try (OutputStream packageInSession = session.openWrite("package", 0, -1);
-            InputStream is = getAssets().open(assetName)) {
+            InputStream is = AppContext.getAssets().open(assetName)) {
             byte[] buffer = new byte[16384];
             int n;
             while ((n = is.read(buffer)) >= 0) {

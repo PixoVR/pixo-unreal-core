@@ -101,6 +101,7 @@ public class PixoDownloader extends ResultReceiver {
                 Log.d(TAG, "Download ready to install event.");
                 PixoItemPackage Item = ResultData.getParcelable(PixoDownloaderService.DOWNLOAD_PACKAGE);
                 EventNotifier.InstallReady(Item);
+                Log.d(TAG, "Creating installer with context " + AppContext);
                 PixoInstaller APKInstaller = PixoInstaller.createInstaller(AppContext, Item.PackageName, Item, HeadsetType);
                 APKInstaller.startInstallPackage();
             }

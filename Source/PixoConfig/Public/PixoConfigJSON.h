@@ -7,11 +7,11 @@
 #include "PixoConfigJSON.generated.h"
 
 USTRUCT()
-struct PIXOCONFIG_API FJsonable
+struct PIXOCONFIG_API FJsonableOld
 {
 	GENERATED_BODY()
 
-	virtual ~FJsonable() { }
+	virtual ~FJsonableOld() { }
 
 	virtual void FromJsonObject(const TSharedPtr<FJsonObject>& JObject)
 	{
