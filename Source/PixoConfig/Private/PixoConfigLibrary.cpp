@@ -32,8 +32,8 @@ const TArray<FString> PicoNeo4UltraModels =
 #define PicoNeo4UltraModel PicoNeo4UltraModels[0]
 
 #if !PLATFORM_ANDROID
-#define CurrentModel PicoNeo4UltraModel
-#define CurrentDevice "Pico 4 Ultra"
+#define CurrentModel ViveFocusVisionModel//PicoNeo4UltraModel
+#define CurrentDevice "VIVE Focus Vision"//"Pico 4 Ultra"
 #endif
 
 bool UPConfigLibrary::SetActiveConfiguration(const FString& Configuration)
